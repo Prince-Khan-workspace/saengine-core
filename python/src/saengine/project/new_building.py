@@ -56,8 +56,8 @@ def starting_file(part: str) -> str:
     daylight) validate it as a report. The other parts keep the placeholder their editors and
     readers know (``{"schema": 1, "part": ...}``)."""
     if part == "soil":
+        from saengine.ground.report import dumps
         from saengine.library.soil import SoilReport
-        from saengine.soil.report import dumps
 
         return dumps(SoilReport())
     return json.dumps({"schema": 1, "part": part}, indent="\t") + "\n"
@@ -211,7 +211,7 @@ def create_building(
     the spec's name): ``{"root", "name", "notes", "summary", "settingsPatch", "files"}``.
     ``site``: the soil report's site (``saengine.library.soil.Site``) the project starts with;
     with a plot, the project grid is turned along it with its origin inside the buildable
-    envelope (``saengine.gis.plot.aligned_site``), where the wizard fitted the grid.
+    envelope (``saengine.geo.plot.aligned_site``), where the wizard fitted the grid.
     Raises :class:`NewBuildingError` for an invalid spec, a ``dest_parent`` that is not an
     absolute path to an existing folder (:func:`project_parent`), or a folder holding files
     already (unless ``overwrite``, which replaces the generated part files only)."""
@@ -233,9 +233,9 @@ def create_building(
         raise NewBuildingError(str(error)) from error
     soil_text = None
     if site:
-        from saengine.gis.plot import aligned_site
+        from saengine.geo.plot import aligned_site
+        from saengine.ground.report import dumps
         from saengine.library.soil import Site, SoilReport
-        from saengine.soil.report import dumps
 
         try:
             given = Site.model_validate(site)

@@ -5,7 +5,7 @@ For each storey and direction:
 
 - Qud, the storey shear of the seismic force at the ultimate standard shear coefficient: Ci
   ΣWi with Ci = Z Rt Ai C0 (``ultimateCoefficient``), from the derivation's terms of the
-  storey shear coefficient method (:mod:`saengine.fem.shear_coefficient`);
+  storey shear coefficient method (:mod:`saengine.structural.shear_coefficient`);
 - Fes = Fs·Fe: Fs of the stiffness ratio Rs = rs / mean rs (rs the inverse of the storey drift
   angle under the primary seismic case EX or EY of the linear analysis), Fe of the eccentricity
   ratio Re = e / re (e between the centre of the weights the storey carries and its centre of
@@ -228,9 +228,10 @@ def stiffness_eccentricity(
     """Rs, Fs, Re, Fe of every storey and direction of the linear model ``project`` (its
     static cases EX, EY in ``out_dir``): ``{"rows": [{"storey", "bottom", "top", "direction",
     "drift", "rs", "Rs", "Fs", "Re", "Fe", "Fes"}], "notes"}``."""
-    from saengine.fem.display import _last
-    from saengine.fem.irregularity import _static_results
-    from saengine.fem.story_response import _displacements, _level_nodes, storey_levels
+    from saengine.fem.story_response import storey_levels
+    from saengine.structural.irregularity import _static_results
+    from saengine.structural.results import _last
+    from saengine.structural.storey_forces import _displacements, _level_nodes
 
     rule = table()
     notes: list[str] = []
@@ -303,7 +304,7 @@ def storey_capacity(
 ) -> dict[str, Any]:  # fmt: skip
     """Qu [N] of each storey (between consecutive ``levels``) of a pushover run: ``{"Qu":
     [...], "step", "drift", "reached"}`` (see the module notes)."""
-    from saengine.fem.story_response import _level_nodes
+    from saengine.structural.storey_forces import _level_nodes
 
     dof = int(analysis["control_dof"]) - 1
     sign = 1.0 if float(analysis.get("target_disp", 1.0)) >= 0 else -1.0
@@ -410,7 +411,8 @@ def evaluate(
         linear = json.loads(model_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {"available": False, "reason": "the linear analysis model was not found"}
-    from saengine.fem.story_response import _derivation_summary, storey_levels
+    from saengine.fem.story_response import storey_levels
+    from saengine.structural.storey_forces import _derivation_summary
 
     axis = "X" if int(analysis.get("control_dof", 1)) == 1 else "Y"
     summary = _derivation_summary(linear, model_path)

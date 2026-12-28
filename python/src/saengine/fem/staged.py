@@ -25,7 +25,7 @@ from a finished run:
 
    - ``superposition`` (B25): for each load increment the stress on the transformed section
      ``ΔN / (A (1 + (n - 1) ρ))``, ``n = Es / Et``, its elastic strain ``stress / Et`` and creep
-     strain ``stress / Eref × φ(t, tk)`` (:mod:`saengine.fem.concrete_time`; Eref the modulus
+     strain ``stress / Eref × φ(t, tk)`` (:mod:`saengine.structural.concrete_time`; Eref the modulus
      the model's φ is relative to), summed (superposition of the creep of each increment);
      plus the shrinkage of the reinforced section (the pack's ε / (1 + K ρ) where it gives K)
      from the end of curing. The steel's restraint of the creep itself is ignored (more
@@ -47,7 +47,7 @@ from a finished run:
    difference over the levels.
 6. **The forces case CS** (P2, :func:`add_creep_shrinkage_case`): each storey's creep and
    shrinkage strain after its floor is cast, per construction stage, imposed on the model as
-   equivalent fixed-end loads (the textbook method of :mod:`saengine.fem.thermal`) in a staged
+   equivalent fixed-end loads (the textbook method of :mod:`saengine.structural.thermal`) in a staged
    analysis: the strain increment of each interval acts on the structure built by then. The
    forces are relaxed by the age-adjusted effective modulus, ``1 / (1 + χ φ̄)``, with φ̄ the
    mean creep coefficient of the vertical members at the end. The run then reports the
@@ -65,7 +65,7 @@ from typing import Any
 
 import numpy as np
 
-from saengine.fem import concrete_time
+from saengine.structural import concrete_time
 
 #: Plan tolerance [m] of a vertical element and of a column line.
 PLAN_TOLERANCE = 1e-3
@@ -198,7 +198,7 @@ def _vertical_shell(coords: dict[int, np.ndarray], element: dict[str, Any]) -> b
     heights = [p[2] for p in points]
     if max(heights) - min(heights) < 10 * LEVEL_TOLERANCE:
         return False
-    from saengine.fem.thermal import shell_normal
+    from saengine.structural.thermal import shell_normal
 
     return abs(float(shell_normal(points)[2])) < 0.1
 
@@ -666,7 +666,7 @@ def column_shortening(
     ``results``: the static results by case code (``D``, ``SD``, ``L``; ``D`` may be the
     staged case; ``CS`` when the forces case ran); ``levels``: ``[{"z", "name"}]`` bottom up;
     ``options``: the settings' ``analysis.timeDependent``; ``corrections``: the imposed-strain
-    cases' fixed-end forces (:func:`saengine.fem.thermal.load_corrections`) for the case CS.
+    cases' fixed-end forces (:func:`saengine.structural.thermal.load_corrections`) for the case CS.
     Returns ``{"available", "reason"?, "inputs", "times", "levels", "lines": [{"line", "kind",
     "x", "y", "storeys": [{"storey", "thickness", "coefficient"}], "rows": [{"level", "z",
     "elastic", "creep", "shrinkage", "total", "afterCasting"}]}], "differential": [...],
@@ -1065,15 +1065,15 @@ def add_creep_shrinkage_case(
 ) -> tuple[dict[str, Any] | None, list[str]]:
     """Add the creep and shrinkage forces case CS to an OpenSees Studio ``project`` (in place):
     the strains of each storey of the column (and wall) lines after its floor is cast, per
-    construction stage, as equivalent fixed-end loads (:mod:`saengine.fem.thermal`'s method).
+    construction stage, as equivalent fixed-end loads (:mod:`saengine.structural.thermal`'s method).
     With the staged dead load the case is staged the same way: stage k applies the creep and
     shrinkage between stage k and stage k + 1 (the last up to the end) of the storeys built by
     then, to the structure built by then. Without it the case is static, on the complete
     frame. ``results``: the gravity results (:func:`column_shortening`'s). Returns (the
     fixed-end forces to add back, ``{"case", "frames", "shells", "relaxation", "phi", "chi"}``,
     or None; notes)."""
-    from saengine.fem.derive import local_axes
-    from saengine.fem.thermal import frame_fixed_end_forces
+    from saengine.structural.model_basics import local_axes
+    from saengine.structural.thermal import frame_fixed_end_forces
 
     ctx = _prepare(project, results, levels, options)
     if isinstance(ctx, dict):
@@ -1268,7 +1268,7 @@ def derive_case(
 
     from opensees_studio.services.result_store import load_manifest, load_results
 
-    from saengine.fem.seismic_design import _run
+    from saengine.structural.seismic_design import _run
 
     analyses = {a["id"]: a for a in project.get("analyses", [])}
     kept = [a for a in analyses.values() if _code(a.get("name", "")) in ("D", "SD", "L")]
@@ -1312,7 +1312,7 @@ def _induced(
     redistribution between columns and walls, as a share of its D + SD) and the beams with the
     largest induced end moments."""
     from saengine.fem.member_detail import member_of
-    from saengine.fem.thermal import end_force_corrections, shell_force_corrections
+    from saengine.structural.thermal import end_force_corrections, shell_force_corrections
 
     cs = results[CASE]
     frame_add = end_force_corrections(corrections, CASE)
@@ -1391,10 +1391,10 @@ def from_run(out_dir: Any, project_path: Any) -> dict[str, Any] | None:
     with the settings beside it; None when the settings do not ask for it."""
     import json
 
-    from saengine.fem.combinations import settings_beside
-    from saengine.fem.display import _manifest
-    from saengine.fem.story_response import load_cached, storey_levels
-    from saengine.fem.thermal import load_corrections
+    from saengine.fem.story_response import storey_levels
+    from saengine.structural.combinations import settings_beside
+    from saengine.structural.results import _manifest, load_cached
+    from saengine.structural.thermal import load_corrections
 
     found = settings_beside(project_path)
     options = getattr(getattr(found, "analysis", None), "timeDependent", None)

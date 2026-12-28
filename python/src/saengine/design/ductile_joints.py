@@ -1109,7 +1109,7 @@ def hooked_development(
     """ldh [mm] of a bar with a standard hook in tension (Sec 8.2.6.1-8.2.6.3, p 1079):
     0.24 ψe fy db / (λ √f'c) times the applicable factors of 8.2.6.3 (``factor``), not less
     than 8 db nor 150 mm. C2: a pack whose ``hookMethod`` is not this linear one gives its own
-    (:func:`saengine.drawings.detailing.hook_development`, ``factor`` as As,req/As,prov)."""
+    (:func:`saengine.design.detailing.hook_development`, ``factor`` as As,req/As,prov)."""
     rule = _pack_hook_rule(db, fy, fc, lam, psi_e, factor)
     if rule is not None:
         return rule.value
@@ -1158,14 +1158,14 @@ TOP_HOOK_COVER = 40.0
 
 def column_top_detail(profile: Any, reinforcement: Any, fc: float = 30.0, fy: float = 420.0) -> Any:
     """2026-11-10: how the bars of a column that ends in the beams at its top are detailed
-    there, for the pack's credits (:class:`saengine.drawings.detailing.HookDetailing`): the
+    there, for the pack's credits (:class:`saengine.design.detailing.HookDetailing`): the
     bars hooked towards the core (corner bars along the diagonal), so the side cover normal
     to a hook's plane is the clear distance from the bar to the face along that normal, the
     tail cover what is left beyond the 90° tail (bend and the pack's tail) to the face the
     hook points to; the column's ties (end zone spacing, they go on through the joint),
     their legs and the bars' least centre spacing. None without the bars' layout."""
+    from saengine.design import detailing
     from saengine.design.rc import section_of
-    from saengine.drawings import detailing
 
     if profile is None or reinforcement is None or not getattr(reinforcement, "longitudinal", None):
         return None
@@ -1241,12 +1241,12 @@ def column_top_anchorage(
 ) -> tuple[Any, float]:
     """R4AC-5: the anchorage of the bars of a column that ends in the beams at its top (no
     column above): (the hooked development ldh of the pack in force, a
-    :class:`saengine.drawings.detailing.Rule`, with the pack's cover and confinement credits
+    :class:`saengine.design.detailing.Rule`, with the pack's cover and confinement credits
     the detailing earns, ``detail`` of :func:`column_top_detail`, 2026-11-10; the depth
     available, the deepest beam less the top cover). The one check the design
-    (:func:`column_top_checks`), the proposal and the drawings (``saengine.drawings.detailing``)
+    (:func:`column_top_checks`), the proposal and the drawings (``saengine.design.detailing``)
     all make."""
-    from saengine.drawings import detailing
+    from saengine.design import detailing
 
     return detailing.credited_hook(db, fy, fc, detail), beam_depth - cover
 
@@ -1329,9 +1329,9 @@ def _pack_hook_rule(
     db: float, fy: float, fc: float, lam: float, psi_e: float = 1.0, excess: float = 1.0
 ) -> Any:
     """C2: the hooked development of the pack in force when its ``hookMethod`` is not the
-    default pack's linear one (:func:`saengine.drawings.detailing.hook_development`); None
+    default pack's linear one (:func:`saengine.design.detailing.hook_development`); None
     otherwise."""
-    from saengine.drawings import detailing
+    from saengine.design import detailing
 
     try:
         dev = detailing.bar_rules().development

@@ -189,7 +189,7 @@ def test_analysis_face_forces_combined_and_taken_over_the_interpolation() -> Non
 
 
 def test_the_analysis_face_forces_file(tmp_path) -> None:
-    # The shape saengine.fem.end_zones writes (face-forces.json): string element ids.
+    # The shape saengine.structural.end_zones writes (face-forces.json): string element ids.
     import json
 
     data = {
@@ -253,8 +253,8 @@ def test_rigid_end_zones_read_at_their_true_place() -> None:
     # (element_section_forces) run from the flexible end i over the node to node 6 m.
     from types import SimpleNamespace
 
-    from saengine.fem.display import element_section_forces
-    from saengine.fem.end_zones import section_at
+    from saengine.structural.end_zones import section_at
+    from saengine.structural.results import element_section_forces
 
     ri = 0.15
     flexible = L - 2 * ri

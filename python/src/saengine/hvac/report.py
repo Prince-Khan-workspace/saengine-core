@@ -29,13 +29,13 @@ from typing import Any
 
 from saengine.hvac import energyplus as EP
 from saengine.hvac import fallback as F
-from saengine.hvac import tables as T
 from saengine.hvac.compliance import check_envelope_compliance
-from saengine.hvac.constructions import envelope as envelope_choice
 from saengine.hvac.gains import design_conditions, room_gains, single_room_gains, zone_gains
 from saengine.hvac.geometry import zones as make_zones
 from saengine.library.mep import HVAC_PLANT_KINDS, MEP_FILE, MepModel, hvac_references, parse
-from saengine.plumbing.building import Building
+from saengine.services import hvac_tables as T
+from saengine.services.building import Building
+from saengine.services.constructions import envelope as envelope_choice
 
 RESULTS_DIR = "07 MEP/hvac.results"
 RESULTS_FILE = f"{RESULTS_DIR}/loads.json"
@@ -132,7 +132,7 @@ def _populations(mep: MepModel, building: Building) -> dict[str, float]:
     dwellings)."""
     if mep.plumbing is None:
         return {}
-    from saengine.plumbing.demand import story_population
+    from saengine.services.plumbing_demand import story_population
 
     out = {}
     for entry in mep.plumbing.stories:
@@ -163,7 +163,7 @@ def hvac_results(
     the Project Settings site location). ``zoning``: ``"room"`` (default when architecture rooms
     exist) or ``"story"`` (per-storey block zones, for speed). See module docstring for cache and
     EnergyPlus options."""
-    from saengine.mep.rooms import with_rooms
+    from saengine.services.rooms import with_rooms
 
     mep, _ = with_rooms(mep, rooms)
     hvac = mep.hvac
@@ -521,7 +521,7 @@ def hvac_loads(
                 "notes": [], "problems": [str(error)]}  # fmt: skip
     old = read_cache(root) if cache else None
     from saengine.library import architecture as arch_lib
-    from saengine.mep.rooms import read_room_inputs
+    from saengine.services.rooms import read_room_inputs
 
     rooms, problem = read_room_inputs(root, mep.plumbing)
     if problem:

@@ -23,8 +23,8 @@ import re
 from datetime import UTC, datetime
 from typing import Any
 
-from saengine.fem.derive import js_json
 from saengine.library.bim import source_stamp
+from saengine.structural.model_basics import js_json
 
 DESIGN_SUMMARY_FILE = "design-summary.json"
 SUBSTRUCTURE_SUMMARY_FILE = "substructure.results/summary.json"

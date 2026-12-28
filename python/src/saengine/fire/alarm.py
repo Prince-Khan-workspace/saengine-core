@@ -13,9 +13,9 @@ from typing import Any
 
 from shapely.geometry import Point, box
 
-from saengine.fire import tables as T
-from saengine.mep import code_pack
-from saengine.mep.rooms import room_grid
+from saengine.services import code_pack
+from saengine.services import fire_tables as T
+from saengine.services.rooms import room_grid
 
 
 def _alarm_table() -> Any:

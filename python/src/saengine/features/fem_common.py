@@ -11,10 +11,11 @@ from typing import Any
 import numpy as np
 
 from saengine.codes import context as code_context
+from saengine.codes.report_clauses import in_force
 from saengine.features import FeatureContext, FeatureInputError
-from saengine.report.clauses import in_force
-
-STALE = "The model changed after this run: these are the old model's results. Run the analysis."
+from saengine.features.stale import (
+    STALE,  # noqa: F401
+)
 
 
 def require_root(ctx: FeatureContext, purpose: str = "this feature") -> Path:
@@ -120,27 +121,6 @@ def require_results(ctx: FeatureContext) -> tuple[Path, Path]:
         model_path = out_dir.parent / "model.osmodel"
     ctx._cache["results"] = (out_dir, model_path)
     return out_dir, model_path
-
-
-#: The last answer of :func:`stale_results` and the files it was for: it reads the whole model.
-_judged: tuple[Any, bool] = (None, False)
-
-
-def stale_results(ctx: FeatureContext) -> list[str]:
-    """The warning when the model changed after the run whose results the feature has read."""
-    global _judged
-    used = ctx._cache.get("results")
-    if used is None:
-        return []
-    out_dir, model_path = used
-    files = (model_path, out_dir / "manifest.json", out_dir / "case-stamps.json")
-    stamp = tuple((str(f), f.stat().st_mtime_ns if f.is_file() else None) for f in files)
-    judged = _judged
-    if judged[0] != stamp:
-        from saengine.fem import display
-
-        judged = _judged = (stamp, display.results_stale(out_dir, model_path))
-    return [STALE] if judged[1] else []
 
 
 def load_manifest(out_dir: Path) -> dict[str, Any]:
@@ -281,7 +261,7 @@ def elastic_spectrum(period: float, site_class: str, z: Any, damping: float | No
     """The site's elastic spectral acceleration [g] at the design level: the design spectrum
     with neither reduction nor importance, as the analysis forms it. Call it in the project's
     code pack (``in_force``)."""
-    from saengine.fem import loads
+    from saengine.structural import loads
 
     return loads.design_acceleration(period, site_class, z, 1.0, 1.0, damping=damping)
 

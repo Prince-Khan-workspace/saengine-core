@@ -1,6 +1,6 @@
 """Integrator glue: the structural steel members of the design report and of the design mode.
 
-Joins the steel modules to :mod:`saengine.design.check` and :mod:`saengine.design.proposal`:
+Joins the steel modules to :mod:`saengine.design.check` and :mod:`saengine.fem.proposal`:
 
 - :func:`design_member`: one steel beam, column or brace of the analysis, checked to the default pack's BNBC 2020
   Part 6 Chapter 10 by :func:`saengine.design.steel.design_steel_member`, with the simple

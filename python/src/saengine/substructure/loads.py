@@ -4,7 +4,7 @@ analysis (Part 8), per static case and per load combination.
 The analysis model ends the columns and walls at fixed supports at their bases (a column at one
 node, a wall along its whole base edge). Each support reaction, reversed, is what the column or
 wall puts on its foundation. The model is linear, so a combination is the factored sum of its
-static cases, as :mod:`saengine.fem.combinations` forms them.
+static cases, as :mod:`saengine.structural.combinations` forms them.
 
 Two kinds of combinations, as is usual for foundations (ACI 318-19 13.2.6.1, 13.3.1.1):
 
@@ -41,10 +41,10 @@ def service_combinations(
 ) -> list[tuple[str, dict[str, float]]]:
     """The allowable-stress combinations of :func:`_service_combinations`, then those with the
     temperature case T when it was analysed (the default pack's Sec 2.7.2.1 combinations 2 and 4,
-    :func:`saengine.fem.thermal.service_combinations_with_t`), the earth pressure H in every
+    :func:`saengine.structural.thermal.service_combinations_with_t`), the earth pressure H in every
     one, and the fluid case F wherever D is
     (a tank's contents act with its weight; there is no 0.6D service combination with F)."""
-    from saengine.fem.thermal import service_combinations_with_t
+    from saengine.structural.thermal import service_combinations_with_t
 
     result = _service_combinations(cases, strength_level_wind)
     result += service_combinations_with_t(cases)
@@ -69,9 +69,9 @@ def flood_service_combinations(
     cases: set[str] | list[str] | dict[str, Any], flood: str | None
 ) -> list[tuple[str, dict[str, float]]]:
     """The code pack's allowable stress combinations of a flood zone of kind ``flood``
-    (:func:`saengine.fem.flood.zone_kind`) as (name, {case: factor}), the cases the model lacks
+    (:func:`saengine.structural.flood.zone_kind`) as (name, {case: factor}), the cases the model lacks
     (H, F, the other direction's Fa) left out; [] without flood cases."""
-    from saengine.fem.combinations import KIND_CASES, expand_rows, flood_rows
+    from saengine.structural.combinations import KIND_CASES, expand_rows, flood_rows
 
     cases = set(cases)
     if not flood or not ({"FaX", "FaY"} & cases):
@@ -103,7 +103,7 @@ def flood_uplift(
     under the ground, against the dead load ``dead`` [kN] alone: {"U_kN", "factor",
     "required", "ok"}. A building with ``openings`` for the flood water (wet floodproofed)
     takes no buoyancy beyond its own members: None. None without the pack's factor."""
-    from saengine.fem import flood as ff
+    from saengine.structural import flood as ff
 
     data = ff.table()
     required = getattr(data, "flotationFactor", None)
@@ -190,10 +190,10 @@ def _service_combinations(
 def _wind_variants(cases: set[str]) -> Any:
     """``(case, sign) -> [(label, {case: unit factor})]``: the design wind load cases of the
     code pack (the default pack's Sec 2.4.11.3 and Figure 6.2.9) of one wind direction,
-    from :func:`saengine.fem.loads.wind_design_variants` (one definition with the strength
+    from :func:`saengine.structural.loads.wind_design_variants` (one definition with the strength
     combinations); Case 1 is labelled "" and duplicates are dropped. Only Case 1 when the code
     pack has no design cases."""
-    from saengine.fem import loads as fl
+    from saengine.structural import loads as fl
 
     design_cases = fl.wind_design_cases()
     torsion = all(c in cases for c in fl.WIND_TORSION_CASES.values())
@@ -228,7 +228,7 @@ def case_reactions(
     no results."""
     from opensees_studio.services.result_store import load_manifest, load_node_reactions
 
-    from saengine.fem.display import _code, _last
+    from saengine.structural.results import _code, _last
 
     try:
         manifest = load_manifest(out_dir)
@@ -274,8 +274,8 @@ def strength_combinations(
 ) -> list[tuple[str, dict[str, float]]]:
     """The project's strength combinations whose cases were all analysed, each one-direction
     wind combination for the design wind load cases of the code pack when the
-    model has them (:func:`saengine.fem.combinations.wind_case_combinations`)."""
-    from saengine.fem.combinations import (
+    model has them (:func:`saengine.structural.combinations.wind_case_combinations`)."""
+    from saengine.structural.combinations import (
         combination_factors,
         crane_combinations,
         wind_case_combinations,
@@ -433,7 +433,7 @@ def base_loads(
     strength, how = foundation_capacity.capacity_combinations(strength, settings)
     level = is_strength_level_wind(strength)
     dead = {name: factors.get("D", factors.get("SD", 0.0)) for name, factors in strength}
-    from saengine.fem.flood import zone_kind
+    from saengine.structural.flood import zone_kind
 
     flood = zone_kind(getattr(getattr(settings.site, "flood", None), "zone", None))
     loads = BaseLoads(

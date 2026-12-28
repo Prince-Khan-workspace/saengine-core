@@ -42,7 +42,7 @@ from saengine.design.ductile_members import _row
 from saengine.design.rc import DesignError
 from saengine.design.rc import value as rc_value
 
-#: Static earthquake cases (as saengine.fem.combinations.EARTHQUAKE_CASES).
+#: Static earthquake cases (as saengine.structural.combinations.EARTHQUAKE_CASES).
 EARTHQUAKE_CASES = ("EX", "EY")
 OMEGA = "Ω0: "
 
@@ -91,7 +91,7 @@ def _base_name(name: str) -> str:
 
 
 def earthquake_names(combinations: list[Any]) -> set[str]:
-    """Names of the design combinations (``saengine.fem.combinations.DesignCombination``) with
+    """Names of the design combinations (``saengine.structural.combinations.DesignCombination``) with
     earthquake: EX or EY among their factors, or a response spectrum envelope."""
     return {
         c.name
@@ -329,8 +329,8 @@ def design_walls(
 
     # The pier forces, with the combinations of check.py (the Ω0 ones for the response spectrum
     # appended as check.py appends them to its summary).
-    from saengine.fem import seismic_design
-    from saengine.fem.combinations import DesignCombination, model_cases
+    from saengine.structural import seismic_design
+    from saengine.structural.combinations import DesignCombination, model_cases
 
     omega_elements = set((scope or {}).get("omega", {}).get("elements", []))
     # FD-3: the optional cases (H, F, ...) the model has no results for are left out of the
@@ -416,7 +416,7 @@ def design_walls(
 
     try:
         values = derived(settings)
-        from saengine.fem.seismic_design import displacement_factor
+        from saengine.structural.seismic_design import displacement_factor
 
         drift_factor = displacement_factor(float(values["Cd"]), float(values["seismicImportance"]))
     except (KeyError, TypeError, ValueError, ZeroDivisionError, AttributeError):
@@ -660,7 +660,7 @@ def _masonry_forces(
     or earthquake cases have no results left out."""
     from saengine.design import masonry as M
     from saengine.design import wall_forces
-    from saengine.fem.combinations import DesignCombination, allowable_combinations
+    from saengine.structural.combinations import DesignCombination, allowable_combinations
 
     if M.combinations_kind() != "allowable":
         return piers_of, frozenset(earthquake), [], frozenset(earthquake)
@@ -2181,14 +2181,14 @@ def proposal_entries(
     originals: dict[str, Any],
     spandrels: list[dict[str, Any]] | None = None,
 ) -> list[dict[str, Any]]:
-    """Design-mode entries (the shape of ``saengine.design.proposal._entry``) per wall type from
+    """Design-mode entries (the shape of ``saengine.fem.proposal._entry``) per wall type from
     ``collect["walls"]``: the web meshes every pier needs (one mesh each way for the type), the
     end bars (boundary elements of special walls, or end bars with ties), checked again on
     every pier with the bars proposed; and the diagonal bars and hoops of the coupling beams
     ``spandrels`` (``collect["spandrels"]``) that need them. ``originals``: 04 Objects' types
     by id (JSON)."""
-    from saengine.design.proposal import _same
-    from saengine.design.proposal import bars_of as reported
+    from saengine.design.bar_entries import _same
+    from saengine.design.bar_entries import bars_of as reported
 
     groups: dict[str, list[dict[str, Any]]] = {}
     for c in collected:

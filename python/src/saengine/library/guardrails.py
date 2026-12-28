@@ -562,7 +562,7 @@ def project_problems(root: Any, pack: Any = None) -> list[dict[str, Any]]:
     the ``file`` it is in, for an importer to report what it brought in that is impossible."""
     from pathlib import Path
 
-    from saengine.pipeline.project import part_by_id
+    from saengine.project.folder import part_by_id
 
     out: list[dict[str, Any]] = []
     for part_id, kind in PROJECT_FILES:

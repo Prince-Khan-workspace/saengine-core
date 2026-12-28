@@ -22,10 +22,6 @@ from typing import Any
 from shapely.geometry import Polygon
 
 from saengine.library.mep import MEP_FILE, MepModel, PlumbingTank, check, parse
-from saengine.mep import code_pack
-from saengine.plumbing import tables as T
-from saengine.plumbing.building import Building
-from saengine.plumbing.demand import daily_demand, drainage_units, hunter_flow, supply_units
 from saengine.plumbing.drainage import STACKS, building_drains, soil_stack, vent_stack
 from saengine.plumbing.rainwater import rainwater
 from saengine.plumbing.septic import separations, septic_tank, soak_well
@@ -46,6 +42,15 @@ from saengine.plumbing.supply import (
     pump,
     pump_main,
     supply_riser,
+)
+from saengine.services import code_pack
+from saengine.services import plumbing_tables as T
+from saengine.services.building import Building
+from saengine.services.plumbing_demand import (
+    daily_demand,
+    drainage_units,
+    hunter_flow,
+    supply_units,
 )
 
 
@@ -239,10 +244,10 @@ def plumbing_results(
 ) -> dict[str, Any]:
     """The plumbing report of parsed models (``bim``: a BuildingModel, ``soil``: a
     SoilReport, both optional). ``rooms``: the architecture's rooms
-    (:class:`saengine.mep.rooms.RoomInputs`): the stories' fixtures, occupancy and population
-    come from them where they are used (:func:`saengine.mep.rooms.with_rooms`; ``rooms`` in the
+    (:class:`saengine.services.rooms.RoomInputs`): the stories' fixtures, occupancy and population
+    come from them where they are used (:func:`saengine.services.rooms.with_rooms`; ``rooms`` in the
     result says which, story by story), and the branch runs to the wet rooms are laid out."""
-    from saengine.mep.rooms import with_rooms
+    from saengine.services.rooms import with_rooms
 
     mep, sources = with_rooms(mep, rooms)
     building = Building.of(bim, ground)
@@ -557,8 +562,8 @@ def _rooms_section(
     mep: MepModel, rooms: Any, sources: list[dict[str, Any]], building: Building, bim: Any
 ) -> dict[str, Any]:
     """Where each story's fixtures come from, the wet rooms and the branch runs to them."""
-    from saengine.mep.rooms import kind_fixtures
     from saengine.plumbing.branches import branch_runs
+    from saengine.services.rooms import kind_fixtures
 
     runs, run_notes = branch_runs(mep.plumbing, rooms, building, bim, list(mep.shafts))
     from_rooms = [s["story"] for s in sources if s["source"] == "rooms"]
@@ -724,7 +729,7 @@ def _load(project_root: str | Path, mep_text: str | None = None):
 def plumbing_report(project_root: str | Path, mep_text: str | None = None) -> dict[str, Any]:
     """The plumbing report of a project (``mep_text``: unsaved ``07 MEP/mep.json``), with the
     rooms of ``05 Floor Plan/architecture.json`` (:func:`plumbing_results`)."""
-    from saengine.mep.rooms import read_room_inputs
+    from saengine.services.rooms import read_room_inputs
 
     try:
         mep, bim, soil, ground, problems = _load(project_root, mep_text)

@@ -22,7 +22,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from saengine.fem.flood import FloodNotCovered, _interp, table
+from saengine.structural.flood import FloodNotCovered, _interp, table
 
 
 def rain_load(rain: Any, data: Any | None = None) -> float | None:

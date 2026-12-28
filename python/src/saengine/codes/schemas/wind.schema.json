@@ -519,7 +519,7 @@
     },
     "CladdingRoofTable": {
       "additionalProperties": false,
-      "description": "The (GCp) of the roofs of one form over a range of roof angles θ (angleFrom < θ ≤\nangleTo) for low-rise buildings (read by :func:`saengine.fem.loads.cladding_pressures`).",
+      "description": "The (GCp) of the roofs of one form over a range of roof angles θ (angleFrom < θ ≤\nangleTo) for low-rise buildings (read by :func:`saengine.structural.loads.cladding_pressures`).",
       "properties": {
         "source": {
           "anyOf": [
@@ -945,7 +945,7 @@
     },
     "DetailedStructuralFactor": {
       "additionalProperties": false,
-      "description": "Alpha 9 C5c: cscd of EN 1991-1-4 Annex B (method ``annexB``,\n:func:`saengine.fem.peak_velocity_pressure.detailed_structural_factor`): cscd = (1 + 2 kp\nIv(zs) √(B² + R²)) / (1 + ``peakFactor`` Iv(zs)), zs = ``heightShare`` h; L(zs) =\n``scaleLength`` (zs / ``scaleHeight``)^α, α = ``alphaBase`` + ``alphaLog`` ln z0; B² = 1 /\n(1 + ``backgroundFactor`` ((b + h) / L)^``backgroundExponent``); SL = a fL / (1 + b fL)^(5/3);\nR² = π² / (2 δ) SL Rh Rb with η = ``admittance`` fL h / L (and b); kp = √(2 ln νT) + 0.6 /\n√(2 ln νT) at least ``kpMin``, ν at least ``upcrossingMin`` [Hz], T = ``duration`` [s]; n1 =\n``frequencyCoefficient`` / h where the project gives none; δ the logarithmic decrement:\n``structuralDamping`` by structure kind (or 2π ξ of the project's damping ratio).",
+      "description": "Alpha 9 C5c: cscd of EN 1991-1-4 Annex B (method ``annexB``,\n:func:`saengine.structural.peak_velocity_pressure.detailed_structural_factor`): cscd = (1 + 2 kp\nIv(zs) √(B² + R²)) / (1 + ``peakFactor`` Iv(zs)), zs = ``heightShare`` h; L(zs) =\n``scaleLength`` (zs / ``scaleHeight``)^α, α = ``alphaBase`` + ``alphaLog`` ln z0; B² = 1 /\n(1 + ``backgroundFactor`` ((b + h) / L)^``backgroundExponent``); SL = a fL / (1 + b fL)^(5/3);\nR² = π² / (2 δ) SL Rh Rb with η = ``admittance`` fL h / L (and b); kp = √(2 ln νT) + 0.6 /\n√(2 ln νT) at least ``kpMin``, ν at least ``upcrossingMin`` [Hz], T = ``duration`` [s]; n1 =\n``frequencyCoefficient`` / h where the project gives none; δ the logarithmic decrement:\n``structuralDamping`` by structure kind (or 2π ξ of the project's damping ratio).",
       "properties": {
         "source": {
           "anyOf": [
@@ -1415,7 +1415,7 @@
     },
     "FlexibleGustRow": {
       "additionalProperties": false,
-      "description": "The gust-effect factor Gf of a flexible or dynamically sensitive building (the default pack's Part 6\nSec 2.4.8.2): read by :func:`saengine.fem.loads.flexible_gust_factor`.",
+      "description": "The gust-effect factor Gf of a flexible or dynamically sensitive building (the default pack's Part 6\nSec 2.4.8.2): read by :func:`saengine.structural.loads.flexible_gust_factor`.",
       "properties": {
         "source": {
           "anyOf": [
@@ -1478,7 +1478,7 @@
             }
           ],
           "default": null,
-          "description": "Torsional eccentricity of a flexible building: gustWeighted, e from eQ and eR weighted by the background and resonant responses (:func:`saengine.fem.loads.flexible_eccentricity`); None: the rigid e.",
+          "description": "Torsional eccentricity of a flexible building: gustWeighted, e from eQ and eR weighted by the background and resonant responses (:func:`saengine.structural.loads.flexible_eccentricity`); None: the rigid e.",
           "title": "Eccentricity"
         }
       },
@@ -1803,7 +1803,7 @@
     },
     "InternalPressureTable": {
       "additionalProperties": false,
-      "description": "Internal pressure coefficients (GCpi) by enclosure classification and the reduction\nfactor Ri of a partially enclosed building with one unpartitioned large volume:\nRi = reductionBase·(1 + 1/√(1 + Vi/(volumeFactor·Aog))) ≤ 1, Vi the internal volume [m³],\nAog the total area of openings in the envelope [m²]\n(read by :func:`saengine.fem.loads.internal_pressure_coefficient`).",
+      "description": "Internal pressure coefficients (GCpi) by enclosure classification and the reduction\nfactor Ri of a partially enclosed building with one unpartitioned large volume:\nRi = reductionBase·(1 + 1/√(1 + Vi/(volumeFactor·Aog))) ≤ 1, Vi the internal volume [m³],\nAog the total area of openings in the envelope [m²]\n(read by :func:`saengine.structural.loads.internal_pressure_coefficient`).",
       "properties": {
         "source": {
           "anyOf": [
@@ -2195,7 +2195,7 @@
     },
     "MwfrsTable": {
       "additionalProperties": false,
-      "description": "External pressures of the main wind-force resisting system on walls and roofs of\nenclosed and partially enclosed buildings (read by :mod:`saengine.fem.loads` and\n:mod:`saengine.fem.open_wind`).",
+      "description": "External pressures of the main wind-force resisting system on walls and roofs of\nenclosed and partially enclosed buildings (read by :mod:`saengine.structural.loads` and\n:mod:`saengine.structural.open_wind`).",
       "properties": {
         "source": {
           "anyOf": [
@@ -2267,7 +2267,7 @@
     },
     "OpenBuildingsTable": {
       "additionalProperties": false,
-      "description": "Open buildings with monoslope, pitched or troughed free roofs: p = qh·G·CN for the\nmain wind-force resisting system and the components and cladding (read by\n:mod:`saengine.fem.open_wind`).",
+      "description": "Open buildings with monoslope, pitched or troughed free roofs: p = qh·G·CN for the\nmain wind-force resisting system and the components and cladding (read by\n:mod:`saengine.structural.open_wind`).",
       "properties": {
         "source": {
           "anyOf": [
@@ -2823,7 +2823,7 @@
     },
     "OrographyRule": {
       "additionalProperties": false,
-      "description": "Alpha 9 C5c: the orography factor co(z) of EN 1991-1-4 Annex A.3 (method ``annexA3``,\n:func:`saengine.fem.peak_velocity_pressure.orography_factor`): Φ = H / Lu; co = 1 below\n``slopeMin``; co = 1 + ``slopeFactor`` s Φ up to ``slopeMax``; above it 1 + ``steepFactor`` s\nand Le = H / ``slopeMax``; s by the location factors' polynomials (upwind of the crest,\ndownwind of hills and ridges, downwind of cliffs and escarpments). SAEngine reads the\nproject's half-height distance Lh as Lu = ``lengthFromHalfHeight`` × Lh and Ld = Lu.",
+      "description": "Alpha 9 C5c: the orography factor co(z) of EN 1991-1-4 Annex A.3 (method ``annexA3``,\n:func:`saengine.structural.peak_velocity_pressure.orography_factor`): Φ = H / Lu; co = 1 below\n``slopeMin``; co = 1 + ``slopeFactor`` s Φ up to ``slopeMax``; above it 1 + ``steepFactor`` s\nand Le = H / ``slopeMax``; s by the location factors' polynomials (upwind of the crest,\ndownwind of hills and ridges, downwind of cliffs and escarpments). SAEngine reads the\nproject's half-height distance Lh as Lu = ``lengthFromHalfHeight`` × Lh and Ld = Lu.",
       "properties": {
         "source": {
           "anyOf": [
@@ -2988,7 +2988,7 @@
     },
     "PeakVelocityPressureRule": {
       "additionalProperties": false,
-      "description": "C4: the peak velocity pressure of EN 1991-1-4 Sec 4 (``wind.method``\n\"peakVelocityPressure\", :mod:`saengine.fem.peak_velocity_pressure`): vb = cdir·cseason·vb,0\n(the project's basic wind speed is vb,0); cr(z) = kr·ln(max(z, zmin)/z0) with kr =\n``krFactor``·(z0/``z0Reference``)^``krExponent``, up to ``zmax``; vm = cr·co·vb; Iv = kI /\n(co·ln(max(z, zmin)/z0)); qp = (1 + ``peakFactor``·Iv)·½·ρ·vm².",
+      "description": "C4: the peak velocity pressure of EN 1991-1-4 Sec 4 (``wind.method``\n\"peakVelocityPressure\", :mod:`saengine.structural.peak_velocity_pressure`): vb = cdir·cseason·vb,0\n(the project's basic wind speed is vb,0); cr(z) = kr·ln(max(z, zmin)/z0) with kr =\n``krFactor``·(z0/``z0Reference``)^``krExponent``, up to ``zmax``; vm = cr·co·vb; Iv = kI /\n(co·ln(max(z, zmin)/z0)); qp = (1 + ``peakFactor``·Iv)·½·ρ·vm².",
       "properties": {
         "source": {
           "anyOf": [
@@ -3874,7 +3874,7 @@
     },
     "SpeedFactors": {
       "additionalProperties": false,
-      "description": "C7, ``method: speedFactors``: the design wind speed Vz = Vb·k1·k2·k3·k4 and the design\npressure pd = max(Kd·Ka·Kc, minimumShare)·airFactor·Vz² [N/m², V in m/s]; k3 is the table's\n``topographic``, Kd its ``directionality`` (:mod:`saengine.fem.wind_speed_factors`).",
+      "description": "C7, ``method: speedFactors``: the design wind speed Vz = Vb·k1·k2·k3·k4 and the design\npressure pd = max(Kd·Ka·Kc, minimumShare)·airFactor·Vz² [N/m², V in m/s]; k3 is the table's\n``topographic``, Kd its ``directionality`` (:mod:`saengine.structural.wind_speed_factors`).",
       "properties": {
         "source": {
           "anyOf": [
@@ -4212,7 +4212,7 @@
     },
     "TopographyTable": {
       "additionalProperties": false,
-      "description": "Wind speed-up over isolated hills, ridges and escarpments: Kzt = (1 + K1·K2·K3)² with\nK1 = (K1/(H/Lh))·H/Lh, K2 = 1 − |x|/(μ·Lh), K3 = e^(−γ·z/Lh) (read by\n:func:`saengine.fem.loads.topographic_factor`).",
+      "description": "Wind speed-up over isolated hills, ridges and escarpments: Kzt = (1 + K1·K2·K3)² with\nK1 = (K1/(H/Lh))·H/Lh, K2 = 1 − |x|/(μ·Lh), K3 = e^(−γ·z/Lh) (read by\n:func:`saengine.structural.loads.topographic_factor`).",
       "properties": {
         "source": {
           "anyOf": [
@@ -4404,7 +4404,7 @@
     },
     "WindDesignCasesRow": {
       "additionalProperties": false,
-      "description": "The design wind load cases of the main wind-force resisting system (the default pack's Part 6\nSec 2.4.11.3 and Figure 6.2.9): read by :func:`saengine.fem.loads.wind_design_cases`.",
+      "description": "The design wind load cases of the main wind-force resisting system (the default pack's Part 6\nSec 2.4.11.3 and Figure 6.2.9): read by :func:`saengine.structural.loads.wind_design_cases`.",
       "properties": {
         "source": {
           "anyOf": [

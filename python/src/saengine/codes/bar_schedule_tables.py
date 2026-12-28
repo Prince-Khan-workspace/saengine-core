@@ -4,10 +4,10 @@ A pack names the standard its schedules follow (``standard``) and gives the stan
 (``standards``: BS 8666, ACI 315 / CRSI, IS 2502, EN ISO 3766, ...). A standard is data: its
 shape codes with their dimension letters and cutting-length formulas (expressions in the
 dimension letters, the bar size ``d``, the bend radius ``r``, the link hook's extension ``ext``
-and the standard's bend deductions; :func:`saengine.drawings.bbs.evaluate`), its minimum
+and the standard's bend deductions; :func:`saengine.design.bbs.evaluate`), its minimum
 scheduling radii and end projections, the rounding of the lengths, the bar size label, the
 schedule's columns and sheet title, and the shape sketches of the drawing set. The engine
-(:mod:`saengine.drawings.bbs`) has no shape or formula of its own.
+(:mod:`saengine.design.bbs`) has no shape or formula of its own.
 
 A project picks another standard with the override ``barSchedule.standard``; a standard the
 pack in force does not give is taken from the built-in pack that gives it (named in the
@@ -159,7 +159,7 @@ class BarScheduleStandard(_Group):
 
 
 class BarScheduleTable(TableModel):
-    """The bar bending schedule's standard (:mod:`saengine.drawings.bbs`): ``standard`` picks
+    """The bar bending schedule's standard (:mod:`saengine.design.bbs`): ``standard`` picks
     one of ``standards`` (or of a built-in pack's); ``shapeKey`` draws the sketches of the shape
     codes used on the schedule's sheets."""
 

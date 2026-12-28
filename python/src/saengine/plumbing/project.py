@@ -70,7 +70,7 @@ def occupancies() -> list[dict[str, Any]]:
     """The occupancies of the pack's water consumption tables (Part 8 Tables 8.5.1(a)-(d) in
     the default pack) as the editor lists them:
     ``[{key, label, lpcd (full facility), restricted, unit, group, table, row, source}]``."""
-    from saengine.plumbing import tables as T
+    from saengine.services import plumbing_tables as T
 
     return [
         {
@@ -290,7 +290,7 @@ def full_report(
         mep = parse(text)
     except ValueError as error:
         return {"problems": [f"{MEP_FILE} is not valid: {error}"]}
-    from saengine.mep.rooms import read_room_inputs, stamp, with_rooms
+    from saengine.services.rooms import read_room_inputs, stamp, with_rooms
 
     # The hydraulics draw the same fixtures as the sizing: the rooms' where they are used.
     mep, _ = with_rooms(mep, read_room_inputs(root, mep.plumbing)[0])

@@ -2383,7 +2383,7 @@ def _punching_with_reinforcement(
         return plain
     name = f"Punching at {column.id}"
     # Re-checkable with another layout, and a fresh proposal where the given one fails (the
-    # design mode's one layout per slab type, saengine.design.proposal.punching_layout).
+    # design mode's one layout per slab type, saengine.fem.proposal.punching_layout).
     return punching.recheckable(result.check(name), name, run, fy, provided)
 
 
@@ -3007,7 +3007,7 @@ def coefficient_design(
     limits = table["twoWayLimits"]
     method = "oneWay" if system == "oneWay" else "twoWay"
     # The same test (and tolerance at exactly 2 : 1) as the slab's loads on its beams.
-    from saengine.fem.slab_load_shapes import spans_one_way
+    from saengine.structural.slab_load_shapes import spans_one_way
 
     if method == "twoWay" and spans_one_way(
         max(panel.lx, panel.ly), min(panel.lx, panel.ly), float(limits["maxSpanRatio"])

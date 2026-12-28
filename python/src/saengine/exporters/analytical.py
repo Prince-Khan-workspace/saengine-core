@@ -617,7 +617,7 @@ def from_osmodel(
             report.skip("construction-stage dead loads (the D case carries the full dead load)")
             continue
         if re.fullmatch(r"TO\d+", case_name):
-            # saengine.fem.tension_only: unit release cases of SAEngine's own combination rule.
+            # saengine.structural.tension_only: unit release cases of SAEngine's own combination rule.
             report.skip("tension-only release cases (SAEngine's combination method)", case_name)
             continue
         kind = (
@@ -657,7 +657,7 @@ def from_osmodel(
         report.carried[case_name] += _total(model, case) / 1000
     present = {c.name for c in model.cases}
     if settings is not None:
-        from saengine.fem.combinations import combination_factors
+        from saengine.structural.combinations import combination_factors
 
         for combo in getattr(settings, "combinations", None) or []:
             factors = {
@@ -1012,7 +1012,7 @@ def project_model(
     project: Any, format_name: str, extension: str
 ) -> tuple[AnalyticalModel, ExchangeReport, Any]:
     """The neutral model of the project at ``project`` (its folder or ``.saengine`` file), derived
-    as Run All derives it, with its report; and the project (:class:`saengine.pipeline.project.
+    as Run All derives it, with its report; and the project (:class:`saengine.project.folder.
     Project`)."""
     import json
 
@@ -1021,7 +1021,7 @@ def project_model(
     from saengine.library.materials import MaterialLibrary
     from saengine.library.objects import ObjectLibrary
     from saengine.library.settings import ProjectSettings
-    from saengine.pipeline.project import ProjectError, open_project
+    from saengine.project.folder import ProjectError, open_project
     from saengine.rpc.handlers import derive_fem
 
     try:

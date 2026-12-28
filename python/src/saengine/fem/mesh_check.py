@@ -41,7 +41,7 @@ def _beam_end_moments(
     from opensees_studio.services.result_store import load_manifest, load_results
     from opensees_studio.services.results import StaticResults
 
-    from saengine.fem.end_zones import element_offsets, section_at
+    from saengine.structural.end_zones import element_offsets, section_at
 
     elements = {int(e["id"]): e for e in project.get("elements", [])}
     chains: dict[str, list[int]] = {}
@@ -94,7 +94,7 @@ def _beam_end_moments(
 def _run_gravity(
     derivation: Any, folder: Path, cases: tuple[str, ...]
 ) -> tuple[dict[str, Any], Path]:
-    from saengine.fem.seismic_design import _run
+    from saengine.structural.seismic_design import _run
 
     project = derivation.project
     kept = [
@@ -249,14 +249,14 @@ def _current_analysis(root: Path) -> tuple[dict[str, Any], Path, dict[str, Any] 
     """The project's analysed model, its results folder and faces when the model is derived
     from the project's files as they are and the results are its own (Run All's tests:
     ``derivation_state``, ``results_current``), else None."""
-    from saengine.fem.end_zones import read_faces
-    from saengine.pipeline.project import open_project
     from saengine.pipeline.run_all import (
         DERIVATION_INPUTS,
         derivation_state,
         results_current,
         results_folder,
     )
+    from saengine.project.folder import open_project
+    from saengine.structural.end_zones import read_faces
 
     try:
         project = open_project(root)

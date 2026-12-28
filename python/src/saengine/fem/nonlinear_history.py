@@ -3,13 +3,13 @@ mean for the design, by the rules of the code pack in force.
 
 The model (:func:`saengine.fem.nonlinear.history_model`) runs each time history of the project
 settings through the frames and walls as fibre elements, after the gravity loads, its records
-scaled to the pack's nonlinear target (:mod:`saengine.fem.records`, ``seismic.timeHistory``
+scaled to the pack's nonlinear target (:mod:`saengine.structural.records`, ``seismic.timeHistory``
 ``targets``; the default pack's Part 6 Sec 2.5.11.2: the real design spectrum, R = 1 and I = 1). This
 module reads the runs with the pack's ``nonlinearHistory`` table
 (:class:`saengine.codes.tables.NonlinearHistoryTable`):
 
 - **Suites** per direction ("X", "Y") and of pairs ("XY"), as the linear procedure forms them
-  (:func:`saengine.fem.linear_time_history.transient_cases`). A suite needs the pack's least
+  (:func:`saengine.structural.linear_time_history.transient_cases`). A suite needs the pack's least
   number of records, every run to its end (a run that stops early did not converge: the
   structure may have lost its stability) and its mean spectrum to meet the criterion with the
   fundamental period of the model's modal case (or the settings' period). The nonlinear
@@ -30,7 +30,7 @@ module reads the runs with the pack's ``nonlinearHistory`` table
 Alpha 9 P5, by the pack in force (no code named in the engine):
 
 - the procedure's own least number of records, period range (from the shorter to the longer
-  period, ``periodBasis`` "bounds"), ratios and target factor (:func:`saengine.fem.records.
+  period, ``periodBasis`` "bounds"), ratios and target factor (:func:`saengine.structural.records.
   value`); pairs by the SRSS, the maximum-direction spectrum or each component; suites
   spectrally matched in place of scaled, checked against the matched ratio;
 - ``procedure.unacceptableResponses``: how many records of a suite may stop early, by
@@ -54,8 +54,8 @@ from typing import Any
 
 import numpy as np
 
-from saengine.fem import linear_time_history as lth
-from saengine.fem import records as rec
+from saengine.structural import linear_time_history as lth
+from saengine.structural import records as rec
 
 #: The nonlinear time history model and its results folder beside ``model.osmodel``.
 HISTORY_FILE = "nonlinear-history.osmodel"
@@ -204,13 +204,13 @@ def drift_rows(
 def _allowable(settings: Any, levels: list[float]) -> dict[str, Any]:
     """The allowable storey drift of the linear procedures (the pack's drift table, the
     project's Seismic Design Category and redundancy)."""
-    from saengine.fem.seismic_design import (
+    from saengine.library.settings import category_site_class, derived, soil_flags
+    from saengine.structural.seismic_design import (
         options_from_settings,
         seismic_design_category,
         settings_drift_limit,
         zone_of,
     )
-    from saengine.library.settings import category_site_class, derived, soil_flags
 
     values = derived(settings)
     category = seismic_design_category(
@@ -242,9 +242,9 @@ def _without_ground_nodes(project: dict[str, Any]) -> dict[str, Any]:
 
 def _isolation_criteria(model_dir: Path) -> dict[str, Any] | None:
     """B37's time-history criteria of a seismically isolated building
-    (:func:`saengine.fem.isolation.history_criteria`), when the model folder holds its
+    (:func:`saengine.structural.isolation.history_criteria`), when the model folder holds its
     isolation design; None for a building without isolators."""
-    from saengine.fem import isolation
+    from saengine.structural import isolation
 
     try:
         if not isolation.covered():
@@ -267,9 +267,9 @@ def _isolation_suite_check(
 ) -> dict[str, Any]:
     """A suite of an isolated building against B37's criteria (Sec 2.5.16.3.2): pairs, their
     number, and the average SRSS spectrum over the isolation period range
-    (:func:`saengine.fem.isolation.check_history_suite`)."""
-    from saengine.fem import isolation
+    (:func:`saengine.structural.isolation.check_history_suite`)."""
     from saengine.library.settings import derived
+    from saengine.structural import isolation
 
     criteria = isolated["criteria"]
     clause_text = criteria.get("clause", "")
@@ -319,7 +319,7 @@ def _isolation_suite_check(
 
 
 def _record_spans(cases: list[dict[str, Any]]) -> list[tuple[int, int]]:
-    """Where each case's components lie in :func:`saengine.fem.linear_time_history.
+    """Where each case's components lie in :func:`saengine.structural.linear_time_history.
     _suite_records`: ``(start, count)``."""
     out, start = [], 0
     for case in cases:
@@ -334,7 +334,7 @@ def _record_metadata(
 ) -> dict[str, dict[str, Any]]:
     """By run name ("NTH: <time history>"): the record's metadata of the project settings
     (Mw, R, Vs30, source) and the summaries of its spectral matching (the matched records the
-    model runs, :func:`saengine.fem.records.suite_factors`)."""
+    model runs, :func:`saengine.structural.records.suite_factors`)."""
     out: dict[str, dict[str, Any]] = {}
     analysis = getattr(settings, "analysis", None)
     used = {Path(str(r.get("source_path", ""))).name for r in project.get("ground_motions", [])}
@@ -408,7 +408,7 @@ def _record_members(
     member ``{member: {"kind", "shear": (peak, gravity), "columnAxial": (peak, gravity)}}`` [N]
     (gravity: at the first step, after the gravity loads)."""
     from saengine.fem import hinges
-    from saengine.fem.story_response import load_cached
+    from saengine.structural.results import load_cached
 
     kinds = _frame_kinds(project) if rule.forceControlled is not None else {}
     per_hinges: list[list[dict[str, Any]]] = []
@@ -484,7 +484,7 @@ def _record_members(
 def _force_design(
     per_record: list[dict[str, dict[str, Any]]], rule: str, ran: list[dict[str, Any]]
 ) -> list[dict[str, Any]]:
-    """The design value over the records (largest or mean, :func:`saengine.fem.records.
+    """The design value over the records (largest or mean, :func:`saengine.structural.records.
     design_value`) of each member's force-controlled actions, with its gravity part (the
     largest of the records') and the record of the largest peak."""
     members = sorted({m for found in per_record for m in found})
@@ -515,7 +515,7 @@ def _design_strengths(project_path: str | Path) -> dict[str, dict[str, float]] |
     model beside the nonlinear one (``model.osmodel``): ``{member: {"shear": the least of its
     shear checks' capacities, "columnAxial": its axial compression capacity}}``; None when no
     current design checks are kept."""
-    from saengine.pipeline.design_mode import kept_report
+    from saengine.design.kept_checks import kept_report
     from saengine.pipeline.run_all import results_folder
 
     model = Path(project_path).parent / "model.osmodel"
@@ -612,8 +612,8 @@ def evaluate(out_dir: str | Path, project_path: str | Path) -> dict[str, Any] | 
     from opensees_studio.services.results import ModalResults
 
     from saengine.fem.acceptance import PEAK_METHODS, analysis_settings
-    from saengine.fem.seismic_design import _levels
-    from saengine.fem.story_response import load_cached
+    from saengine.structural.results import load_cached
+    from saengine.structural.seismic_design import _levels
 
     project = json.loads(Path(project_path).read_text(encoding="utf-8"))
     cases = lth.transient_cases(project)

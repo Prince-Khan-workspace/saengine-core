@@ -90,7 +90,7 @@ Demands = list[tuple[str, float, float]]
 
 def rules() -> Any:
     """The pack's ``mepOpenings`` table; ``ValueError`` (not covered) when the pack has none."""
-    from saengine.mep import code_pack
+    from saengine.services import code_pack
 
     table = code_pack.table("mepOpenings")
     if table is None:
@@ -106,7 +106,7 @@ def clause(key: str) -> str:
 def strip_shares() -> tuple[float, float]:
     """(where column strips cross, where a column strip and a middle strip meet): the shares of
     the strip width an opening may interrupt (the pack's ``slabMethods.openings``)."""
-    from saengine.mep import code_pack
+    from saengine.services import code_pack
 
     table = code_pack.table("slabMethods")
     shares = None if table is None else table.openings
@@ -117,7 +117,7 @@ def strip_shares() -> tuple[float, float]:
 
 def two_layer_thickness() -> float:
     """Walls thicker than this have two layers of bars [mm] (the pack's ``concrete.walls``)."""
-    from saengine.mep import code_pack
+    from saengine.services import code_pack
 
     table = code_pack.table("concrete")
     if table is None:

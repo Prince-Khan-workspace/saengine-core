@@ -252,8 +252,8 @@ def _interp_log(points: list[tuple[float, float]], x: float) -> float:
 
 
 def analyse_chimney(chimney: Any, settings: Any, materials: Any) -> dict[str, Any]:
-    from saengine.fem.loads import wind_factor, wind_overrides
-    from saengine.fem.open_wind import chimney_cf
+    from saengine.structural.loads import wind_factor, wind_overrides
+    from saengine.structural.open_wind import chimney_cf
 
     material = _material(materials, chimney.material)
     beam = _chimney_beam(chimney, material)

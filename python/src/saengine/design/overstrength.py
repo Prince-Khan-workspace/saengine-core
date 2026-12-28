@@ -53,8 +53,8 @@ def em_factors(settings: Any, omega: float | None = None) -> dict[str, Any]:
     """The factors of Em for the project: ``{"omega", "ah", "ev", "upper": {"D", "E"},
     "lower": {"D", "E"}, "clause"}``: in 1.2D + 1.0E + L the dead load factor becomes
     1.2 + 0.5 a_h and E is multiplied by Ω0; in 0.9D + 1.0E, 0.9 - 0.5 a_h and Ω0."""
-    from saengine.fem.seismic_design import peak_ground_acceleration
     from saengine.library.settings import derived
+    from saengine.structural.seismic_design import peak_ground_acceleration
 
     value = float(omega if omega is not None else derived(settings)["omega"])
     ah = float(peak_ground_acceleration(settings))

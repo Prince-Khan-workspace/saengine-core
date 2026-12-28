@@ -10,12 +10,12 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from saengine.fem.combinations import combination_results
 from saengine.fem.derive import derive_fem
-from saengine.fem.end_zones import element_offsets
 from saengine.library import FloorPlan, ObjectLibrary, default_floor_plan, default_material_library
 from saengine.library.bim import generate
 from saengine.library.settings import default_project_settings
+from saengine.structural.combinations import combination_results
+from saengine.structural.end_zones import element_offsets
 
 OBJECTS = ObjectLibrary.model_validate(
     {
@@ -85,7 +85,7 @@ def applied(project: dict, name: str) -> np.ndarray:
     total = sum((np.array(n["forces"][:3]) for n in pattern["nodal_loads"]), np.zeros(3))
     for load in pattern["element_loads"]:
         a, b = (coords[n] for n in elements[load["element_id"]]["nodes"])
-        # Element loads act on the flexible length (rigid end zones, saengine.fem.end_zones).
+        # Element loads act on the flexible length (rigid end zones, saengine.structural.end_zones).
         span = np.linalg.norm(b - a) - sum(element_offsets(elements[load["element_id"]]))
         x = (b - a) / np.linalg.norm(b - a)
         vecxz = np.array([1.0, 0, 0]) if abs(x[2]) > abs(x[0]) else np.array([0, 0, 1.0])

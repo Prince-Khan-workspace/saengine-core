@@ -23,7 +23,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from saengine.fire import tables as T
+from saengine.services import fire_tables as T
 
 G = 9.80665
 

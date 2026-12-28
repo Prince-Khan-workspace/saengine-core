@@ -26,7 +26,7 @@ Units: kN, kPa, m, degrees.
   interpolated linearly between the pack's rows; ÷ ``stiffDivisor`` for stiff structures, ξ1
   and ξ3 not below 1); Rc,d = Rc,k / γt (or the base and shaft parts by γb, γs).
 
-Settlement: the code gives no method; SAEngine keeps its own (:mod:`saengine.soil.bearing`).
+Settlement: the code gives no method; SAEngine keeps its own (:mod:`saengine.ground.bearing`).
 """
 
 from __future__ import annotations

@@ -1116,9 +1116,9 @@ def run_migrations(root: str | Path) -> tuple[list[dict[str, Any]], list[dict[st
     """The migrations SAEngine applies by itself when a project is opened, run on ``root``:
     (migrated ``[{"id", "message", "count"}]``, problems). Today one: the footings of 6 BIM
     written into a placeholder ``substructure.json``
-    (:func:`saengine.substructure.handover.ensure_migrated`, which the Substructure editor also
+    (:func:`saengine.project.foundation_handover.ensure_migrated`, which the Substructure editor also
     runs on open; it never overwrites a substructure that was worked on)."""
-    from saengine.substructure.handover import ensure_migrated
+    from saengine.project.foundation_handover import ensure_migrated
 
     migrated: list[dict[str, Any]] = []
     problems: list[dict[str, Any]] = []

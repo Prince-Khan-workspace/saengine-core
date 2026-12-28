@@ -8,9 +8,9 @@ from typing import Any
 
 import pytest
 
+from saengine.design import kept_checks
 from saengine.features import Feature, FeatureContext, number, text
 from saengine.features import bindings as B
-from saengine.pipeline import design_mode
 
 SAMPLE = Path(__file__).resolve().parents[2] / "workbench/resources/saengine/samples/Sample Frame"
 BEAM = {"kind": "member", "group": "beams", "id": "B1"}
@@ -88,7 +88,7 @@ def designed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     shutil.copytree(SAMPLE, root)
     folder = root / "08 FEM" / "model.results"
     folder.mkdir(parents=True)
-    (folder / design_mode.REPORT_FILE).write_text("{}", encoding="utf-8")
+    (folder / kept_checks.REPORT_FILE).write_text("{}", encoding="utf-8")
     report = {
         "elements": [
             {
@@ -108,7 +108,7 @@ def designed(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
             },
         ]
     }
-    monkeypatch.setattr(design_mode, "kept_report", lambda *a: report)
+    monkeypatch.setattr(kept_checks, "kept_report", lambda *a: report)
     return root
 
 
@@ -131,7 +131,7 @@ def test_an_axial_force_and_a_moment_come_from_one_check(designed: Path) -> None
 def test_forces_of_an_old_or_missing_design_run_are_not_used(
     designed: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(design_mode, "kept_report", lambda *a: None)
+    monkeypatch.setattr(kept_checks, "kept_report", lambda *a: None)
     old = bound(feature(VU), BEAM, designed)
     assert old["values"] == {} and "older than the model" in old["notes"][0]
     none = bound(feature(VU), BEAM)

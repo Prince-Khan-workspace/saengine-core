@@ -1,7 +1,7 @@
 """Clashes between the MEP models and the structure.
 
 The structure is the IFC SAEngine exports from the building model
-(:func:`saengine.library.ifc.export_ifc`, the same file the 3D view shows, with the openings of
+(:func:`saengine.bim.ifc.export_ifc`, the same file the 3D view shows, with the openings of
 the building model cut). Both models go into an IfcOpenShell geometry tree (the
 ``opencascade.trianglebvh`` backend), whose ``clash_intersection_many`` finds every MEP element
 that intersects a structural element and ``clash_clearance_many`` (optional) every one closer
@@ -34,8 +34,8 @@ from shapely.geometry import MultiPoint, Point, Polygon
 from saengine.library.bim import BeamElement, BuildingModel, SlabElement, WallElement
 from saengine.library.mep import MepModel, Opening
 from saengine.library.objects import ObjectLibrary
-from saengine.mep.geometry import bounded_id
 from saengine.mep.ifc_import import element_class, mep_elements, systems_of
+from saengine.services.geometry import bounded_id
 
 TREE_BACKEND = "opencascade.trianglebvh"
 #: IfcOpenShell's clash types.
@@ -433,12 +433,12 @@ def structural_ifc(
     its object library and materials. With ``architecture`` the floor plan's architecture
     (``05 Floor Plan/architecture.json``, its elements carrying ``SAEngine_Architecture``) is in
     the file too, for the multi-discipline clash tests."""
+    from saengine.bim.ifc import export_ifc
     from saengine.library.bim import BuildingModel
-    from saengine.library.ifc import export_ifc
     from saengine.library.materials import MaterialLibrary
     from saengine.library.objects import ObjectLibrary
     from saengine.library.settings import ProjectSettings
-    from saengine.substructure.handover import authoritative_substructure
+    from saengine.project.foundation_handover import authoritative_substructure
 
     root = Path(project_root)
 

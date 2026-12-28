@@ -9,7 +9,7 @@ text and never sees the folder. Two context variables carry what is needed:
   headless Run All) with :func:`project`;
 - the **pack in force**, set with :func:`using` by the code that has the settings in hand (the
   derivation of the analysis model, the seismic design), so that the pure functions below it
-  (:mod:`saengine.fem.loads`) read their coefficient tables from :func:`current`.
+  (:mod:`saengine.structural.loads`) read their coefficient tables from :func:`current`.
 
 Without either, everything reads the built-in default pack (:data:`registry.DEFAULT_PACK`).
 
@@ -46,7 +46,7 @@ _SETTINGS_FOLDER = "02 Project Settings"
 
 #: How long the default pack is reused without asking the registry again [s]. The registry's
 #: own cache checks the packs' file times on every load (about 0.1 s with every file of the
-#: built-in packs to stat), too slow for the coefficient lookups of :mod:`saengine.fem.loads` and
+#: built-in packs to stat), too slow for the coefficient lookups of :mod:`saengine.structural.loads` and
 #: the design checks (once a second, 33 s of an 8-minute proposal on 6 storeys); within this
 #: time a hand edit of a user copy of the default pack is not seen yet. Installs, trust changes
 #: and ``registry.clear_cache()`` are seen at once (the registry's ``generation``).

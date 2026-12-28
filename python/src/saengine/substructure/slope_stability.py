@@ -12,9 +12,9 @@ the report says so. The 2D finite element analysis of the same section is
 - *drawn*: the ground surface, the top line of each stratum below the first (the first's top is
   the ground) and the soils (``Slope.surface``, ``strata``, ``soils``);
 - *cut from the site's strata*: the stratigraphy of 01 Soil Report (Part 1, linked, never
-  copied: :func:`saengine.soil.stratigraphy.section`) along the line from ``start`` to ``end``
+  copied: :func:`saengine.ground.stratigraphy.section`) along the line from ``start`` to ``end``
   in plan; each unit's soil is the thickness-weighted mean of the boreholes' layers in that unit
-  (γ, γsat, c', φ', cu, E as :mod:`saengine.soil.profile` resolves them), a soil of the slope
+  (γ, γsat, c', φ', cu, E as :mod:`saengine.ground.profile` resolves them), a soil of the slope
   with the unit's id overriding single values; the ground is the boreholes' unless a designed
   surface is drawn (the part of a fill above the natural ground is the soil ``FILL`` when the
   slope has one, else the top unit); the water line the boreholes' water table unless drawn.
@@ -503,8 +503,8 @@ def build_section(ctx: Any, slope: Any) -> Section | str:
     else:
         if slope.start is None or slope.end is None:
             return "a section cut from the strata needs its start and end in plan"
-        from saengine.soil.report import parse
-        from saengine.soil.stratigraphy import section as cut
+        from saengine.ground.report import parse
+        from saengine.ground.stratigraphy import section as cut
 
         if not ctx.soil_text:
             return "a section cut from the strata needs the soil report (01 Soil Report)"

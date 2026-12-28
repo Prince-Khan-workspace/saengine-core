@@ -11,7 +11,7 @@ Qb), Qs,w = Q - Qp):
   pack's cohesive value for clay and silt, its granular value for sand, weighted by the shares
   of the skin friction);
 - at the tip ``Spt = Cp Qp / (D qo)``, Cp from the pack's table by pile kind and the soil at
-  the tip (sand and silt by density, clay by consistency, :func:`saengine.soil.piles.
+  the tip (sand and silt by density, clay by consistency, :func:`saengine.ground.piles.
   density_class`), qo the ultimate unit end bearing;
 - by the skin friction ``Ssf = Cs Qs,w / (X qo)`` with ``Cs = (intercept + slope L/D) Cp``
   and X the embedded length L or the diameter D by the pack's ``skinDenominator`` (the default
@@ -23,7 +23,7 @@ Pile group (:func:`group_settlement`):
 - short term, the larger of ``Sg = St (B/D)^e1`` (B the group's least width) and
   ``Sg = St n^e2`` (the group settlement ratio);
 - long term, the group as a solid foundation at ``blockDepth`` × L below its head under the
-  group's load spread 2:1 below it (:func:`saengine.soil.settlement.settlement`): 1D
+  group's load spread 2:1 below it (:func:`saengine.ground.settlement.settlement`): 1D
   consolidation of the clay layers with Cc and e0; for the other layers within the stressed
   depth (clay without them, sand, gravel and silt), the modulus number method (:func:`janbu`)
   with the pack's lower M of the soil's row: ``j = 0``: ``S = H/M ln(σ1'/σ0')``; ``j > 0``:
@@ -40,11 +40,11 @@ from typing import Any
 
 import numpy as np
 
-from saengine.soil import piles as soil_piles
-from saengine.soil.profile import Profile, SoilLayer
+from saengine.ground import piles as soil_piles
+from saengine.ground.profile import Profile, SoilLayer
 
 # The modulus number method lives with the settlement of the soil (one place).
-from saengine.soil.settlement import janbu_strain
+from saengine.ground.settlement import janbu_strain
 
 
 def rules() -> Any | None:
@@ -145,7 +145,7 @@ def janbu(
 ) -> tuple[float, list[dict[str, Any]]]:
     """Long-term settlement [m] by the modulus number method of the layers within ``depth``
     below ``df`` not in ``skip`` (their indexes), under q [kPa] on B × L [m] spread 2:1."""
-    from saengine.soil.settlement import stress_increase
+    from saengine.ground.settlement import stress_increase
 
     found = rules()
     if found is None:
@@ -189,7 +189,7 @@ def group_settlement(
     """Settlement [mm] of a group of ``count`` piles, outline Bg × Lg [m] under the total
     working ``load`` [kN] (see the module notes): ``{"total", "shortTerm", "longTerm",
     "single", "block", "janbu", "permissible", ...}``."""
-    from saengine.soil.settlement import influence_depth, rounded, settlement
+    from saengine.ground.settlement import influence_depth, rounded, settlement
 
     found = rules()
     head, length = pile["head"] / 1e3, pile["length"] / 1e3

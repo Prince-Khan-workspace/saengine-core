@@ -263,8 +263,8 @@ def generate_steel_building(
 
 
 def _generate(s: BuildingSpec, settings: Any) -> dict[str, Any]:
-    from saengine.fem import loads as fl
     from saengine.library.settings import derived
+    from saengine.structural import loads as fl
 
     notes: list[str] = []
     braced = s.system == "steelBracedFrame"

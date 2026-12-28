@@ -108,7 +108,7 @@ def fire_chapter(root: str | Path, mep: Any, loaded: dict[str, dict[str, Any]]) 
     """The chapter's data; ``{"available": False}`` while 07 MEP has no fire section."""
     from saengine.fire.report import fire_report
     from saengine.library.mep import FIRE_HAZARDS, FIRE_PUMP_DUTIES
-    from saengine.plumbing.tables import OCCUPANCIES
+    from saengine.services.plumbing_tables import OCCUPANCIES
 
     empty = {"available": False, "problem": "", "notes": []}
     fire = mep.fire

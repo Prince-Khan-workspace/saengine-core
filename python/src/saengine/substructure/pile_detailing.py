@@ -50,7 +50,7 @@ def not_covered(what: str = "Pile detailing") -> str:
 def cite(key: str) -> str:
     """The clause of ``piles.<key>`` in the pack's sources, up to its first colon (the
     reference without its summary); empty when none."""
-    from saengine.soil.piles import pile_clause
+    from saengine.ground.piles import pile_clause
 
     text = pile_clause(key)
     return text.split(":")[0].strip() if text else ""

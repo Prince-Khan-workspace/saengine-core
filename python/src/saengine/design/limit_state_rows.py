@@ -392,7 +392,7 @@ def slenderness_note(found: dict[str, Any], lu: float, k: float, i: float, sway:
 @dataclass(frozen=True)
 class TorsionNeed:
     """What a beam's torsion asks of its links and bars, for Design Reinforcement (the
-    attributes :mod:`saengine.design.proposal` reads of a torsion design)."""
+    attributes :mod:`saengine.fem.proposal` reads of a torsion design)."""
 
     at_s: float  # mm²/mm of one link leg for TEd
     av_s: float  # mm²/mm of all legs for VEd (0 where VRd,c carries it)

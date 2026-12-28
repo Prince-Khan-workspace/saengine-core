@@ -795,7 +795,7 @@ class PerformanceRule(BaseModel):
 
 class PerformanceBasedRules(BaseModel):
     """Alpha 9 C21: when the code requires performance-based design (TBDY 2018 3.3, 3.4 and
-    Chapter 13 type, :mod:`saengine.fem.performance_requirements`): the building's height class
+    Chapter 13 type, :mod:`saengine.structural.performance_requirements`): the building's height class
     by its height and design category, and the rules that ask for the performance objectives;
     reported in the analysis notes with the procedures (the Pushover and the Nonlinear time
     history analyses) that carry them out. Empty: not covered."""
@@ -933,7 +933,7 @@ class Irregularities(BaseModel):
 
 class RegularityCriteria(BaseModel):
     """Alpha 9 C5c: regularity in plan and in elevation by criteria (method ``criteria``,
-    :mod:`saengine.fem.seismic_regularity`; EN 1998-1 4.2.3 type) and what follows from them.
+    :mod:`saengine.structural.seismic_regularity`; EN 1998-1 4.2.3 type) and what follows from them.
 
     Plan: each floor's slenderness Lmax / Lmin at most ``slendernessMax``; its outline within a
     convex envelope whose area exceeds the floor's by at most ``compactnessShare``; at each
@@ -1247,7 +1247,7 @@ class TimeHistoryRules(BaseModel):
     search: RecordSearch | None = None
 
 
-# ── C1: the seismic hazard of the site from mapped spectral values (saengine.fem.spectral_hazard) ──
+# ── C1: the seismic hazard of the site from mapped spectral values (saengine.structural.spectral_hazard) ──
 
 
 class CsLimits(BaseModel):
@@ -1332,7 +1332,7 @@ class HigherModeTable(BaseModel):
 class SpectrumOrdinates(BaseModel):
     """Alpha 9 C17: the design spectrum and the equivalent static base shear from the site's
     (or its town's) uniform hazard spectrum, an option of ``mappedSpectral`` (NBCC 2020
-    4.1.8.4 and 4.1.8.11 type, :mod:`saengine.fem.spectral_hazard`): S(T) the spectrum's
+    4.1.8.4 and 4.1.8.11 type, :mod:`saengine.structural.spectral_hazard`): S(T) the spectrum's
     ordinates, linear between them, held beyond the last; at and below the first of
     ``shortPeriods`` the largest ordinate of those periods. SDS and SD1 of the bands stand for
     S at ``bandPeriods``. V/W = S(T) Mv I / R, at least S(least period of the system's group)
@@ -1385,7 +1385,7 @@ class SiteSpectrum(BaseModel):
 
 class DuctilityOverstrength(BaseModel):
     """Alpha 9 C17: the reduction of the method ``ductilityOverstrength`` (NTC-Sismo CDMX
-    type, :mod:`saengine.fem.ductility_spectrum`): the design ordinate a / (Q' R) × I, Q the
+    type, :mod:`saengine.structural.ductility_spectrum`): the design ordinate a / (Q' R) × I, Q the
     system's R. Without k: Q' = 1 + (Q - 1) T / Ta below Ta, Q beyond, R = 1; with k:
     Q' = 1 + (Q - 1) √(β / k) T / Ta below Ta, 1 + (Q - 1) √(β / k) to Tb,
     1 + (Q - 1) √(β p / k) beyond, and R = k1 R0 + k2 with R0 of ``overstrength`` by Q (the
@@ -1462,7 +1462,7 @@ class Ubc97Rule(BaseModel):
 class ShearCoefficientRule(BaseModel):
     """Alpha 9 C19: the standard shear coefficient method (BSL Enforcement Order Art. 88, MLIT
     Notification 1793 type): the storey shear Qi = Ci ΣWi, Ci = Z Rt Ai C0 (the design spectrum
-    method ``standardShearCoefficient``, :mod:`saengine.fem.shear_coefficient`).
+    method ``standardShearCoefficient``, :mod:`saengine.structural.shear_coefficient`).
 
     Rt (the vibration characteristic factor) of the period T and the site class's corner TC:
     1 while T < TC, 1 - ``transition`` (T/TC - 1)² up to ``transitionEnd`` TC, ``longFactor``
@@ -1487,7 +1487,7 @@ class ShearCoefficientRule(BaseModel):
 
 class ShapeFactorsRule(BaseModel):
     """Alpha 9 C18: the terms of the method ``shapeFactors`` (AS 1170.4 Section 6, NZS 1170.5
-    Section 5 type, :mod:`saengine.fem.spectra`): Cd(T) = (Z I) Ch(T) N(T, D) Sp / kμ, the
+    Section 5 type, :mod:`saengine.structural.spectra`): Cd(T) = (Z I) Ch(T) N(T, D) Sp / kμ, the
     system's R standing for the structural ductility factor μ."""
 
     model_config = ConfigDict(extra="forbid")
@@ -1569,7 +1569,7 @@ class DampedTerm(BaseModel):
 
 class InfluenceCoefficientRule(BaseModel):
     """Alpha 9 C20: the terms of the method ``influenceCoefficient`` (GB 50011-2010 5.1.4,
-    5.1.5 type, :mod:`saengine.fem.spectra`): the seismic influence coefficient α(T) as a share
+    5.1.5 type, :mod:`saengine.structural.spectra`): the seismic influence coefficient α(T) as a share
     of αmax (Z holds αmax of the frequent earthquake), with the characteristic period Tg the
     site class's TC: ``riseStart`` at T = 0 rising to η2 at ``risePeriod``, η2 to Tg, η2 (Tg /
     T)^γ to ``tailFrom`` Tg, η2 tailShare^γ - η1 (T - tailFrom Tg) to ``longest`` (held beyond);
@@ -1614,11 +1614,11 @@ class DesignSpectrumRule(BaseModel):
     """The design spectrum: a method id the pack picks (C4, C1). Empty: ``reducedElastic``.
 
     - ``reducedElastic`` (the default pack's): Sa = pgaFactor·Z·I/R·Cs(T), Cs the elastic shape
-      of the site class (S, TB, TC, TD; :func:`saengine.fem.loads.design_acceleration`).
+      of the site class (S, TB, TC, TD; :func:`saengine.structural.loads.design_acceleration`).
     - ``behaviourFactor`` (EN 1998-1 3.2.2.5): ag = Z·I, Sd = ag·S·[2/3 + T/TB·(2.5/q - 2/3)] up
       to TB, ag·S·2.5/q to TC, ·TC/T to TD, ·TC·TD/T² beyond, at least ``lowerBound``·ag from TC
-      (:mod:`saengine.fem.spectra`); R stands for q.
-    - ``mappedSpectral`` (ASCE 7-22 Ch 11-12, :mod:`saengine.fem.spectral_hazard`): the site's
+      (:mod:`saengine.structural.spectra`); R stands for q.
+    - ``mappedSpectral`` (ASCE 7-22 Ch 11-12, :mod:`saengine.structural.spectral_hazard`): the site's
       SDS and SD1 (and S1, TL) entered from the code's hazard tool (Site > Mapped spectral
       values) instead of a zone: a two-period spectrum (T0 = ``t0Share``·TS, TS = SD1/SDS;
       ``rampStart``·SDS at T = 0 up to SDS at T0, SDS to TS, SD1/T to TL, SD1·TL/T² beyond) or
@@ -1634,7 +1634,7 @@ class DesignSpectrumRule(BaseModel):
       zone's Z and the soil profile by ``ubc97`` (:class:`Ubc97Rule`).
     - ``shapeFactors`` (alpha 9 C18, AS 1170.4 / NZS 1170.5): the site class's spectral shape
       factor Ch(T) (its ``shape`` branches), Cd(T) = (Z I) Ch(T) N Sp / kμ with R standing for μ
-      (:class:`ShapeFactorsRule`, :mod:`saengine.fem.spectra`); ``factor`` is not used.
+      (:class:`ShapeFactorsRule`, :mod:`saengine.structural.spectra`); ``factor`` is not used.
     - ``influenceCoefficient`` (alpha 9 C20, GB 50011 5.1.5): Sa = Z I / R α(T)/αmax with Z
       holding αmax, the damping in η1, η2 and γ (:class:`InfluenceCoefficientRule`); ``factor``
       and the damping correction η are not used."""
@@ -1857,7 +1857,7 @@ class RareDriftLimit(BaseModel):
 
 class RareDriftRule(BaseModel):
     """Alpha 9 C20: the elasto-plastic storey drift under the rare earthquake by the simplified
-    method (GB 50011-2010 5.5.2-5.5.5 type, :mod:`saengine.fem.two_level_seismic`): Δup = ηp
+    method (GB 50011-2010 5.5.2-5.5.5 type, :mod:`saengine.structural.two_level_seismic`): Δup = ηp
     Δue, Δue the elastic storey drift under the rare earthquake (the frequent earthquake's
     drift × α_rare(T1) / α(T1) of the influenceCoefficient spectrum), ηp by the storey count
     and the yield strength coefficient ξy (``yieldStrengthRatio``, a project's Code Value: the
@@ -1991,7 +1991,7 @@ class SeismicGradeRow(BaseModel):
 
 class SeismicGradesRule(BaseModel):
     """Alpha 9 C20: seismic grades by structure type, intensity and height (GB 50011-2010 Table
-    6.1.2 type, :mod:`saengine.fem.two_level_seismic`): the zone's intensity column
+    6.1.2 type, :mod:`saengine.structural.two_level_seismic`): the zone's intensity column
     (``columns``), raised ``raise`` columns of ``order`` for the occupancy categories that take
     the measures of a higher intensity, the first row of the system's group whose height holds,
     the grade's level and factors (reported with the seismic design)."""
@@ -2291,7 +2291,7 @@ class WindPulsation(BaseModel):
 
 class WindDesignCasesRow(_Row):
     """The design wind load cases of the main wind-force resisting system (the default pack's Part 6
-    Sec 2.4.11.3 and Figure 6.2.9): read by :func:`saengine.fem.loads.wind_design_cases`."""
+    Sec 2.4.11.3 and Figure 6.2.9): read by :func:`saengine.structural.loads.wind_design_cases`."""
 
     partial: float = Field(gt=0, le=1, description="Case 2: share of the pressure with torsion.")
     eccentricity: float = Field(ge=0, description="Case 2 and 4: e / B.")
@@ -2315,7 +2315,7 @@ class WindDesignCasesRow(_Row):
 
 class FlexibleGustRow(_Row):
     """The gust-effect factor Gf of a flexible or dynamically sensitive building (the default pack's Part 6
-    Sec 2.4.8.2): read by :func:`saengine.fem.loads.flexible_gust_factor`."""
+    Sec 2.4.8.2): read by :func:`saengine.structural.loads.flexible_gust_factor`."""
 
     frequencyLimit: float = Field(gt=0, description="A building below n1 [Hz] is flexible.")
     gQ: float = Field(gt=0, description="Peak factor of the background response gQ.")
@@ -2327,7 +2327,7 @@ class FlexibleGustRow(_Row):
         default=None,
         description="Torsional eccentricity of a flexible building: gustWeighted, e from eQ "
         "and eR weighted by the background and resonant responses "
-        "(:func:`saengine.fem.loads.flexible_eccentricity`); None: the rigid e.",
+        "(:func:`saengine.structural.loads.flexible_eccentricity`); None: the rigid e.",
     )
 
 
@@ -2355,7 +2355,7 @@ class CladdingPointCurve(_Row):
 
 class CladdingRoofTable(_Row):
     """The (GCp) of the roofs of one form over a range of roof angles θ (angleFrom < θ ≤
-    angleTo) for low-rise buildings (read by :func:`saengine.fem.loads.cladding_pressures`)."""
+    angleTo) for low-rise buildings (read by :func:`saengine.structural.loads.cladding_pressures`)."""
 
     forms: list[str] = Field(
         min_length=1, description="Roof forms this figure covers (gable, hip, monoslope, ...)."
@@ -2469,7 +2469,7 @@ class InternalPressureTable(_Row):
     factor Ri of a partially enclosed building with one unpartitioned large volume:
     Ri = reductionBase·(1 + 1/√(1 + Vi/(volumeFactor·Aog))) ≤ 1, Vi the internal volume [m³],
     Aog the total area of openings in the envelope [m²]
-    (read by :func:`saengine.fem.loads.internal_pressure_coefficient`)."""
+    (read by :func:`saengine.structural.loads.internal_pressure_coefficient`)."""
 
     coefficients: dict[str, float] = Field(description="(GCpi) magnitude by enclosure.")
     reducedEnclosures: list[str] = Field(
@@ -2587,8 +2587,8 @@ class LowRiseTable(_Row):
 
 class MwfrsTable(_Row):
     """External pressures of the main wind-force resisting system on walls and roofs of
-    enclosed and partially enclosed buildings (read by :mod:`saengine.fem.loads` and
-    :mod:`saengine.fem.open_wind`)."""
+    enclosed and partially enclosed buildings (read by :mod:`saengine.structural.loads` and
+    :mod:`saengine.structural.open_wind`)."""
 
     sideWall: float = Field(description="Side wall Cp.")
     overhang: float = Field(description="Cp on the underside of a windward roof overhang.")
@@ -2665,7 +2665,7 @@ class OpenRoofCladding(_Row):
 class OpenBuildingsTable(_Row):
     """Open buildings with monoslope, pitched or troughed free roofs: p = qh·G·CN for the
     main wind-force resisting system and the components and cladding (read by
-    :mod:`saengine.fem.open_wind`)."""
+    :mod:`saengine.structural.open_wind`)."""
 
     maxAngle: float = Field(gt=0, description="Roof θ up to this [°].")
     minAngle: float = Field(
@@ -2678,7 +2678,7 @@ class OpenBuildingsTable(_Row):
 
 class PeakVelocityPressureRule(_Row):
     """C4: the peak velocity pressure of EN 1991-1-4 Sec 4 (``wind.method``
-    "peakVelocityPressure", :mod:`saengine.fem.peak_velocity_pressure`): vb = cdir·cseason·vb,0
+    "peakVelocityPressure", :mod:`saengine.structural.peak_velocity_pressure`): vb = cdir·cseason·vb,0
     (the project's basic wind speed is vb,0); cr(z) = kr·ln(max(z, zmin)/z0) with kr =
     ``krFactor``·(z0/``z0Reference``)^``krExponent``, up to ``zmax``; vm = cr·co·vb; Iv = kI /
     (co·ln(max(z, zmin)/z0)); qp = (1 + ``peakFactor``·Iv)·½·ρ·vm²."""
@@ -2777,7 +2777,7 @@ class StructuralFactorRule(_Row):
 
 class DetailedStructuralFactor(_Row):
     """Alpha 9 C5c: cscd of EN 1991-1-4 Annex B (method ``annexB``,
-    :func:`saengine.fem.peak_velocity_pressure.detailed_structural_factor`): cscd = (1 + 2 kp
+    :func:`saengine.structural.peak_velocity_pressure.detailed_structural_factor`): cscd = (1 + 2 kp
     Iv(zs) √(B² + R²)) / (1 + ``peakFactor`` Iv(zs)), zs = ``heightShare`` h; L(zs) =
     ``scaleLength`` (zs / ``scaleHeight``)^α, α = ``alphaBase`` + ``alphaLog`` ln z0; B² = 1 /
     (1 + ``backgroundFactor`` ((b + h) / L)^``backgroundExponent``); SL = a fL / (1 + b fL)^(5/3);
@@ -2806,7 +2806,7 @@ class DetailedStructuralFactor(_Row):
 
 class OrographyRule(_Row):
     """Alpha 9 C5c: the orography factor co(z) of EN 1991-1-4 Annex A.3 (method ``annexA3``,
-    :func:`saengine.fem.peak_velocity_pressure.orography_factor`): Φ = H / Lu; co = 1 below
+    :func:`saengine.structural.peak_velocity_pressure.orography_factor`): Φ = H / Lu; co = 1 below
     ``slopeMin``; co = 1 + ``slopeFactor`` s Φ up to ``slopeMax``; above it 1 + ``steepFactor`` s
     and Le = H / ``slopeMax``; s by the location factors' polynomials (upwind of the crest,
     downwind of hills and ridges, downwind of cliffs and escarpments). SAEngine reads the
@@ -2965,7 +2965,7 @@ class GustFactorRules(_Row):
 class SpeedFactors(_Row):
     """C7, ``method: speedFactors``: the design wind speed Vz = Vb·k1·k2·k3·k4 and the design
     pressure pd = max(Kd·Ka·Kc, minimumShare)·airFactor·Vz² [N/m², V in m/s]; k3 is the table's
-    ``topographic``, Kd its ``directionality`` (:mod:`saengine.fem.wind_speed_factors`)."""
+    ``topographic``, Kd its ``directionality`` (:mod:`saengine.structural.wind_speed_factors`)."""
 
     airFactor: float = Field(gt=0, description="pz = airFactor·Vz² [N/m²].")
     heightFactors: dict[str, list[tuple[float, float]]] = Field(
@@ -3220,7 +3220,7 @@ class TopographyShape(_Row):
 class TopographyTable(_Row):
     """Wind speed-up over isolated hills, ridges and escarpments: Kzt = (1 + K1·K2·K3)² with
     K1 = (K1/(H/Lh))·H/Lh, K2 = 1 − |x|/(μ·Lh), K3 = e^(−γ·z/Lh) (read by
-    :func:`saengine.fem.loads.topographic_factor`)."""
+    :func:`saengine.structural.loads.topographic_factor`)."""
 
     shapes: dict[Literal["ridge", "escarpment", "hill"], TopographyShape]
     minSlope: float = Field(gt=0, description="No speed-up below H/Lh of this.")
@@ -4353,7 +4353,7 @@ class TendonSpacing(_Group):
     deltaExempt: Positive = Field(description="Δfps up to this: (a) and (b) do not apply [MPa].")
 
 
-# D6: the bar detailing rules of the drawings (saengine.drawings.detailing).
+# D6: the bar detailing rules of the drawings (saengine.design.detailing).
 class BarHooks(_Group):
     """Standard hooks: the straight tail beyond the bend, in bar diameters (db) and [mm]."""
 
@@ -5360,7 +5360,7 @@ class RaftStiffness(_Group):
 
 class WidthDepthCorrection(_Group):
     """Alpha 9 C20b: fa = fak + ηb γ (b - width[0]) + ηd γm (d - depthFrom) (GB 50007 5.2.4
-    type, :mod:`saengine.soil.characteristic_bearing`), b within ``width`` [m], d the founding
+    type, :mod:`saengine.ground.characteristic_bearing`), b within ``width`` [m], d the founding
     depth below the natural ground [m] (no depth term above depthFrom), (ηb, ηd) of the soil
     kind ``soil`` (a project's Code Value), γ = γm = ``unitWeight`` [kN/m³] (no soil report:
     SAEngine practice)."""
@@ -5375,7 +5375,7 @@ class WidthDepthCorrection(_Group):
 
 class LayerwiseSettlement(_Group):
     """Alpha 9 C20b: s = ψs Σ p0 / Esi (zi ᾱi - zi-1 ᾱi-1) (GB 50007 5.3.5 type,
-    :func:`saengine.soil.characteristic_bearing.layerwise_settlement`): ᾱ the mean vertical
+    :func:`saengine.ground.characteristic_bearing.layerwise_settlement`): ᾱ the mean vertical
     stress coefficient under the centre (Boussinesq, four corner rectangles), Esi =
     oedometricFactor × the layer's E, down to zn = b (a - c ln b) (``depthCoefficients``) or
     the log's bottom; ψs by the equivalent Ēs (``psi``: (Ēs [MPa], ψs at p0 >= fak, ψs at p0
@@ -5389,7 +5389,7 @@ class LayerwiseSettlement(_Group):
 
 
 class DesignResistanceRule(_Group):
-    """Alpha 9 C25 (SP 22.13330.2016 5.6.7 type, :func:`saengine.soil.bearing.design_resistance`):
+    """Alpha 9 C25 (SP 22.13330.2016 5.6.7 type, :func:`saengine.ground.bearing.design_resistance`):
     the design resistance of the founding soil, the mean pressure under the footing at most
     R = γc1 γc2 / k (Mγ kz b γ + Mq d q' + Mc c) with q' the effective overburden at the base
     (d γ'), Mγ, Mq, Mc by φ (``factors``: (φ [°], Mγ, Mq, Mc) rows, linear between), γc1 by the
@@ -8895,7 +8895,7 @@ class BetweenBuildings(_Row):
 # B23: the building code's own site rules (the default pack's Part 3 Ch 1 for the bnbc2020 pack), beside
 # the planning authority's: the plinth and formation levels, overhead lines, the open area, the
 # fallback setbacks, the height by road width and construction type and the parking floors left
-# out of FAR. Read by saengine.gis.planning.
+# out of FAR. Read by saengine.geo.planning.
 
 
 class OverheadLineClass(_Row):
@@ -12873,7 +12873,7 @@ class SnowDriftRule(BaseModel):
 
 class SnowShapeDriftRule(BaseModel):
     """Alpha 9 C5c: the drift at a roof step and at a parapet by shape coefficients (method
-    ``shapeCoefficient``, EN 1991-1-3 5.3.6 and 6.2 type, :func:`saengine.fem.snow_load.drift`):
+    ``shapeCoefficient``, EN 1991-1-3 5.3.6 and 6.2 type, :func:`saengine.structural.snow_load.drift`):
     at a step μ2 = μs + μw with μw = (b1 + b2) / (2 h) <= γ h / sk within ``windRange``, μs = 0
     (the upper roof's slope at most ``slideAngle``), over ls = ``lengthFactor`` h within
     ``lengthRange`` [m]; at a parapet μ2 = γ h / sk within ``parapetRange`` over the same ls;
@@ -12919,7 +12919,7 @@ class GroundSnowRule(_Row):
 
 
 class SnowTable(TableModel):
-    """Snow on roofs from the snow load on the ground (:mod:`saengine.fem.snow_load`; C4, C1):
+    """Snow on roofs from the snow load on the ground (:mod:`saengine.structural.snow_load`; C4, C1):
     s = ``factor``·(roof factor)·Ce·Ct·Is·sg on the roof, sg the ground snow load the project
     gives (Site > Snow). The roof factor is a method id (``method``):
 

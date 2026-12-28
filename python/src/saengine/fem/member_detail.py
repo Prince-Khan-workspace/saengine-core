@@ -3,14 +3,14 @@
 The member detail window of the FEM results (ETABS's "frame detail"):
 
 - :func:`member_forces`: the section forces N, Vy, Vz, T, My, Mz (local axes, tension
-  positive; :func:`saengine.fem.display.element_section_forces`) and the deflection (local axes,
+  positive; :func:`saengine.structural.results.element_section_forces`) and the deflection (local axes,
   relative to the chord between the member's ends, and the absolute displacement) at stations
   along a building member made of one or more analysis elements (``C3``, ``C3#2``, ...), for
   every static case and load combination of the project settings;
 - :func:`column_interaction`: a concrete column's φ-factored P-M interaction curves about its
   section x and y axes and the P-Mx-My contour at the governing axial force, with the demand
   points of every load combination. Worked out by SAEngine's own design checks
-  (:func:`saengine.design.required.gather`, :class:`saengine.design.rc.InteractionSurface`;
+  (:func:`saengine.fem.design_gathering.gather`, :class:`saengine.design.rc.InteractionSurface`;
   Run All's own gathering while current, :func:`saengine.pipeline.design_mode.gathered`):
   slow (minutes), so once per run for all columns, kept in ``column-interaction.json`` beside
   the results while the run and the design inputs stay the same.
@@ -146,23 +146,19 @@ def member_forces(out_dir: str | Path, project_path: str | Path, member: str) ->
     Mz]], "deflection": [[u1, u2, u3]], "displacement": [[ux, uy, uz]]}], "notes"}``: stations in
     m from the member's start (the end with the lower node, the bottom of a column); forces as
     at a cut, of the part beyond it on the part before (the first element's member axes,
-    :func:`saengine.fem.derive.member_axes`: a beam's axis 2 up; an
+    :func:`saengine.structural.model_basics.member_axes`: a beam's axis 2 up; an
     element running backwards has its forces turned to them); the deflection in the local axes
     relative to the chord between the ends; the displacement global."""
 
-    from saengine.fem.derive import member_axes
     from saengine.fem.display import (
-        _case_loads,
-        _code,
-        _elements,
-        _last,
         _load,
-        _manifest,
         element_displacements,
         flexible_stations,
         node_section_forces,
     )
-    from saengine.fem.thermal import end_force_corrections, load_corrections
+    from saengine.structural.model_basics import member_axes
+    from saengine.structural.results import _case_loads, _code, _elements, _last, _manifest
+    from saengine.structural.thermal import end_force_corrections, load_corrections
 
     manifest = _manifest(out_dir)
     if manifest is None:
@@ -216,7 +212,7 @@ def member_forces(out_dir: str | Path, project_path: str | Path, member: str) ->
         )
     notes: list[str] = []
     if project.get("meta", {}).get("author") == "SAEngine":
-        from saengine.fem.combinations import (
+        from saengine.structural.combinations import (
             combination_factors,
             combination_label,
             settings_beside,
@@ -328,9 +324,9 @@ def member_forces(out_dir: str | Path, project_path: str | Path, member: str) ->
 
 def _stamp(out_dir: Path, project_path: Path) -> str:
     """What the interaction diagrams depend on: the run and the design inputs, as the design
-    checks they come from stamp them (:func:`saengine.pipeline.design_mode.inputs_stamp`: a
+    checks they come from stamp them (:func:`saengine.design.kept_checks.inputs_stamp`: a
     project override of a code table the design does not read leaves them current)."""
-    from saengine.pipeline.design_mode import inputs_stamp
+    from saengine.design.kept_checks import inputs_stamp
 
     return inputs_stamp(out_dir, project_path)
 
@@ -411,9 +407,9 @@ def column_interaction(
     "where", "P", "Mx", "My"}]}}, "notes"}`` (kN, kN·m; compression positive; moments about the
     section's own x and y axes as the design checks take them). Worked out once per run and
     kept beside the results."""
+    from saengine import jobs
     from saengine.design.rc import InteractionSurface
     from saengine.pipeline import design_mode
-    from saengine.rpc import jobs
 
     out_dir, project_path = Path(out_dir), Path(project_path)
     # #408: without the design step's report there is nothing to draw: answered at once, not

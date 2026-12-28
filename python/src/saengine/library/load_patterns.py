@@ -169,7 +169,7 @@ def kind_patterns(settings: Any) -> dict[str, list[str]]:
 
 
 def arranged_patterns(settings: Any) -> list[str]:
-    """The user patterns the live load arrangements (:mod:`saengine.fem.pattern_live`) copy with
+    """The user patterns the live load arrangements (:mod:`saengine.structural.pattern_live`) copy with
     L: the Live-type ones. Their loads go into the arrangement cases LP1, LP2 ... with L's, so an
     arrangement combination replaces L and them by the arrangement case at L's factor."""
     return [p.id for p in user_patterns(settings) if p.type == "Live"]

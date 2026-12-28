@@ -51,7 +51,7 @@ def applies(height: float, breadth: float, frequency: float) -> bool:
 
 def mean_factor(height: float, exposure: str) -> float:
     """k̄2, the hourly mean speed factor at ``height`` in terrain ``exposure``."""
-    from saengine.fem.wind_speed_factors import _interpolate
+    from saengine.structural.wind_speed_factors import _interpolate
 
     rows = rules().meanFactors
     if exposure not in rows:
@@ -72,7 +72,7 @@ def turbulence(height: float, exposure: str) -> float:
     r = rules()
     points = (getattr(r, "turbulencePoints", None) or {}).get(exposure)
     if points:
-        from saengine.fem.wind_speed_factors import _interpolate
+        from saengine.structural.wind_speed_factors import _interpolate
 
         return max(_interpolate(points, max(float(height), 0.0)), 0.0)
     if r.turbulence is None:
@@ -98,7 +98,7 @@ def gust_factor(
 ) -> dict[str, float]:
     """G and its terms for a building ``height`` tall and ``breadth`` wide across the wind with
     the first frequency ``frequency`` [Hz], at the basic wind speed ``speed`` [m/s]."""
-    from saengine.fem.wind_speed_factors import factors
+    from saengine.structural.wind_speed_factors import factors
 
     r = rules()
     h = max(float(height), 1e-3)
@@ -191,7 +191,7 @@ def level_ratio(z: float, g: float, exposure: str) -> float:
     """The gust factor method's pressure over the static design pressure at height ``z``:
     G (k̄2 / k2)²; alpha 9 C18b: Cdyn itself in the dynamic response form (it acts on the
     design pressure)."""
-    from saengine.fem.wind_speed_factors import height_factor
+    from saengine.structural.wind_speed_factors import height_factor
 
     if dynamic_form():
         return g

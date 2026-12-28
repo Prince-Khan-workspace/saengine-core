@@ -84,7 +84,7 @@ _FORCE = {"KN": 1000.0, "N": 1.0}
 Lateral = Literal["loads", "coefficient"]
 
 #: SAEngine's cracked-section factors (BNBC 2020 Part 6 Sec 6.3.10.4.1, as
-#: :mod:`saengine.fem.second_order` applies them).
+#: :mod:`saengine.structural.second_order` applies them).
 _CRACKED = {"column": 0.70, "beam": 0.35, "slab": 0.25, "wall": 0.70, "wallCracked": 0.35}
 
 #: The load pattern of the partition allowance when it counts in the seismic weight apart from
@@ -209,8 +209,8 @@ def equipment_of(mep: Any, materials: MaterialLibrary) -> list[Equipment]:
     empty weight and plinth SD, contents F (or as 07 MEP's contentsAs says), impact L. Point-
     supported items at their supports, the others at the quarter points of their footprint
     (equal shares there have the footprint's resultant)."""
-    from saengine.mep.geometry import local_to_global
     from saengine.mep.loads import equipment_parts, with_services_equipment
+    from saengine.services.geometry import local_to_global
 
     mep, _ = with_services_equipment(mep, materials)
     densities = {m.id: m.mechanical.density for m in materials.materials}
@@ -877,7 +877,7 @@ class _Writer:
         they are on, every story of a typical floor's family as in SAEngine's analysis."""
         if self.member_loads is None or not getattr(self.member_loads, "loads", None):
             return
-        from saengine.fem.member_loads import member_loads
+        from saengine.structural.member_loads import member_loads
 
         found = member_loads(self.b, self.member_loads, self.types)
         for line in found.lines:
@@ -1899,7 +1899,7 @@ def export_e2k(
     from pydantic import ValidationError
 
     from saengine.codes import context as code_context
-    from saengine.pipeline.project import ProjectError, open_project
+    from saengine.project.folder import ProjectError, open_project
 
     try:
         p = open_project(project)
@@ -1948,7 +1948,7 @@ def export_e2k(
         mep = None
         notes.append("07 MEP has errors: its openings and shafts are not cut from the slabs.")
     if mep is not None and (mep.openings or mep.shafts):
-        from saengine.mep.loads import with_mep_openings
+        from saengine.services.openings import with_mep_openings
 
         # The analysis cuts MEP's openings and shafts from the slabs and walls: so does ETABS.
         building, _ = with_mep_openings(building, mep)
@@ -1970,7 +1970,7 @@ def export_e2k(
             report_note = "The floor plan has errors: no grid lines exported."
             notes.append(report_note)
     from saengine.library import line_loads
-    from saengine.pipeline.project import read_text
+    from saengine.project.folder import read_text
 
     try:
         member_loads = line_loads.parse(read_text(p.root / line_loads.LOADS_FILE))
@@ -2028,7 +2028,7 @@ def export_e2k_file(
     report's ``to_dict``)."""
     import json
 
-    from saengine.pipeline.project import ProjectError, open_project
+    from saengine.project.folder import ProjectError, open_project
 
     try:
         p = open_project(project)

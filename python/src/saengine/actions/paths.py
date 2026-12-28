@@ -1,9 +1,9 @@
 """The part files the actions read and edit, relative to the project folder
-(:mod:`saengine.pipeline.project`)."""
+(:mod:`saengine.project.folder`)."""
 
 from __future__ import annotations
 
-from saengine.pipeline.project import part_by_id
+from saengine.project.folder import part_by_id
 
 
 def _path(part_id: str) -> str:

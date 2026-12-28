@@ -179,8 +179,8 @@ def test_lsy_tb(au):
 
 
 def test_laps_hooks_compression(au):
+    from saengine.design import detailing
     from saengine.design import development_factors as dfac
-    from saengine.drawings import detailing
 
     ld = dfac.tension_length(16.0, 500.0, 32.0)["length"]
     assert dfac.lap_tension(16.0, 500.0, 32.0)["lap"] == pytest.approx(max(1.25 * ld, 29 * 16))

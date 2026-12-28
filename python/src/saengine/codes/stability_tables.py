@@ -21,7 +21,7 @@ and plated parts, and the large-displacement analysis of cables. The pack picks:
 - the **path**: the default solver, steps and stopping rules;
 - **cables**: the design tension resistance as a share of the breaking force.
 
-``connectionFe`` (:mod:`saengine.design.connection_fe`): the component-based finite element
+``connectionFe`` (:mod:`saengine.fem.connection_fe`): the component-based finite element
 model of a steel joint: the plastic strain limit, the material model, the bolt stiffness method,
 the stiffness classification bounds and the mesh.
 

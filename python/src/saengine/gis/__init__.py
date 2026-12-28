@@ -1,9 +1,9 @@
 """The site on the map: coordinates, the code pack's location suggestion and the QGIS
 exchange.
 
-- :mod:`saengine.gis.crs`: WGS 84 (EPSG:4326), Bangladesh Transverse Mercator (EPSG:9678) and
+- :mod:`saengine.geo.crs`: WGS 84 (EPSG:4326), Bangladesh Transverse Mercator (EPSG:9678) and
   the project grid (mm) through the site's georeference, with pyproj (PROJ);
-- :mod:`saengine.gis.towns`: the towns of the code pack's zone and wind tables with their
+- :mod:`saengine.geo.towns`: the towns of the code pack's zone and wind tables with their
   coordinates, and the nearest one to the site;
 - :mod:`saengine.gis.geojson`: GeoJSON (RFC 7946) writing and reading;
 - :mod:`saengine.gis.gpkg`: OGC GeoPackage writing and reading with Python's sqlite3;
@@ -12,6 +12,6 @@ exchange.
 
 QGIS is not bundled: the files open in it, and an installed QGIS is found for "Open in QGIS".
 
-The package imports nothing on its own (the soil report's model loads :mod:`saengine.gis.crs`
+The package imports nothing on its own (the soil report's model loads :mod:`saengine.geo.crs`
 while it validates); the API is in :mod:`saengine.gis.site`.
 """

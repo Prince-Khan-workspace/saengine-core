@@ -35,8 +35,8 @@ import math
 from dataclasses import dataclass, field
 from typing import Any
 
-from saengine.fire import tables as T
 from saengine.plumbing.hydraulics import KPA_PER_M, _new_network, _solve, fitting_length
+from saengine.services import fire_tables as T
 
 #: Fittings SAEngine allows on each fire pipe (its own allowance, not the code's).
 PUMP_FITTINGS = {"check": 1, "gate": 2, "elbow": 4}
@@ -63,7 +63,7 @@ def velocity(flow_lpm: float, nominal: float, material: str = "steel") -> float:
 
 def size_for(flow_lpm: float, material: str = "steel", least: float = 0.0) -> int:
     """The smallest nominal size, at least ``least``, carrying ``flow_lpm`` within
-    :data:`~saengine.fire.tables.MAX_VELOCITY`."""
+    :data:`~saengine.services.fire_tables.MAX_VELOCITY`."""
     for size in sorted(T.STEEL_BORE):
         if size + 1e-9 < least:
             continue

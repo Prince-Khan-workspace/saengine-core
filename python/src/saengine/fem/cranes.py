@@ -24,7 +24,7 @@ column lines given, the columns on the lines get a node at the rail level
 three cases are formed: the vertical wheel loads with impact (and the moment of the bracket
 eccentricity, the rails being centred between the column lines), the transverse force and the
 longitudinal force, each wheel's load shared by the two columns of its runway beam span. The
-code pack's ``combination`` rule says which act together (:func:`saengine.fem.combinations.
+code pack's ``combination`` rule says which act together (:func:`saengine.structural.combinations.
 crane_combinations`).
 
 The runway beam check (``beamType``, a steel beam type) reuses the steel member design

@@ -11,7 +11,7 @@ methods, unchanged):
 - ``steelLimitState.connections`` (``method = "partialFactors"``): bolts, bearing, welds and
   block tearing by design resistances with γM2 (:mod:`saengine.design.steel.joint_resistances`);
 - ``steelStability.notional.swayImperfection``: the global sway imperfection φ = φ0 αh αm in
-  place of a fixed notional coefficient (:mod:`saengine.fem.notional_loads`);
+  place of a fixed notional coefficient (:mod:`saengine.structural.notional_loads`);
 - ``steelLimitState.seismic`` (``method = "dissipativeZones"``): capacity design of dissipative steel frames by the overstrength
   factor, the ductility class's section classes and the brace slenderness limits
   (:mod:`saengine.design.steel.seismic_dissipative`);

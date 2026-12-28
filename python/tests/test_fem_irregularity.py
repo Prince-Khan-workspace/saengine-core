@@ -1,5 +1,5 @@
 """Building irregularities, the dynamic analysis requirement, the soft storey design and the
-diaphragm connection increase (saengine.fem.irregularity), with the values of the bnbc2020 pack:
+diaphragm connection increase (saengine.structural.irregularity), with the values of the bnbc2020 pack:
 BNBC 2020 Part 6 Sec 2.5.5.3 (pp. 617-618), Tables 6.1.4-6.1.5 (pp. 490-491), Figures
 6.2.27-6.2.28 (pp. 619-621), Sec 2.5.6 (p. 626), Sec 2.5.8.1 (p. 633), Sec 2.5.17 (p. 666),
 Sec 1.7.3.8(d) (pp. 505-506), Sec 2.5.5.6.2 (p. 625), Sec 2.5.13.1(b) (p. 645).
@@ -14,11 +14,11 @@ from types import SimpleNamespace
 import pytest
 
 from saengine.codes import context as code_context
-from saengine.fem import irregularity as ir
 from saengine.library.bim import BuildingModel
 from saengine.library.materials import MaterialLibrary
 from saengine.library.objects import ObjectLibrary
 from saengine.library.settings import LoadCombination, default_project_settings
+from saengine.structural import irregularity as ir
 
 # ─────────────────────────────── the pack values ───────────────────────────────
 

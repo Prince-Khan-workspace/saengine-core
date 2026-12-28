@@ -1,10 +1,10 @@
 """Distribution boards (panels), circuiting, greedy phase balancing and schedules.
 
-Reuses story loads from :mod:`saengine.electrical.demand`, rooms from :mod:`saengine.mep.rooms`,
+Reuses story loads from :mod:`saengine.electrical.demand`, rooms from :mod:`saengine.services.rooms`,
 risers from :mod:`saengine.electrical.risers`, cable sizing and voltage drop from
 :mod:`saengine.electrical.cables`, and IEC 60909 short-circuit checks from
 :mod:`saengine.electrical.short_circuit`. Exports schedules to drawing tables and Excel via
-:func:`saengine.fem.table_export.write_xlsx`.
+:func:`saengine.structural.table_export.write_xlsx`.
 """
 
 from __future__ import annotations
@@ -14,7 +14,6 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from saengine.electrical import tables as T
 from saengine.electrical.cables import (
     default_cpc_size,
     size_cable,
@@ -29,6 +28,7 @@ from saengine.electrical.short_circuit import (
     select_breaking_capacity,
     transformer_source,
 )
+from saengine.services import electrical_tables as T
 
 PHASES = ("L1", "L2", "L3")
 
@@ -781,7 +781,7 @@ def evaluate_boards(
 def db_schedule_table(board: dict[str, Any]) -> dict[str, Any]:
     """Schedule table dict (``name``, ``columns``, ``rows``, ``notes``) for one DB.
 
-    Compatible with :func:`saengine.fem.table_export.write_xlsx`.
+    Compatible with :func:`saengine.structural.table_export.write_xlsx`.
     """
     columns = [
         "Way",
@@ -835,7 +835,7 @@ def export_db_schedules_xlsx(
     boards: Sequence[dict[str, Any]],
 ) -> dict[str, Any]:
     """Write all distribution-board schedules to an Excel workbook via ``write_xlsx``."""
-    from saengine.fem.table_export import write_xlsx
+    from saengine.structural.table_export import write_xlsx
 
     summary_rows = [
         [

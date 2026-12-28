@@ -30,11 +30,11 @@ from typing import Any
 
 from shapely.geometry import LineString, Point, Polygon
 
-from saengine.electrical import tables as T
-from saengine.mep.routing import BeamLine
-from saengine.mep.routing import path_beam_crossings as crossings_of
-from saengine.mep.routing import profile_depth as _depth
-from saengine.plumbing.building import SLAB_TOLERANCE, Building
+from saengine.services import electrical_tables as T
+from saengine.services.building import SLAB_TOLERANCE, Building
+from saengine.services.routing import BeamLine
+from saengine.services.routing import path_beam_crossings as crossings_of
+from saengine.services.routing import profile_depth as _depth
 
 #: Slab thickness when 04 Objects does not give one [mm].
 DEFAULT_SLAB = 150.0
@@ -79,7 +79,7 @@ class Frame:
 def path_beam_crossings(path: list[list[float]], beams: list[BeamLine]) -> list[dict[str, Any]]:
     """Where a plan path crosses beams: ``[{beam, point (x, y), distance (from the beam's
     start, mm), sine (of the angle between them)}]`` in the order along the path; a run within
-    10° of a beam runs along it (:data:`MIN_SINE`). :func:`saengine.mep.routing.path_beam_crossings`
+    10° of a beam runs along it (:data:`MIN_SINE`). :func:`saengine.services.routing.path_beam_crossings`
     (shared with the HVAC ducts)."""
     return [
         {"beam": c.beam, "point": c.point, "distance": c.distance, "sine": c.sine}

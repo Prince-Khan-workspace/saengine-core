@@ -47,8 +47,8 @@ from typing import Any
 
 from shapely.geometry import box
 
-from saengine.hvac import tables as T
-from saengine.mep.geometry import bounded_id
+from saengine.services import hvac_tables as T
+from saengine.services.geometry import bounded_id
 
 DIVERSITY = 0.9
 MARGIN = 1.10
@@ -68,7 +68,7 @@ UNIT_MAX = {
 }
 # The code values of the plant (the minimum COP of a chiller by class and size, the plant from
 # which chillers are water-cooled, the plant room headroom rule) are the code pack's
-# ``hvac.plant`` (:func:`saengine.hvac.tables.plant`).
+# ``hvac.plant`` (:func:`saengine.services.hvac_tables.plant`).
 
 
 def __getattr__(name: str) -> Any:
@@ -239,8 +239,8 @@ def pipe_size(flow_ls: float) -> dict[str, Any]:
 
 def pipe_sleeve(nominal: float, insulation: float = PIPE_INSULATION) -> float:
     """Sleeve [mm] of an insulated steel pipe: OD + 2 insulation + 50, next standard size."""
-    from saengine.plumbing import tables as P
     from saengine.plumbing.sleeves import outside_diameter
+    from saengine.services import plumbing_tables as P
 
     need = outside_diameter(nominal, "GI") + 2 * insulation + P.SLEEVE_CLEARANCE
     for size in P.SLEEVE_SIZES:
@@ -253,7 +253,7 @@ def refrigerant_pair(capacity_kw: float) -> dict[str, Any]:
     for upper, gas, liquid in REFRIGERANT:
         if capacity_kw <= upper:
             break
-    from saengine.plumbing import tables as P
+    from saengine.services import plumbing_tables as P
 
     need = gas + liquid + 4 * REFRIGERANT_INSULATION + P.SLEEVE_CLEARANCE
     sleeve = next((float(s) for s in P.SLEEVE_SIZES if s >= need - 1e-9), math.ceil(need / 50) * 50)

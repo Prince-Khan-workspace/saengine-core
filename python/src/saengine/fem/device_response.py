@@ -2,7 +2,7 @@
 each device's peak displacement (stroke), force, velocity and dissipated energy per record,
 the design value over the suite, and its hysteresis loop.
 
-The devices are the elements :func:`saengine.fem.isolation.nonlinear_bearings` (names ending
+The devices are the elements :func:`saengine.structural.isolation.nonlinear_bearings` (names ending
 ``/isolator``: elastomeric bearings, friction pendulums, flat sliders) and
 :func:`saengine.fem.dampers.nonlinear_links` (``/damper``: twoNodeLink elements) put in the
 nonlinear time history model. The run keeps every element's forces at each step

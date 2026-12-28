@@ -9,9 +9,9 @@ import json
 import pytest
 
 from saengine.codes.tables import builtin_table
+from saengine.ground import bearing, chemistry, investigation, special_soils
+from saengine.ground.report import soil_report
 from saengine.library.soil import Investigation, Sample, SoilReport
-from saengine.soil import bearing, chemistry, investigation, special_soils
-from saengine.soil.report import soil_report
 
 
 def table():
@@ -101,7 +101,7 @@ def test_spread_exploration_depth_sec_3_4_5_i(b: float, l_: float, widths: float
 
 
 def test_strip_footing_explores_deeper_in_bearing() -> None:
-    from saengine.soil.profile import Profile
+    from saengine.ground.profile import Profile
 
     report = SoilReport.model_validate(
         {

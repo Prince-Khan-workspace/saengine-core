@@ -257,7 +257,7 @@
     "siteClasses": "ASCE 7-22 Table 20.2-1, the classes by vs30 (ft/s 5000, 3000, 2100, 1450, 1000, 700, 500 in m/s); ids keep SAEngine's S prefix",
     "systems": "ASCE 7-22 Table 12.2-1: R, Omega0, Cd and the height limits for SDC B-F (NL: empty, NP: 0; 160 ft = 48.8 m, 100 ft = 30.5 m, 35 ft = 10.7 m); the rows SAEngine designs",
     "periodCoefficients": "ASCE 7-22 Table 12.8-2, Ct and x in metres (0.0466, 0.9; 0.0724, 0.8; 0.0731, 0.75; 0.0488, 0.75)",
-    "designCategories": "ASCE 7-22 Tables 11.6-1 and 11.6-2 by the band of SDS and SD1 (saengine.fem.spectral_hazard.band), the 5th band S1 >= 0.75 (Sec 11.6): one row for every site class",
+    "designCategories": "ASCE 7-22 Tables 11.6-1 and 11.6-2 by the band of SDS and SD1 (saengine.structural.spectral_hazard.band), the 5th band S1 >= 0.75 (Sec 11.6): one row for every site class",
     "requiredDetailing": "ACI 318-19 Sec 18.2.1: ordinary (B), intermediate (C), special (D-F) systems of concrete",
     "allowableDrift": "ASCE 7-22 Table 12.12-1, all other structures",
     "driftLimits": "ASCE 7-22 Table 12.12-1 and its notes",

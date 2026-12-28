@@ -30,8 +30,8 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import split, unary_union
 
-from saengine.hvac import tables as T
-from saengine.plumbing.building import Building
+from saengine.services import hvac_tables as T
+from saengine.services.building import Building
 
 #: Pieces smaller than this are dropped [m²].
 MIN_AREA = 0.05
@@ -582,7 +582,7 @@ def zones(
 ) -> Zoning:
     """The thermal zones of a building model and the 07 MEP ``hvac`` section.
 
-    When ``rooms`` (:class:`~saengine.mep.rooms.RoomInputs`) has rooms on a story and
+    When ``rooms`` (:class:`~saengine.services.rooms.RoomInputs`) has rooms on a story and
     ``by_room`` is True (and the story's ``gainsFrom`` is not ``"typed"``), builds one zone per
     room; otherwise builds one zone per story.
     """

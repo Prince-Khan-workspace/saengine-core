@@ -36,7 +36,7 @@ The default pack's BNBC 2020 Part 6 Sec 6.3.10 (part 1 of the code, pp. 910-915;
   the lateral cases (the mean of each level's nodes, as the storey drifts of
   :func:`saengine.fem.ssi.storey_drifts`), times the drift factor: Δo is meant with the
   cracked stiffnesses of 6.3.10.4.1, so when the analysed model ran its lateral cases on the
-  cracked sections (saengine.fem.second_order: the lateral cases carry cracked
+  cracked sections (saengine.structural.second_order: the lateral cases carry cracked
   ``section_overrides``, or the model's own concrete frame sections are the cracked ones,
   :attr:`Model.lateral_cracked`; read from the model, not the current settings) the factor
   is 1.0; on gross sections it is the storey's cracked over gross drift (:meth:`Model.drift_factor`, the frames
@@ -63,7 +63,7 @@ The default pack's BNBC 2020 Part 6 Sec 6.3.10 (part 1 of the code, pp. 910-915;
   sway chart and EI of 6.3.10.6.1 (the EI option over 1 + βdns of the combination), as the default pack's BNBC
   6.3.10.7.4 (p 915) says; ACI 318-19 6.6.4.6.2 takes βds there instead, which the default pack's BNBC does not).
   Along the length the nonsway procedure applies to the magnified end moments (6.3.10.2.2).
-- Response spectrum combinations (saengine.fem.seismic_design, E = ± the envelope): the modal
+- Response spectrum combinations (saengine.structural.seismic_design, E = ± the envelope): the modal
   moments have no sign, so a column cannot be told to be in single or double curvature from
   them. SAEngine's rule (conservative, not a code clause): such a combination is taken in
   single curvature, M1/M2 = +|M1|/|M2| (nonsway limit 34 - 12 |M1/M2|), and Cm = 1.0.
@@ -685,7 +685,7 @@ class Model:
         mats: dict[str, Any] | None = None,
     ) -> None:
         """``cracked``: whether the model's concrete frame sections are the cracked ones of
-        saengine.fem.second_order (columns 0.70 Ig, beams 0.35 Ig, Section stiffness ACI for
+        saengine.structural.second_order (columns 0.70 Ig, beams 0.35 Ig, Section stiffness ACI for
         every case); those are taken back to gross here, the factors of 6.3.10.4.1 being
         applied where ψ and the drift need them. None (the default) finds it per section from
         the model: an ``ElasticBeamColumn`` on an ``ElasticSection`` of a building member whose
@@ -698,9 +698,9 @@ class Model:
         :attr:`lateral_cracked`: whether the model ran its lateral static cases on cracked
         sections (they carry cracked ``section_overrides``, crackedFor "lateral", or the frame
         sections themselves were found cracked), so that Δo is the cracked drift."""
-        from saengine.fem.derive import local_axes
-        from saengine.fem.second_order import CONCRETE_E_MAX, VERTICAL
         from saengine.library.bim import AreaElement, BeamElement, MemberElement, SlabElement
+        from saengine.structural.model_basics import local_axes
+        from saengine.structural.second_order import CONCRETE_E_MAX, VERTICAL
 
         owners = {e.id: e for e in building.elements}
         additions = getattr(building, "additions", None)
@@ -1179,7 +1179,7 @@ class SlenderContext:
         ``spectrum``: per combination whether its earthquake is the response spectrum's
         envelope (± E, no sign: single curvature and Cm = 1.0, see the module notes).
         ``storey_shear``: per combination None or its response spectrum storey shear function
-        (:func:`storeys`, ``extra["storeyShear"]`` of saengine.fem.seismic_design.design_demands).
+        (:func:`storeys`, ``extra["storeyShear"]`` of saengine.structural.seismic_design.design_demands).
         ``overwrites``: per member id its design overwrites
         (:class:`saengine.design.overwrites.Resolved`): k, lu, the framing (braced or sway) and
         Cm, δns, δs as given, each shown with its source in the check's note."""
@@ -1209,7 +1209,7 @@ class SlenderContext:
         self._segments: dict[tuple[str, str], list[Segment]] = {}
         # A pinned member end's twin node (a simple steel connection) shares the joint's
         # place: positions resolve to the joint (the pinned member adds no restraint there).
-        from saengine.fem.derive import pinned_twins
+        from saengine.structural.model_basics import pinned_twins
 
         twins = pinned_twins(project)
         self._nodes = {
@@ -1353,7 +1353,7 @@ class SlenderContext:
                 continue
             ec, dims = props
             section = self._bars_section(object_type) if self.options.stiffness == "bars" else None
-            from saengine.fem.derive import analysed_turns
+            from saengine.structural.model_basics import analysed_turns
 
             turned = analysed_turns(element.rotation or 0.0, self.exact_rotation) % 2 == 1
             given = self.overwrites.get(element.id)

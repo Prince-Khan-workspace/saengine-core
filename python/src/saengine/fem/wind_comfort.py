@@ -20,7 +20,7 @@ the levels (between 0.5 and 3).
 - ``alongWindGust`` (the along-wind form of the ASCE 7 commentary, C6.5.8 of ASCE 7-05 and
   C26.11 of later editions): σ = 0.85 ρ B H Cfx V̄z̄² Iz̄ K R / m1 with K = 1.65^ᾱ / (ᾱ + ξ + 1),
   V̄z̄, Iz̄ and the resonant factor R of the wind table's flexible gust-effect factor
-  (:func:`saengine.fem.loads.flexible_gust_factor`, at the comfort damping) and Cfx the
+  (:func:`saengine.structural.loads.flexible_gust_factor`, at the comfort damping) and Cfx the
   windward plus leeward wall coefficients;
 - ``turbulenceSpectrum`` (EN 1991-1-4 Annex B.4): σ = cf ρ b Iv(zs) vm²(zs) R Kx / me with
   Kx = (2ξ + 1)((ξ + 1)(ln(zs/z0) + 0.5) - 1) / ((ξ + 1)² ln(zs/z0)), R² = π²/(2δ) SL Rh Rb
@@ -94,7 +94,7 @@ def along_wind_gust(
 ) -> dict[str, Any] | None:  # fmt: skip
     """σ [m/s²] of ``alongWindGust`` (see the module notes); None without the wind table's
     flexible gust constants."""
-    from saengine.fem import loads
+    from saengine.structural import loads
 
     wind = code_context.table("wind")
     terms = loads.flexible_gust_factor(height, width, depth, n1, speed, exposure, damping)
@@ -125,8 +125,8 @@ def turbulence_spectrum(
 ) -> dict[str, Any] | None:  # fmt: skip
     """σ [m/s²] of ``turbulenceSpectrum`` (see the module notes); None without the wind
     table's detailed structural factor constants."""
-    from saengine.fem import peak_velocity_pressure as pvp
-    from saengine.fem.loads import wind_factor
+    from saengine.structural import peak_velocity_pressure as pvp
+    from saengine.structural.loads import wind_factor
 
     wind = code_context.table("wind")
     rule = getattr(getattr(wind, "structuralFactor", None), "detailed", None)
@@ -225,8 +225,8 @@ def evaluate(
     "ok", "basis"}], "notes", "clause", "sheet"}``."""
     from opensees_studio.services.results import ModalResults
 
-    from saengine.fem.combinations import settings_beside
     from saengine.library.settings import derived
+    from saengine.structural.combinations import settings_beside
 
     rules = table()
     if rules is None:

@@ -3,7 +3,7 @@
 Conceptual masses (:class:`ConceptualMass`) represent early-stage architectural volumes
 (extruded polygons, boxes, cylinders, and linear lofts between two outlines). Masses slice
 into mass floors to compute gross floor area (GFA), ground coverage, and FAR checks (reusing
-:mod:`saengine.gis.planning`), and can generate storey elevations and floor outlines via
+:mod:`saengine.geo.planning`), and can generate storey elevations and floor outlines via
 :func:`create_floors_from_mass`. Conceptual masses are excluded from structural loads and
 framing; IFC exports them as ``IfcBuildingElementProxy`` with ``ExcludedFromStructure=True``.
 
@@ -364,7 +364,7 @@ def mass_floor_area_report(
     road_width_m: float | None = None,
 ) -> dict[str, Any]:
     """Aggregate mass floors across ``masses`` into gross floor area (GFA), ground coverage,
-    volume, and FAR check (reusing :mod:`saengine.gis.planning`)."""
+    volume, and FAR check (reusing :mod:`saengine.geo.planning`)."""
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
 
@@ -400,7 +400,7 @@ def mass_floor_area_report(
     coverage = round(unary_union(all_footprints).area / 1e6, 4) if all_footprints else 0.0
 
     if plot_area_m2 is None and site is not None:
-        from saengine.gis import plot as plot_geometry
+        from saengine.geo import plot as plot_geometry
 
         ring, _ = plot_geometry.plot_ring(site)
         if ring is not None:
@@ -425,7 +425,7 @@ def mass_floor_area_report(
     )
 
     if plot_area_m2 and effective_use and effective_road:
-        from saengine.gis import planning
+        from saengine.geo import planning
 
         if planning.planning_table() is not None:
             permitted_info = planning.permitted(effective_use, plot_area_m2, effective_road)
@@ -509,7 +509,7 @@ def create_floors_from_mass(
 
 
 def _extrusion_profile(w: Any, ring: Sequence[tuple[float, float]], name: str) -> Any:
-    from saengine.library.ifc import _SI
+    from saengine.library.ifc_geometry import _SI
 
     pts = [(float(x) * _SI, float(y) * _SI) for x, y in ring]
     if pts[0] != pts[-1]:
@@ -535,7 +535,7 @@ def _assign_solid_geometry(
     top_outline: list[Point2] | None,
     name: str,
 ) -> None:
-    from saengine.library.ifc import _SI, _placement, _rotation
+    from saengine.library.ifc_geometry import _SI, _placement, _rotation
 
     if kind == "box":
         profile = w.rectangle(width or 0.0, depth or 0.0)

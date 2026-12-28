@@ -158,11 +158,12 @@ def _find(plan: dict[str, Any], member_id: str) -> tuple[str, dict[str, Any]] | 
 
 def _member_length(plan: dict[str, Any], member: dict[str, Any]) -> float | None:
     """Centre to centre of its grid points, or the rise of a column or wall [mm]."""
-    from saengine.actions.catalogue._plan import where
+    from saengine.library.grid_geometry import GridGeometry
 
     try:
         if "start" in member and "base" not in member:
-            return math.dist(where(plan, member["start"]), where(plan, member["end"]))
+            grid = GridGeometry(plan.get("grids") or {})
+            return math.dist(grid.point(member["start"]), grid.point(member["end"]))
         levels = {s["id"]: float(s["elevation"]) for s in plan.get("stories") or []}
         if "base" in member and "top" in member:
             return levels[member["top"]] - levels[member["base"]]
@@ -212,14 +213,14 @@ def _section_facts(ctx: FeatureContext, member: dict[str, Any], facts: dict[str,
 
 def _design_element(root: Path, member_id: str) -> tuple[dict[str, Any] | None, str | None]:
     """The member's checks of the design run while it is current, or why there are none."""
-    from saengine.pipeline import design_mode
+    from saengine.design import kept_checks
 
     model = root / "08 FEM" / "model.osmodel"
     folder = root / "08 FEM" / "model.results"
-    if not (folder / design_mode.REPORT_FILE).is_file():
+    if not (folder / kept_checks.REPORT_FILE).is_file():
         return None, "No design run yet: forces are not filled in. Run the analysis and design."
     try:
-        report = design_mode.kept_report(folder, model)
+        report = kept_checks.kept_report(folder, model)
     except Exception:  # noqa: BLE001 - an unreadable run gives no forces, never an error here
         report = None
     if report is None:

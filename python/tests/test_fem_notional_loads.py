@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import pytest
 
-from saengine.fem import notional_loads as nl
-from saengine.fem.combinations import combination_factors
 from saengine.library.settings import LoadCombination
+from saengine.structural import notional_loads as nl
+from saengine.structural.combinations import combination_factors
 
 
 def _project():

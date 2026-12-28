@@ -703,7 +703,7 @@ def test_coupling_beam_embedment_engagement_and_group_hoops():
     (800): (800 - 25) / cos α >= 1.25 ld; (iv) a longitudinal bar of each face at each of the 7
     legs: the wall's Ø10 @ 200 give 5 over 950 mm (fails), Ø10 @ 150 along each face 7; (iii)
     hoops around each group instead, with the web bars as the perimeter bars."""
-    from saengine.drawings.detailing import development_tension
+    from saengine.design.detailing import development_tension
 
     fc, fy = 24.1, 420.0
     web = W.WallBars(25, 10, 200, 10, 200, 2)

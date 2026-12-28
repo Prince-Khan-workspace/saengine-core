@@ -50,7 +50,7 @@ from typing import Any
 
 import numpy as np
 
-from saengine.fem.derive import pinned_twins
+from saengine.structural.model_basics import pinned_twins
 
 _FRAME_TYPES = {"ElasticBeamColumn", "ForceBeamColumn", "DispBeamColumn", "BeamWithHinges"}
 _ALONG = 0.25  # |cos| above which an element or a restraint braces a direction

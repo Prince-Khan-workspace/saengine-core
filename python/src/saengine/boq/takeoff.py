@@ -168,7 +168,7 @@ def parse(text: str | None) -> Takeoff | None:
 
 def bill_items(takeoff: Takeoff, groups: dict[str, str]) -> tuple[list[dict[str, Any]], list[str]]:
     """The bill items of the takeoff (JSON-ready, the shape of ``BoqItem``) and notes.
-    ``groups``: the code letter of each group (``saengine.boq.quantities.GROUPS``)."""
+    ``groups``: the code letter of each group (``saengine.library.quantity_rules.GROUPS``)."""
     sheets = {s.id: s for s in takeoff.sheets}
     lines: dict[tuple[str, str, str, str | None, str | None], dict[str, Any]] = {}
     notes: list[str] = []
@@ -253,7 +253,7 @@ def calibrate(a: Point, b: Point, length: float) -> dict[str, Any]:
 def summary(text: str) -> dict[str, Any]:
     """Every item of a takeoff text measured: ``{"items": [{id, quantity, unit} | {id,
     problem}], "lines", "notes"}`` or ``{"problems"}`` (for the takeoff editor)."""
-    from saengine.boq.quantities import GROUPS
+    from saengine.library.quantity_rules import GROUPS
 
     try:
         takeoff = Takeoff.model_validate_json(text)

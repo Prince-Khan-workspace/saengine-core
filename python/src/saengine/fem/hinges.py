@@ -223,7 +223,7 @@ def _type_id(section_name: str) -> str:
 
 
 def _axes(a: np.ndarray, b: np.ndarray, vecxz: Any) -> np.ndarray:
-    from saengine.fem.derive import local_axes
+    from saengine.structural.model_basics import local_axes
 
     return np.vstack(local_axes(a, b, vecxz))
 

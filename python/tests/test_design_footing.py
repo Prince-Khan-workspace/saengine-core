@@ -18,24 +18,21 @@ import numpy as np
 import pytest
 from test_fem_derive import OBJECTS, PLAN, SETTINGS
 
+from saengine.design.footing_strength import (
+    one_way_shear_capacity,
+    punching_stress,
+    soil_pressure,
+)
 from saengine.fem.derive import derive_fem
 from saengine.library import ObjectLibrary, default_material_library
 from saengine.library.bim import BuildingModel, FootingElement, generate
 from saengine.library.objects import BarMesh
 from saengine.library.settings import SOIL_FILE, Foundation, ProjectSettings
 from saengine.library.substructure import SUBSTRUCTURE_FILE
+from saengine.project.foundation_handover import ensure_migrated
 from saengine.substructure import substructure_report
-from saengine.substructure.handover import ensure_migrated
 from saengine.substructure.loads import service_combinations
-from saengine.substructure.shallow import (
-    ColumnBase,
-    FootingSpec,
-    SoilBearing,
-    design_footing,
-    one_way_shear_capacity,
-    punching_stress,
-    soil_pressure,
-)
+from saengine.substructure.shallow import ColumnBase, FootingSpec, SoilBearing, design_footing
 
 KN = 1e3
 

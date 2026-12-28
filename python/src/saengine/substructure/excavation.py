@@ -9,7 +9,7 @@ groups) does not cover those checks, and the report says so. What is checked:
   - its depth H from the adjacent ground to the deepest point;
   - the geotechnical engineer's check of a deep excavation, or one in soft or erratic soil (the
     soft clay of 1 Soil Report by the pack's site investigation criterion,
-    :func:`saengine.soil.special_soils.soft_clay`);
+    :func:`saengine.ground.special_soils.soft_clay`);
   - the protection of its sides once H reaches the pack's depth: shored, sheeted or retained,
     else sloped (or stepped on average) no steeper than the pack's slope with steps no higher
     than its step height; a permanent excavation needs a retaining wall;
@@ -209,7 +209,7 @@ def _behaviour(soil: Any, z: float) -> str | None:
 
 def soft_layers(soil: Any, depth: float) -> list[str]:
     """The soft clay layers the excavation to ``depth`` [m] passes through or stands on."""
-    from saengine.soil.special_soils import soft_clay
+    from saengine.ground.special_soils import soft_clay
 
     profile = getattr(soil, "profile", None)
     if profile is None:

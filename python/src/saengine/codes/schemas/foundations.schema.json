@@ -631,7 +631,7 @@
     },
     "DesignResistanceRule": {
       "additionalProperties": false,
-      "description": "Alpha 9 C25 (SP 22.13330.2016 5.6.7 type, :func:`saengine.soil.bearing.design_resistance`):\nthe design resistance of the founding soil, the mean pressure under the footing at most\nR = γc1 γc2 / k (Mγ kz b γ + Mq d q' + Mc c) with q' the effective overburden at the base\n(d γ'), Mγ, Mq, Mc by φ (``factors``: (φ [°], Mγ, Mq, Mc) rows, linear between), γc1 by the\nsoil's behaviour (``conditionFactors``), γc2 for the structure, k by how the strength was\nfound, kz = 1 below ``kzWidth``, else z0/b + kzOffset. In place of qa = (qu - σ'v)/FS of the\nfounding layer (the deeper layers keep the parent's check); net of the total overburden\nlike every qa.",
+      "description": "Alpha 9 C25 (SP 22.13330.2016 5.6.7 type, :func:`saengine.ground.bearing.design_resistance`):\nthe design resistance of the founding soil, the mean pressure under the footing at most\nR = γc1 γc2 / k (Mγ kz b γ + Mq d q' + Mc c) with q' the effective overburden at the base\n(d γ'), Mγ, Mq, Mc by φ (``factors``: (φ [°], Mγ, Mq, Mc) rows, linear between), γc1 by the\nsoil's behaviour (``conditionFactors``), γc2 for the structure, k by how the strength was\nfound, kz = 1 below ``kzWidth``, else z0/b + kzOffset. In place of qa = (qu - σ'v)/FS of the\nfounding layer (the deeper layers keep the parent's check); net of the total overburden\nlike every qa.",
       "properties": {
         "method": {
           "const": "frictionAngleFactors",
@@ -1358,7 +1358,7 @@
     },
     "LayerwiseSettlement": {
       "additionalProperties": false,
-      "description": "Alpha 9 C20b: s = ψs Σ p0 / Esi (zi ᾱi - zi-1 ᾱi-1) (GB 50007 5.3.5 type,\n:func:`saengine.soil.characteristic_bearing.layerwise_settlement`): ᾱ the mean vertical\nstress coefficient under the centre (Boussinesq, four corner rectangles), Esi =\noedometricFactor × the layer's E, down to zn = b (a - c ln b) (``depthCoefficients``) or\nthe log's bottom; ψs by the equivalent Ēs (``psi``: (Ēs [MPa], ψs at p0 >= fak, ψs at p0\n<= 0.75 fak), linear between, the end values outside), the first column taken (p0 >= fak:\nSAEngine practice, on the safe side).",
+      "description": "Alpha 9 C20b: s = ψs Σ p0 / Esi (zi ᾱi - zi-1 ᾱi-1) (GB 50007 5.3.5 type,\n:func:`saengine.ground.characteristic_bearing.layerwise_settlement`): ᾱ the mean vertical\nstress coefficient under the centre (Boussinesq, four corner rectangles), Esi =\noedometricFactor × the layer's E, down to zn = b (a - c ln b) (``depthCoefficients``) or\nthe log's bottom; ψs by the equivalent Ēs (``psi``: (Ēs [MPa], ψs at p0 >= fak, ψs at p0\n<= 0.75 fak), linear between, the end values outside), the first column taken (p0 >= fak:\nSAEngine practice, on the safe side).",
       "properties": {
         "method": {
           "const": "layerwiseSummation",
@@ -3919,7 +3919,7 @@
     },
     "WidthDepthCorrection": {
       "additionalProperties": false,
-      "description": "Alpha 9 C20b: fa = fak + ηb γ (b - width[0]) + ηd γm (d - depthFrom) (GB 50007 5.2.4\ntype, :mod:`saengine.soil.characteristic_bearing`), b within ``width`` [m], d the founding\ndepth below the natural ground [m] (no depth term above depthFrom), (ηb, ηd) of the soil\nkind ``soil`` (a project's Code Value), γ = γm = ``unitWeight`` [kN/m³] (no soil report:\nSAEngine practice).",
+      "description": "Alpha 9 C20b: fa = fak + ηb γ (b - width[0]) + ηd γm (d - depthFrom) (GB 50007 5.2.4\ntype, :mod:`saengine.ground.characteristic_bearing`), b within ``width`` [m], d the founding\ndepth below the natural ground [m] (no depth term above depthFrom), (ηb, ηd) of the soil\nkind ``soil`` (a project's Code Value), γ = γm = ``unitWeight`` [kN/m³] (no soil report:\nSAEngine practice).",
       "properties": {
         "method": {
           "const": "widthDepthCorrection",

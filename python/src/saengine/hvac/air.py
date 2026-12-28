@@ -10,7 +10,7 @@ size (:mod:`saengine.hvac.plant`). This module works the airflows and duct sizes
   Part 8 Ch 2 gives no supply temperature). The airflow of the load calculation is used when it
   gives one.
 - Outdoor air: the code pack's ventilation rates (Part 8 Table 8.2.3, Minimum Ventilation Rates for Air Conditioned
-  Spaces, pp. 863-869 of the Part 2 volume, as :mod:`saengine.hvac.tables` transcribes it;
+  Spaces, pp. 863-869 of the Part 2 volume, as :mod:`saengine.services.hvac_tables` transcribes it;
   ``hvac.stories[].use`` is its row key): the breathing-zone rates per person Rp and per
   m² Ra and the default occupant density. The two rates are added, Vbz = Rp Pz + Ra Az (the
   ASHRAE 62.1 ventilation rate procedure the table comes from; the code gives the columns,
@@ -58,9 +58,9 @@ from typing import Any
 
 from shapely.geometry import Point, Polygon
 
-from saengine.hvac import tables as T
 from saengine.library.mep import MEP_FILE, MepModel, parse
-from saengine.plumbing.building import Building
+from saengine.services import hvac_tables as T
+from saengine.services.building import Building
 
 # ─────────────────────────────────────── constants ───────────────────────────────────────
 
@@ -165,9 +165,9 @@ def _table_823() -> str:
 
 
 def ventilation_row(use: str | None) -> tuple[Any, str]:
-    """The Table 8.2.3 row of a use (stream H1's :data:`saengine.hvac.tables.VENTILATION`),
+    """The Table 8.2.3 row of a use (stream H1's :data:`saengine.services.hvac_tables.VENTILATION`),
     and a note when the use is not in it (office spaces are taken)."""
-    from saengine.hvac.tables import VENTILATION
+    from saengine.services.hvac_tables import VENTILATION
 
     row = VENTILATION.get(use or "")
     if row is None:
@@ -180,7 +180,7 @@ def ceiling_height(use: str | None) -> float | None:
     a = T.air()
     if use in a.assemblyUses:
         return a.assemblyCeiling
-    from saengine.hvac.tables import VENTILATION
+    from saengine.services.hvac_tables import VENTILATION
 
     row = VENTILATION.get(use or "")
     return a.ceilingHeights.get(row.group) if row else None
@@ -892,7 +892,7 @@ def load_project(project_root: str | Path, mep_text: str | None = None) -> Proje
             raise ValueError(f"{MEP_FILE} is not valid: {error}") from error
         mep = parse(json.dumps(rest))
     project = Project(root, mep, hvac_section(mep, data))
-    from saengine.mep.rooms import read_room_inputs, with_rooms
+    from saengine.services.rooms import read_room_inputs, with_rooms
 
     # The toilets' and kitchens' exhausts count the same fixtures as the plumbing.
     project.mep, _ = with_rooms(mep, read_room_inputs(root, mep.plumbing)[0])
@@ -1250,7 +1250,7 @@ def shaft_needs(
     """The plan area each shaft of 07 MEP needs for the duct risers in it (and the plumbing
     risers of a given diameter) against its area: (shafts, checks)."""
     from saengine.plumbing.sleeves import outside_diameter
-    from saengine.plumbing.tables import SHAFT_CLEARANCE as PIPE_CLEARANCE
+    from saengine.services.plumbing_tables import SHAFT_CLEARANCE as PIPE_CLEARANCE
 
     shafts, checks = [], []
     ducts = project.hvac.get("ducts", [])

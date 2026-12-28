@@ -2,7 +2,7 @@
 
 Each storey is a prism from the level below (the base for the first) up to its level, with that
 level's plan outline, as the code's own wind takes each storey's face from its level's extent
-(:func:`saengine.fem.loads.wind_levels`):
+(:func:`saengine.structural.loads.wind_levels`):
 
 - the outline of a level is the union of the BIM slabs at it (adjacent slabs merged across gaps
   up to 50 mm); a level without slabs takes the convex hull of the columns and walls of the

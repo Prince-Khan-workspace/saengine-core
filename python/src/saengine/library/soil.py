@@ -14,17 +14,17 @@ The log sheet: an SPT record keeps the blows of its three 150 mm increments (sea
 N = N1 + N2) or its refusal, with the sample number and recovery; a sample keeps its number,
 type and depth range and the laboratory tests as optional groups (grading, unconfined
 compression, direct shear, triaxial, consolidation, permeability, chemistry), from which
-:mod:`saengine.soil.lab` derives the values the engine reads (cu, c', φ', fines, PI, Cc, Cr,
+:mod:`saengine.ground.lab` derives the values the engine reads (cu, c', φ', fines, PI, Cc, Cr,
 e0, unit weight, the OCR from σ'p) when the sample does not give them itself. A layer takes the
 values its log does not give from the samples within it (their mean; see
-:mod:`saengine.soil.profile`). All of it is optional: files written before (an SPT record with
+:mod:`saengine.ground.profile`). All of it is optional: files written before (an SPT record with
 only ``depth`` and ``N``, a sample with flat values) load unchanged and mean the same.
 
 The map: ``site`` places the site on the map (WGS 84) and georeferences the project grid:
 the project point (x, y) lies at (lat, lon), the grid turned ``rotation`` from north. A borehole is located in project x/y
 (``position: "project"``, the default), latitude/longitude (``"wgs84"``) or Bangladesh
 Transverse Mercator (``"btm"``, EPSG:9678); x/y, which the engine reads, are then worked out
-on loading (:mod:`saengine.gis.crs`).
+on loading (:mod:`saengine.geo.crs`).
 """
 
 from __future__ import annotations
@@ -843,7 +843,7 @@ class Planning(_Model):
 class Plot(_Model):
     """The plot: its corners in the project grid (when the site boundary is not given in
     latitude/longitude), the side facing the road and the setbacks that leave the buildable
-    envelope (``saengine.gis.plot``)."""
+    envelope (``saengine.geo.plot``)."""
 
     points: list[Annotated[list[float], Field(min_length=2, max_length=2)]] = Field(
         default_factory=list,
@@ -870,7 +870,7 @@ class Plot(_Model):
         default=None,
         title="Planning compliance",
         description="The use and road the plot is checked for against the planning rules (FAR, "
-        "ground coverage, setbacks; saengine.gis.planning).",
+        "ground coverage, setbacks; saengine.geo.planning).",
     )
 
 
@@ -1402,7 +1402,7 @@ class SoilReport(_Model):
                     raise ValueError(f"fence {fence.id}: no borehole {', '.join(missing)}")
         if self.site is not None and self.site.georeferenced:
             # The engine reads x/y: work them out of the coordinates a borehole is given in.
-            from saengine.gis.crs import Grid
+            from saengine.geo.crs import Grid
 
             grid = Grid(self.site)
             for borehole in self.boreholes:

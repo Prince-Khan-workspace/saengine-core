@@ -4,10 +4,10 @@ Methods:
 
 - ``saengine/info`` -> versions of the backend stack
 - ``saengine/jobs`` ``{}`` -> ``{jobs: [{id, method, seconds, note, noteSeconds}]}``: the requests
-  the server is working on and what each is doing (:mod:`saengine.rpc.jobs`), answered on the
+  the server is working on and what each is doing (:mod:`saengine.jobs`), answered on the
   server's own thread; the design work runs in threads of its own (``_DESIGN_WORKERS``)
 - ``saengine/cancelJobs`` ``{methods}`` -> ``{cancelled}``: cancels the running requests of
-  those methods; their work stops at its next check (``saengine.rpc.jobs.check``)
+  those methods; their work stops at its next check (``saengine.jobs.check``)
 - ``actions/list`` ``{kind?}`` -> the actions' catalogue (each with ``kind`` and ``writes``);
   ``actions/run`` ``{projectRoot, steps, overrides?, write?, stopOnError?}`` -> a batch's
   ``{ok, results, changes, failed_step, written, cancelled, version}``; ``actions/cancel``
@@ -77,7 +77,7 @@ Methods:
 - ``structure/runScript`` ``{structureText, scriptPath}`` -> the model a script built
 - ``design/report`` ``{outDir, projectPath}`` -> the RC member design checks of a run
 - ``design/required`` ``{outDir, projectPath, options?}`` -> the reinforcement each element
-  requires (``saengine.design.design_required``; kept in ``design-required.json`` beside the
+  requires (``saengine.fem.design_gathering.design_required``; kept in ``design-required.json`` beside the
   results while the project does not change; in a worker thread)
 - ``design/proposal`` ``{outDir, projectPath, options?}`` -> the bars proposed per object type
   and foundation (``options.mode`` "byType" or "splitTypes"; in a worker thread)
@@ -88,7 +88,7 @@ Methods:
   substructureText?}`` -> the part files with the proposal applied (pure)
 - ``design/steelSizing`` ``{projectRoot, options?}`` -> Size Steel Members: the lightest
   catalogue section per member group, analysis and design iterated in a temporary copy of the
-  project (``saengine.design.steel_sizing``; in a design thread); applied with
+  project (``saengine.fem.steel_sizing``; in a design thread); applied with
   ``design/applyProposal``
 - ``import/structural`` ``{path, destParent, name?, overwrite?}`` -> a new project from an
   ETABS (.e2k), STAAD.Pro (.std) or SAP2000 (.s2k) file (``{root, name, format, report,
@@ -117,7 +117,7 @@ Methods:
 - ``soil/location`` ``{soilText, bimText?, settingsText?, projectRoot?}`` -> the site, boreholes and building
   outline in WGS 84 with the nearest the default pack (BNBC) town (``saengine.gis.site``)
 - ``soil/plotCheck`` ``{soilText, floorPlanText, objectsText?}`` -> the plot and its buildable
-  envelope in project mm and the floor plan's members outside them (``saengine.gis.plot``)
+  envelope in project mm and the floor plan's members outside them (``saengine.geo.plot``)
 - ``soil/gisExport`` ``{projectRoot, format: geojson|gpkg, outPath}`` -> ``{path, counts,
   problems}``; ``soil/gisImport`` ``{path, soilText?}`` -> ``{soilText, added, updated, ...}``
 - ``soil/qgisProgram`` ``{}`` -> an installed QGIS launcher's path or null;
@@ -285,8 +285,9 @@ from typing import Any, BinaryIO
 from pygls.protocol import JsonRPCProtocol, JsonRPCRequestMessage, default_converter
 from pygls.server import JsonRPCServer
 
+from saengine import jobs
 from saengine.codes import context as code_context
-from saengine.rpc import handlers, jobs
+from saengine.rpc import handlers
 
 
 def _converter() -> Any:
@@ -410,7 +411,7 @@ def _in_worker(
 
     @functools.wraps(handler)
     async def run(params: Any) -> Any:
-        # The request's job goes with the work into the worker thread (saengine.rpc.jobs).
+        # The request's job goes with the work into the worker thread (saengine.jobs).
         work = functools.partial(jobs.run_as, jobs.current(), scoped)
         return await asyncio.get_running_loop().run_in_executor(executor, work, params)
 
@@ -424,7 +425,7 @@ def _in_design_worker(handler: Callable[[Any], Any]) -> Callable[[Any], Any]:
 
 def _as_job(method: str, fn: Callable) -> Callable:
     """``fn`` (a feature's handler) counted as a job of ``method`` while it runs
-    (:mod:`saengine.rpc.jobs`, the ``saengine/jobs`` answer)."""
+    (:mod:`saengine.jobs`, the ``saengine/jobs`` answer)."""
     if asyncio.iscoroutinefunction(fn):
 
         @functools.wraps(fn)
@@ -495,8 +496,8 @@ def _import_substructure() -> None:
 
 def _import_soil() -> None:
     """The soil results' modules, imported on the server's thread before a worker runs them."""
-    import saengine.soil.report
-    import saengine.soil.stratigraphy  # noqa: F401
+    import saengine.ground.report
+    import saengine.ground.stratigraphy  # noqa: F401
 
 
 def create_server() -> JsonRPCServer:

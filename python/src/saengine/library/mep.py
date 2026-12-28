@@ -18,19 +18,22 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from saengine.electrical.tables import USE_KEYS as ELECTRICAL_USE_KEYS
-from saengine.electrical.tables import USES as ELECTRICAL_USES
-from saengine.fire.tables import HAZARD_LABELS as FIRE_HAZARDS  # default pack Table 4.4.1
-from saengine.hvac.constructions import GLAZING_KEYS, GLAZINGS, ROOF_KEYS, ROOFS, WALL_KEYS, WALLS
-from saengine.hvac.tables import STATION_KEYS, STATIONS, VENTILATION, VENTILATION_KEYS
 from saengine.library.labels import field_title
 from saengine.library.materials import Id
-from saengine.mep.uses import STORY_USE_KEYS, STORY_USES
-from saengine.plumbing.tables import (
-    OCCUPANCIES,
-    OCCUPANCY_KEYS,
-    WET_ROOM_KINDS,
+from saengine.services.constructions import (
+    GLAZING_KEYS,
+    GLAZINGS,
+    ROOF_KEYS,
+    ROOFS,
+    WALL_KEYS,
+    WALLS,
 )
+from saengine.services.electrical_tables import USE_KEYS as ELECTRICAL_USE_KEYS
+from saengine.services.electrical_tables import USES as ELECTRICAL_USES
+from saengine.services.fire_tables import HAZARD_LABELS as FIRE_HAZARDS
+from saengine.services.hvac_tables import STATION_KEYS, STATIONS, VENTILATION, VENTILATION_KEYS
+from saengine.services.plumbing_tables import OCCUPANCIES, OCCUPANCY_KEYS, WET_ROOM_KINDS
+from saengine.services.uses import STORY_USE_KEYS, STORY_USES
 
 SCHEMA_ID = "saengine.mep/1"
 MEP_FILE = "07 MEP/mep.json"
@@ -2244,7 +2247,7 @@ class MedicalGasSystem(_Model):
 
 class StoryUseEntry(_Model):
     """A storey's use, entered once for the plumbing, HVAC and electrical services
-    (:mod:`saengine.mep.uses`)."""
+    (:mod:`saengine.services.uses`)."""
 
     story: Id = Field(description="Building-model story.")
     use: Literal[STORY_USE_KEYS] = Field(  # type: ignore[valid-type]
@@ -2342,7 +2345,7 @@ def parse(text: str | None) -> MepModel:
     data = json.loads(text)
     if is_placeholder(data):
         return default_mep()
-    from saengine.mep.uses import with_story_uses
+    from saengine.services.uses import with_story_uses
 
     return with_story_uses(MepModel.model_validate(data))
 

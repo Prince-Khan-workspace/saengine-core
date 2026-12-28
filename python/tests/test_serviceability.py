@@ -9,8 +9,8 @@ import pytest
 
 from saengine.codes import context as code_context
 from saengine.design.steel.members import deflection_checks
-from saengine.fem import serviceability as sv
-from saengine.fem.combinations import service_combinations
+from saengine.structural import serviceability as sv
+from saengine.structural.combinations import service_combinations
 
 
 def _table():

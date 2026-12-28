@@ -14,7 +14,7 @@ import json
 import re
 from typing import Any
 
-from saengine.gis.crs import to_wgs84
+from saengine.geo.crs import to_wgs84
 
 #: Decimal places of the written degrees.
 DIGITS = 8

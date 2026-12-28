@@ -204,9 +204,9 @@ def _read_json(path: Any) -> Any:
     example={},
 )
 def results_summary(view: ProjectView, p: Empty) -> ActionResult:
-    from saengine.pipeline.project import ProjectError, open_project
     from saengine.pipeline.status import part_statuses
     from saengine.pipeline.summaries import DESIGN_SUMMARY_FILE, SUBSTRUCTURE_SUMMARY_FILE
+    from saengine.project.folder import ProjectError, open_project
 
     try:
         project = open_project(view.root)

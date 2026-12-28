@@ -1,12 +1,12 @@
 """Axial capacity of a single pile at a borehole (Part 9, deep foundations).
 
 A pile of diameter D and length L whose head (the underside of its cap) is ``head`` below the
-borehole's ground is checked with the soil of that borehole (:class:`saengine.soil.profile.
+borehole's ground is checked with the soil of that borehole (:class:`saengine.ground.profile.
 Profile`, the nearest borehole to the cap: :func:`nearest_profile`). Three ways to get the
 ultimate resistances (``design.pileCapacity``); every number comes from the code pack in
 force (``foundations``, its ``piles`` group) and every clause from its ``sources``:
 
-- ``"soilReport"``: the unit values of Part 1 (:mod:`saengine.soil.piles`: bored piles by the
+- ``"soilReport"``: the unit values of Part 1 (:mod:`saengine.ground.piles`: bored piles by the
   pack's drilled-shaft values, driven piles by API RP 2A in clay and Meyerhof 1976 in sand),
   evaluated slice by slice down the shaft (:data:`SLICE` m slices, each with the effective
   stress and depth at its middle, not the layer's mid-depth value) and summed over the shaft
@@ -76,9 +76,9 @@ from statistics import fmean
 from typing import Any
 
 from saengine.codes import context as code_context
+from saengine.ground import piles as soil_piles
+from saengine.ground.profile import Profile, SoilLayer
 from saengine.library.substructure import is_square_pile as is_square
-from saengine.soil import piles as soil_piles
-from saengine.soil.profile import Profile, SoilLayer
 from saengine.substructure import pile_static
 
 #: Slice thickness of the shaft integration [m].
@@ -780,7 +780,7 @@ LENGTH_STEP = 1500.0
 
 def profiles_of(soil_text: str | None) -> tuple[list[Profile], Any, list[str]]:
     """The boreholes' profiles of a soil report text, the report, and its problems."""
-    from saengine.soil.report import parse
+    from saengine.ground.report import parse
 
     if not soil_text or not soil_text.strip():
         return [], None, ["there is no soil report"]

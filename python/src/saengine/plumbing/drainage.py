@@ -22,10 +22,10 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from saengine.plumbing import tables as T
-from saengine.plumbing.building import Building
-from saengine.plumbing.demand import drainage_units
 from saengine.plumbing.supply import crossings, served, sharing, story_order
+from saengine.services import plumbing_tables as T
+from saengine.services.building import Building
+from saengine.services.plumbing_demand import drainage_units
 
 STACKS = ("soil", "waste", "soilWaste")
 RECEIVES = {"soil": ("soil",), "waste": ("waste",), "soilWaste": ("soil", "waste")}

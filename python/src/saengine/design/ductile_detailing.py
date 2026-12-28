@@ -713,7 +713,7 @@ def apply(
                 else height
             )
             # What Design Reinforcement proposes the hoop zones from (the parent's context
-            # form, :func:`saengine.design.proposal.seismic_transverse`; capped by
+            # form, :func:`saengine.fem.proposal.seismic_transverse`; capped by
             # :func:`proposal_caps`), without the parent's capacity shear rule.
             d.context = {
                 "level": level,

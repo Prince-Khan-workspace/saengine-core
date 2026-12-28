@@ -11,7 +11,7 @@ import io
 import pytest
 
 from saengine.boq.quantities import BillOfQuantities
-from saengine.drawings.bbs import (
+from saengine.design.bbs import (
     SHAPES,
     bar_mass,
     bar_schedule,

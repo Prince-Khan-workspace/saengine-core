@@ -3,18 +3,18 @@
 Heater storage + recovery sizing follows ASHRAE HVAC Applications Ch. 50 / CIBSE Guide G
 storage-recovery balance, and recirculation flow + pipe sizing reuses
 :mod:`saengine.plumbing.supply` and :mod:`saengine.plumbing.hydraulics`. All design parameters
-come from the code pack's ``plumbing.hotWater`` table (:mod:`saengine.plumbing.tables`).
+come from the code pack's ``plumbing.hotWater`` table (:mod:`saengine.services.plumbing_tables`).
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-from saengine.mep import code_pack
-from saengine.plumbing import tables as T
-from saengine.plumbing.demand import hunter_flow, supply_units
 from saengine.plumbing.hydraulics import fitting_length, hazen_williams_loss
 from saengine.plumbing.supply import size_pipe
+from saengine.services import code_pack
+from saengine.services import plumbing_tables as T
+from saengine.services.plumbing_demand import hunter_flow, supply_units
 
 
 def _hw_table() -> Any:

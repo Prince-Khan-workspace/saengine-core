@@ -10,8 +10,6 @@ import numpy as np
 import pytest
 
 from saengine.codes import context as code_context
-from saengine.fem import loads as fl
-from saengine.fem import seismic_design as sd
 from saengine.library.settings import (
     AdjacentStructure,
     category_site_class,
@@ -21,6 +19,8 @@ from saengine.library.settings import (
     site_specific_warning,
     system_values,
 )
+from saengine.structural import loads as fl
+from saengine.structural import seismic_design as sd
 
 
 def table():

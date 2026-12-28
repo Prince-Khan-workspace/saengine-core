@@ -12,8 +12,8 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
-from saengine.electrical import tables as T
 from saengine.electrical.cables import default_cpc_size, lookup_step, size_key
+from saengine.services import electrical_tables as T
 
 _UNSET = object()
 

@@ -50,6 +50,7 @@ import numpy as np
 from saengine.codes import context as code_context
 from saengine.design import rc
 from saengine.design.bars import diameters, mesh_for, slab_flexure_need
+from saengine.design.footing_strength import min_steel_ratio, punching_stress
 from saengine.library.bim import ColumnElement, WallElement
 from saengine.library.materials import Category
 from saengine.library.objects import BarMesh, Column
@@ -61,9 +62,7 @@ from saengine.substructure.shallow import (
     design_footing,
     footing_combinations,
     footing_loads,
-    min_steel_ratio,
     place_footing,
-    punching_stress,
 )
 
 #: Plan sizes and thicknesses are multiples of this [mm].
@@ -125,7 +124,7 @@ def natural_key(text: str) -> tuple[Any, ...]:
 
 def plot_polygon(ctx: Context) -> Any:
     """The plot of 1 Soil Report's site in project mm (a shapely polygon), None without one."""
-    from saengine.gis.plot import plot_ring
+    from saengine.geo.plot import plot_ring
     from saengine.library.soil import SoilReport
 
     if not ctx.soil_text:
@@ -955,7 +954,7 @@ def punching_depth(vu: float, c: float, fc: float) -> float:
     """The least d [mm], in steps of 5 mm, for punching at an interior square column of side
     ``c`` [mm] under ``vu`` [N], the soil reaction inside the section left out (conservative):
     phi vc b0 d >= Vu with b0 = 4 (c + d), vc and phi as the footing checks take them
-    (:func:`~saengine.substructure.shallow.punching_stress`: ACI 318-19 Table 22.6.5.2 with the
+    (:func:`~saengine.design.footing_strength.punching_stress`: ACI 318-19 Table 22.6.5.2 with the
     size factor lambda_s; phi of shear 0.75, ACI 318-19 Table 21.2.1, as the default pack's
     code)."""
     d = 5.0
@@ -975,8 +974,8 @@ def raft_proposal(sizer: Sizer, columns: list[ColumnElement]) -> tuple[dict[str,
     factored loads / the raft's area over (L/2 - c/2 - d), L the largest distance of a column to
     its nearest one, against phi Vc of ACI 318-19 Table 22.5.5.1(c) with the minimum mesh;
     h = d + cover + 1.5 bar, in steps of :data:`STEP`, at least :data:`RAFT_MIN_THICKNESS`."""
+    from saengine.design.footing_strength import one_way_shear_capacity
     from saengine.substructure.run import minimum_mesh
-    from saengine.substructure.shallow import one_way_shear_capacity
 
     ctx = sizer.ctx
     concrete, rebar = sizer.materials_of(columns[0])

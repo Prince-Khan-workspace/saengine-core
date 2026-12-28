@@ -15,10 +15,10 @@ from saengine.design.steel import stability as st
 from saengine.design.steel.lengths import MemberLengths
 from saengine.design.steel.members import Stations, Steel, SteelOptions, check_member
 from saengine.design.steel.properties import shape_properties
-from saengine.fem import notional_loads as nl
-from saengine.fem import second_order as so
 from saengine.library.objects import IShapeProfile
 from saengine.library.steel_sections import find
+from saengine.structural import notional_loads as nl
+from saengine.structural import second_order as so
 
 STEEL = Steel(345.0, 450.0, 200_000.0, "A992")
 

@@ -701,7 +701,7 @@ def _soil(ctx: Any, spec: Any) -> MachineSoil:
 
 def _report_ks(profile: Any) -> float | None:
     """The soil report's ks [kN/m³] of a borehole (its subgrade footing)."""
-    from saengine.soil import bearing, piles
+    from saengine.ground import bearing, piles
 
     design = profile.design
     try:

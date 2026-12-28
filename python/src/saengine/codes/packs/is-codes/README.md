@@ -15,7 +15,7 @@ Code pack `is-codes`, built in. Alpha 9 track C7 covers the loads:
 | `wind` | Terrain categories 1-4, Vz = Vb k1 k2 k3 k4, pz = 0.6 Vz², pd = Kd Ka Kc pz ≥ 0.7 pz, wall Cpe of clad buildings | IS 875 (Part 3):2015 Clauses 6-7 |
 
 The methods the pack picks by id (generic SAEngine mechanisms shared with the other packs):
-`wind.method: "speedFactors"` (`saengine.fem.wind_speed_factors`, with `wind.speedFactors` and
+`wind.method: "speedFactors"` (`saengine.structural.wind_speed_factors`, with `wind.speedFactors` and
 the wall coefficients `wind.cpByHeight`), `seismic.designSpectrum` (`reducedElastic` with
 `factor` 0.5, `longPeriod: "constant"`, `staticPlateau`), `seismic.lateralForce`
 (`distribution: "heightSquared"`, `minimumShare` by zone), `periodCoefficients.other.planDimension`

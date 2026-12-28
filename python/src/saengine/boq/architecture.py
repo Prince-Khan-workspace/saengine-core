@@ -15,7 +15,7 @@
 - railings (m run per railing type).
 
 The walls are measured where the analysis model loads them (the pieces of
-:func:`saengine.fem.architecture_loads.architecture_loads`, one geometry for both): a wall's
+:func:`saengine.structural.architecture_loads.architecture_loads`, one geometry for both): a wall's
 length along its centre line and its clear height (to the beam or slab above). The part of a
 wall over a floor-plan wall is that wall's, measured with the building model's walls as before:
 never both.
@@ -25,9 +25,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from saengine.fem import architecture_loads as al
 from saengine.library import architecture as arch_lib
 from saengine.library.materials import Category
+from saengine.structural import architecture_loads as al
 
 MM = 1e-3
 MM2 = 1e-6

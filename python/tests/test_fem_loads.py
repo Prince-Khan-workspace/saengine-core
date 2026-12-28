@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from saengine.fem.loads import (
+from saengine.structural.loads import (
     approximate_period,
     design_acceleration,
     normalized_spectrum,

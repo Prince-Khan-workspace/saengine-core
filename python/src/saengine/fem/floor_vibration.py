@@ -280,11 +280,11 @@ def evaluate(
     "limit", "unit", "ok", "how"}], "notes", "clause", "sheet"}``; ``static``: the run's
     static results by case code (D, SD, L)."""
     from saengine.design import slab_systems
-    from saengine.fem.display import _last
     from saengine.library.bim import BeamElement, BuildingModel, SlabElement
     from saengine.library.materials import Category, MaterialLibrary
     from saengine.library.objects import ObjectLibrary
     from saengine.library.settings import ProjectSettings, partition_case
+    from saengine.structural.results import _last
 
     rules = table()
     if rules is None:

@@ -11,7 +11,7 @@ the loads of ``02 Project Settings`` (by the code pack in force) automatically:
   with E, Poisson's ratio and the density of their materials;
 - the bases of columns and walls at the lowest story are fixed;
 - slabs on beams carry their self-weight, superimposed dead and live loads to the beams along
-  their edges (:func:`saengine.fem.loads.slab_edge_loads`); where an edge has no beam (a wall
+  their edges (:func:`saengine.structural.loads.slab_edge_loads`); where an edge has no beam (a wall
   top, a free edge between columns) its load goes to the edge's nodes. Shell slabs and walls
   carry their loads as the consistent nodal loads of their elements. Non-structural walls are
   a line load on the beams they stand on;
@@ -20,7 +20,7 @@ the loads of ``02 Project Settings`` (by the code pack in force) automatically:
   pinned at their ends (:func:`_release_simple_ends`, zero-length links stiff in translation
   only): their end moments are released, so the analysis matches the connection the design
   checks;
-- wind and earthquake are equivalent static story forces (:mod:`saengine.fem.loads`) at the
+- wind and earthquake are equivalent static story forces (:mod:`saengine.structural.loads`) at the
   levels, shared among a level's nodes by their weight; each node's weight also gives its
   lumped mass. Nodes between levels (wall meshes) count towards the nearest level's weight.
 
@@ -41,7 +41,7 @@ Options of the settings (``analysis``; absent: the behaviour before version 0.0.
   1.4 Ta, Sec 2.5.7.2 (a));
 - ``meshBySpan``: shell slabs no coarser than their shorter span / 8;
 - ``endOffsets`` and ``rigidZoneFactor``: rigid end zones of beams and columns, forces at the
-  support faces (:mod:`saengine.fem.end_zones`); steel beams and columns take
+  support faces (:mod:`saengine.structural.end_zones`); steel beams and columns take
   ``steelRigidZoneFactor``, else the pack's (its steel seismic practice), else 0 (a centreline
   model).
 
@@ -53,7 +53,6 @@ Columns turned by other than a multiple of 90° are analysed at their angle (the
 from __future__ import annotations
 
 import dataclasses
-import hashlib
 import itertools
 import math
 from collections.abc import Sequence
@@ -65,12 +64,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 
 from saengine.codes import context as code_context
-from saengine.fem import loads as fl
-from saengine.fem import slab_load_shapes as sls
 from saengine.fem.mesh import Surface, Volume, mesh, shell_node_shares
-from saengine.fem.tension_only import RELEASE_LABEL, tension_only_cases
-from saengine.fem.towers import region_of as tower_region
-from saengine.fem.towers import towers_of
 from saengine.library import tapered
 from saengine.library.bim import (
     AreaElement,
@@ -93,9 +87,25 @@ from saengine.library.settings import (
     seismic_weight_rule,
 )
 from saengine.library.structure import plane_of
+from saengine.structural import loads as fl
+from saengine.structural import slab_load_shapes as sls
+from saengine.structural.model_basics import (
+    SOLVER,
+    analysed_turns,
+    js_json,
+    local_axes,
+    member_axes,
+    model_stamp,  # noqa: F401
+    quarter_turns,
+    settings_stamp,  # noqa: F401
+    stamp,
+)
+from saengine.structural.tension_only import RELEASE_LABEL, tension_only_cases
+from saengine.structural.towers import region_of as tower_region
+from saengine.structural.towers import towers_of
 
 if TYPE_CHECKING:
-    from saengine.fem import pattern_live
+    from saengine.structural import pattern_live
 
 G = 9.80665  # m/s²
 MM = 0.001  # m per mm
@@ -110,17 +120,12 @@ UNITS = "SI (m, N, kg, s, Pa)"
 #: contents of equipment in 07 MEP) is last and is only in a model that has fluid loads, so the
 #: other cases keep their numbers; so is the earth pressure case H on the basement walls (9
 #: Substructure, :mod:`saengine.substructure.basement_loads`). The temperature case T is added after them when the settings
-#: ask for it (:mod:`saengine.fem.thermal`).
+#: ask for it (:mod:`saengine.structural.thermal`).
 CASES = ["D", "SD", "L", "Lr", "WX", "WY", "EX", "EY", "F", "H"]
 #: B16: the rain case R on the roof (Site → Rain) and the flood and surge cases FaX, FaY (Site
-#: → Flood and surge, :mod:`saengine.fem.flood`); after the crane cases, only when loaded.
+#: → Flood and surge, :mod:`saengine.structural.flood`); after the crane cases, only when loaded.
 SPECIAL_CASES = ("R", "FaX", "FaY", "S")  # C1: the roof snow S (Site → Snow, fem.snow_load)
 
-#: The equation solver of every analysis case. Rigid diaphragms tie each floor's master node to
-#: all of that floor's shell nodes, so a banded solver's band spans the floor: BandGeneral needed
-#: gigabytes (and failed) on a 10-storey flat plate at the 500 mm mesh, where the sparse UmfPack
-#: solves it in seconds with the same displacements.
-SOLVER = "UmfPack"
 
 #: Restraint of a diaphragm's own node: free in plan, held out of plane.
 _IN_PLAN = [False, False, True, True, True, False]
@@ -169,25 +174,6 @@ def _pattern_mode(options: Any) -> str:
 
     mode = option(options, "patternLive", "off")
     return FORMER_PATTERN_LIVE.get(mode, mode)
-
-
-def quarter_turns(rotation: float) -> int | None:
-    """Quarter turns of a column's ``rotation`` [°] when it is a multiple of 90°, else None
-    (the column is then analysed at its own angle, :func:`column_vecxz`)."""
-    turns = round(rotation / 90)
-    return turns if abs(rotation - 90 * turns) <= 1e-6 else None
-
-
-def analysed_turns(rotation: float, exact: bool) -> int:
-    """The quarter turns by which the analysis swaps a column's section: with ``exact``
-    (``analysis.exactColumnRotation``) only a multiple of 90° swaps it (any other angle turns
-    the element's axes instead, :func:`column_vecxz`: 0 turns); without it the angle rounded to
-    quarter turns, as before. The design and slenderness must use the same rule:
-    ``analysed_turns(rotation, exact) % 2 == 1`` is a column whose axes are swapped."""
-    turns = quarter_turns(rotation)
-    if exact:
-        return turns or 0
-    return round(rotation / 90)
 
 
 def column_vecxz(rotation: float) -> tuple[float, float, float] | None:
@@ -263,10 +249,6 @@ def _ground_motion(
     return record.model_copy(update={"dt": round(record.dt, 9)}).model_dump(mode="json")
 
 
-def stamp(text: str) -> str:
-    return hashlib.sha1(text.replace("\r\n", "\n").encode("utf-8")).hexdigest()
-
-
 #: What the analysis model takes from ``07 MEP/mep.json`` (:func:`mep_stamp`); names and service
 #: labels of its items are left out, as are the MEP IFC models. The plumbing's overhead tanks
 #: (which load the model) are stamped as ``plumbingTanks``, the HVAC plant as ``hvacPlant`` and
@@ -276,50 +258,6 @@ def stamp(text: str) -> str:
 #: ``fireStandby``) and the overhead fire tanks as ``fireTanks`` when there are any.
 MEP_MODEL_KEYS = ("contentsAs", "equipment", "openings", "shafts")
 _MEP_LABELS = ("name", "service")
-
-
-def _js_number(value: float) -> str:
-    """``value`` as JavaScript's ``JSON.stringify`` writes it (shortest round trip)."""
-    if not math.isfinite(value):
-        return "null"
-    if value == int(value) and abs(value) < 1e21:
-        return str(int(value))
-    from decimal import Decimal
-
-    sign, digits, exponent = Decimal(repr(value)).as_tuple()
-    text = "".join(map(str, digits)).rstrip("0")
-    exponent = int(exponent) + len(digits) - len(text)
-    k, n = len(text), len(text) + exponent  # value = 0.text × 10^n
-    if k <= n <= 21:
-        out = text + "0" * (n - k)
-    elif 0 < n <= 21:
-        out = f"{text[:n]}.{text[n:]}"
-    elif -6 < n <= 0:
-        out = "0." + "0" * -n + text
-    else:
-        e = n - 1
-        out = (text if k == 1 else f"{text[0]}.{text[1:]}") + f"e{'+' if e >= 0 else '-'}{abs(e)}"
-    return ("-" if sign else "") + out
-
-
-def js_json(value: Any) -> str:
-    """``value`` (parsed JSON) as JavaScript's ``JSON.stringify(value)`` writes it, so a stamp of
-    it matches the workbench's (``mepModelStamp`` in partSources.ts)."""
-    import json
-
-    if value is None or value is True or value is False:
-        return json.dumps(value)
-    if isinstance(value, int):
-        return str(value) if abs(value) <= 2**53 else _js_number(float(value))
-    if isinstance(value, float):
-        return _js_number(value)
-    if isinstance(value, str):
-        return json.dumps(value, ensure_ascii=False)
-    if isinstance(value, list | tuple):
-        return "[" + ",".join(js_json(v) for v in value) + "]"
-    if isinstance(value, dict):
-        return "{" + ",".join(f"{js_json(str(k))}:{js_json(v)}" for k, v in value.items()) + "}"
-    raise TypeError(f"not JSON: {type(value).__name__}")
 
 
 def mep_stamp(text: str) -> str:
@@ -387,14 +325,6 @@ def mep_stamp(text: str) -> str:
     return stamp(js_json(content))
 
 
-#: Keys of ``02 Project Settings/project-settings.json`` the analysis model does not take: the
-#: project's details and the drawings' title block (the model's name is only a label).
-SETTINGS_INFO_KEYS = ("project", "drawings")
-
-#: Keys of the settings' ``foundation`` section the analysis model does not take (N-X9): the
-#: allowable bearing sizes the footings only.
-SETTINGS_FOUNDATION_DESIGN_KEYS = ("allowableBearing",)
-
 #: Keys of an object type the analysis model does not take (N-X9): its bars and the design
 #: overwrites are read by the design checks only, so a bar-only Apply keeps the analysis.
 OBJECT_DESIGN_KEYS = ("reinforcement", "punchingReinforcement", "designOverwrites")
@@ -426,41 +356,6 @@ def code_tables_of(recorded: dict[str, str]) -> frozenset[str] | None:
     if value is None:
         return None
     return frozenset(t for t in value.split(",") if t and t != "-")
-
-
-def settings_stamp(
-    text: str, legacy: bool = False, code_tables: frozenset[str] | set[str] | None = None
-) -> str:
-    """The stamp an analysis model records for the project settings (key ``settings``): of the
-    settings without :data:`SETTINGS_INFO_KEYS` and the foundation's design-only keys
-    (:data:`SETTINGS_FOUNDATION_DESIGN_KEYS`), so typing the engineer's name, a revision or the
-    qa leaves the model current. ``legacy``: the stamp of models derived before the qa was left
-    out. ``code_tables``: the code pack tables the derivation read; the project's overrides of
-    other tables (``codeOverrides``, a ramp slope, φ) are left out, the analysis does not read
-    them (B10-32 of usability walk 3). The workbench computes the same (``femSettingsStamp`` in
-    partSources.ts); a text that is not a JSON object is stamped whole."""
-    import json
-
-    try:
-        document = json.loads(text)
-    except ValueError:
-        return stamp(text)
-    if not isinstance(document, dict):
-        return stamp(text)
-    kept = {k: v for k, v in document.items() if k not in SETTINGS_INFO_KEYS}
-    if not legacy and isinstance(kept.get("foundation"), dict):
-        kept["foundation"] = {
-            k: v for k, v in kept["foundation"].items() if k not in SETTINGS_FOUNDATION_DESIGN_KEYS
-        }
-    if code_tables is not None and isinstance(kept.get("codeOverrides"), dict):
-        from saengine.codes.overrides import restricted
-
-        overrides = restricted(kept["codeOverrides"], code_tables)
-        if overrides:
-            kept["codeOverrides"] = overrides
-        else:
-            del kept["codeOverrides"]
-    return stamp(js_json(kept))
 
 
 def code_settings_stamp(text: str, code_tables: frozenset[str] | set[str]) -> str:
@@ -517,11 +412,6 @@ def objects_stamp(text: str) -> str:
     return stamp(js_json(document))
 
 
-#: The stamps worked out last, by a hash of the model's raw text (a 10-storey model takes
-#: seconds to stamp, and Run All's steps stamp the same file many times).
-_MODEL_STAMPS: dict[bytes, str] = {}
-
-
 def model_text(document: dict[str, Any]) -> str:
     """An analysis model's file text: each top-level field on its own line and each item of a
     top-level list (a node, an element, a load pattern) on its own line, written by the C JSON
@@ -540,38 +430,6 @@ def model_text(document: dict[str, Any]) -> str:
         else:
             lines.append(f"\t{dump(key)}: {dump(value)}")
     return "{\n" + ",\n".join(lines) + "\n}\n" if lines else "{}\n"
-
-
-def model_stamp(data: bytes | str) -> str:
-    """The stamp of an analysis model's text without its ``meta`` (its name and the stamps of
-    the sources it was derived from): what the solver computes from, so a model derived again
-    to the same analysis keeps its results and the runs made from them (Run All's kept
-    analysis, the design checks' cache, the response spectrum design). The workbench computes
-    the same (``femModelStamp`` in runAll.ts); a text that is not a JSON object is stamped
-    whole."""
-    import hashlib
-    import json
-
-    raw = data if isinstance(data, bytes) else data.encode("utf-8", errors="surrogatepass")
-    key = hashlib.sha1(raw).digest()
-    found = _MODEL_STAMPS.get(key)
-    if found is not None:
-        return found
-    text = data.decode("utf-8", errors="replace") if isinstance(data, bytes) else data
-    try:
-        document = json.loads(text)
-    except ValueError:
-        result = stamp(text)
-    else:
-        result = (
-            stamp(js_json({k: v for k, v in document.items() if k != "meta"}))
-            if isinstance(document, dict)
-            else stamp(text)
-        )
-    if len(_MODEL_STAMPS) >= 8:
-        _MODEL_STAMPS.clear()
-    _MODEL_STAMPS[key] = result
-    return result
 
 
 def _unlabelled(items: list[Any]) -> list[Any]:
@@ -593,7 +451,7 @@ class _Member:
     area: float  # m²
     #: The local x-z plane vector of a column turned by other than a multiple of 90°.
     vecxz: tuple[float, float, float] | None = None
-    #: Rigid end zones at i and j [m] (along the member, :mod:`saengine.fem.end_zones`).
+    #: Rigid end zones at i and j [m] (along the member, :mod:`saengine.structural.end_zones`).
     rigid: tuple[float, float] = (0.0, 0.0)
 
 
@@ -629,10 +487,10 @@ class Derivation:
     thermal: dict[str, Any] | None = None
     #: The soil springs of the column bases (``08 FEM/ssi.json``), with ``supports`` "soilSprings".
     ssi: dict[str, Any] | None = None
-    #: The member end offsets (``08 FEM/faces.json``, :mod:`saengine.fem.end_zones`), when the
+    #: The member end offsets (``08 FEM/faces.json``, :mod:`saengine.structural.end_zones`), when the
     #: settings model end offsets.
     faces: dict[str, Any] | None = None
-    #: B37: the isolation design (``08 FEM/isolation.json``, :mod:`saengine.fem.isolation`),
+    #: B37: the isolation design (``08 FEM/isolation.json``, :mod:`saengine.structural.isolation`),
     #: when a column type has a seismic isolator.
     isolation: dict[str, Any] | None = None
     #: Alpha 9 P6: the damper design (``08 FEM/dampers.json``, :mod:`saengine.fem.dampers`),
@@ -684,46 +542,6 @@ def _spec_openings(openings: list[Any] | None) -> list[tuple[float, float, float
     return [
         (o.offset * MM, o.width * MM, (o.sill or 0.0) * MM, o.height * MM) for o in openings or []
     ]
-
-
-def local_axes(
-    a: np.ndarray, b: np.ndarray, vecxz: Sequence[float] | None = None
-) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """The element axes OpenSees Studio uses: from the element's own ``vecxz`` when it has one,
-    else the runner's (picked from the element axis)."""
-    x = (b - a) / np.linalg.norm(b - a)
-    if vecxz is not None:
-        vecxz = np.asarray(vecxz, dtype=float)
-    elif abs(x[2]) > abs(x[0]):
-        vecxz = np.array([1.0, 0, 0])
-    else:
-        vecxz = np.array([0, 0, 1.0])
-    y = np.cross(vecxz, x)
-    y /= np.linalg.norm(y)
-    return x, y, np.cross(x, y)
-
-
-def member_axes(axes: np.ndarray) -> np.ndarray:
-    """The member axes 1, 2, 3 results are shown in (rows), from an element's analysis axes
-    (rows x, y, z of :func:`local_axes`).
-
-    The analysis gives a horizontal member local z up and its strong-axis inertia in Iy, so its
-    gravity bending is My and its vertical shear Vz. Shown as the engineer reads them (axis 2
-    up, gravity bending M3 and shear V2, as a column's strong-axis bending is M3), such a member
-    is turned a quarter about its axis: 2 = z, 3 = -y. A member whose local y is the nearer to
-    vertical (a column: neither is) keeps its axes. The design reads the analysis axes."""
-    x, y, z = np.asarray(axes, dtype=float)
-    if abs(z[2]) > abs(y[2]) + 1e-9:
-        return np.array([x, z, -y])
-    return np.array([x, y, z])
-
-
-def to_member_axes(forces: np.ndarray, axes: np.ndarray) -> np.ndarray:
-    """Section forces ``[..., N, Vy, Vz, T, My, Mz]`` in an element's analysis axes turned to
-    its :func:`member_axes` (``[..., P, V2, V3, T, M2, M3]``)."""
-    forces = np.asarray(forces, dtype=float)
-    turn = member_axes(axes) @ np.asarray(axes, dtype=float).T
-    return np.concatenate([forces[..., :3] @ turn.T, forces[..., 3:6] @ turn.T], axis=-1)
 
 
 def _plan_area(points: Any) -> float:
@@ -809,8 +627,8 @@ def read_architecture(project_root: str | Path) -> Any:
     """The architecture of the project at ``project_root`` when it has walls or rooms (whose
     loads the model takes), else None; an unreadable file is None too (Architecture reports
     it)."""
-    from saengine.fem.architecture_loads import has_loads
     from saengine.library import architecture as arch_lib
+    from saengine.structural.architecture_loads import has_loads
 
     try:
         text = (Path(project_root) / arch_lib.ARCHITECTURE_FILE).read_text(encoding="utf-8")
@@ -852,7 +670,7 @@ def _derive_fem(
 
     ``architecture`` (:class:`saengine.library.architecture.Architecture`): its walls load the
     beams and slabs under them and its rooms set their finish and live loads
-    (:mod:`saengine.fem.architecture_loads`; ``analysis.partitionLoads``).
+    (:mod:`saengine.structural.architecture_loads`; ``analysis.partitionLoads``).
     """
     from saengine.design import slab_systems  # here: saengine.design imports this module
 
@@ -875,7 +693,8 @@ def _derive_fem(
     )
     mep_notes: list[str] = []
     if mep is not None:
-        from saengine.mep.loads import with_mep_openings, with_services_equipment
+        from saengine.mep.loads import with_services_equipment
+        from saengine.services.openings import with_mep_openings
 
         building, mep_notes = with_mep_openings(building, mep)
         # The plumbing's overhead tanks, the HVAC plant and the electrical equipment load the
@@ -1178,9 +997,9 @@ def _derive_fem(
                 np.array([member.x2, member.y2, member.z2]),
             )
         )
-    # Line and point loads of 05 Floor Plan/loads.json (saengine.fem.member_loads): beams are
+    # Line and point loads of 05 Floor Plan/loads.json (saengine.structural.member_loads): beams are
     # split where point loads sit, so each has its node.
-    from saengine.fem import member_loads as ml
+    from saengine.structural import member_loads as ml
 
     member_set = (
         ml.member_loads(building, member_loads, types)
@@ -1188,9 +1007,9 @@ def _derive_fem(
         else None
     )
     cuts = ml.split_points(member_set) if member_set is not None else {}
-    # The architecture's walls and rooms (saengine.fem.architecture_loads): beams are split
+    # The architecture's walls and rooms (saengine.structural.architecture_loads): beams are split
     # where a wall's piece on them starts or stops.
-    from saengine.fem import architecture_loads as al
+    from saengine.structural import architecture_loads as al
 
     partition_mode = str(option(options, "partitionLoads", "architecture"))
     arch_set = (
@@ -1222,7 +1041,7 @@ def _derive_fem(
                     found.append(point)
     # Beams that carry slabs' load shapes (slabs not in the model as plates): cut into members
     # of the mesh size, so the triangles and trapezoids reach their moments
-    # (saengine.fem.slab_load_shapes.division_points). The end members keep the joint zone
+    # (saengine.structural.slab_load_shapes.division_points). The end members keep the joint zone
     # whole (slab_load_shapes.joint_clearance), so the rigid end zones of the end offsets are
     # not capped at a share of a short piece (_rigid_end_zones).
     from saengine.design.steel.seismic import steel_rigid_zone_factor
@@ -1243,7 +1062,7 @@ def _derive_fem(
         return float(option(part, "rigidZoneFactor", 0.5))
 
     if options.slabs != "shells":
-        from saengine.fem.end_zones import support_reach
+        from saengine.structural.end_zones import support_reach
 
         beam_size = float(options.meshSize) * float(option(options, "meshScale", 1.0))
         offsets_on = option(options, "endOffsets", False) and not special
@@ -1303,7 +1122,7 @@ def _derive_fem(
             and material.category.value == "steel"
         )
 
-    # Members whose brace type is tension-only (saengine.fem.tension_only): their sources.
+    # Members whose brace type is tension-only (saengine.structural.tension_only): their sources.
     tension_sources: set[str] = set()
 
     def tension_only(type_id: str) -> bool:
@@ -1646,7 +1465,7 @@ def _derive_fem(
     def top_stage(node_ids: Any) -> int:
         return stage_of(max(float(b.coords[n][2]) for n in node_ids))
 
-    # Live load arrangements (analysis.patternLive, saengine.fem.pattern_live): every live load
+    # Live load arrangements (analysis.patternLive, saengine.structural.pattern_live): every live load
     # (case L and the project's Live-type load patterns, issue #301) is logged with the point that places it in a bay (``live_at``: a shell's centre,
     # a slab panel's centroid; else the node or the member's middle) [mm], and copied into the
     # arrangement cases once all loads are in.
@@ -1847,7 +1666,7 @@ def _derive_fem(
         counts in (by default that of its case); ``profile``: a varying load instead (a slab's
         triangle or trapezoid, stations in m from ``p0``; ``load`` is then not used): each member
         takes its mean over the member and a pair of nodal forces that make up its moment
-        (:func:`saengine.fem.slab_load_shapes.segment_loads`), the end loads go to the end
+        (:func:`saengine.structural.slab_load_shapes.segment_loads`), the end loads go to the end
         nodes."""
         w = seismic_share(case) if share is None else share
         part = part or part_of(case)
@@ -2024,9 +1843,9 @@ def _derive_fem(
         rain_kpa, helipad = None, None
         b.notes.append(f"rain and helipad loads: not applied ({error})")
     helipad_slabs = set(getattr(getattr(settings.site, "helipad", None), "slabs", None) or [])
-    # C4, C1: snow on the roof from the ground snow load (saengine.fem.snow_load, the pack's
+    # C4, C1: snow on the roof from the ground snow load (saengine.structural.snow_load, the pack's
     # snow): in the roof live load case Lr (the larger) or in its own case S.
-    from saengine.fem import snow_load
+    from saengine.structural import snow_load
 
     try:
         snow = snow_load.roof_snow(settings)
@@ -2092,7 +1911,7 @@ def _derive_fem(
         )
         # The partition allowance is dropped where the architecture's walls are applied (never
         # both); a room's floor finish replaces the flat finish over it and its occupancy the
-        # live load (saengine.fem.architecture_loads).
+        # live load (saengine.structural.architecture_loads).
         partitions = (
             0.0
             if area_load is None or story_of_level.get(round(element.elevation)) in walled
@@ -2231,7 +2050,7 @@ def _derive_fem(
         z = element.elevation * MM
         # A panel's live load is placed in its bay by the panel's centroid (its edges lie on
         # the grid lines).
-        from saengine.fem.pattern_live import centroid
+        from saengine.structural.pattern_live import centroid
 
         panel = centroid(element.boundary)
         live_at[0] = (panel[0], panel[1], float(element.elevation))
@@ -2353,7 +2172,7 @@ def _derive_fem(
                 "project does not have (Load Patterns): not applied"
             )
 
-    # ── the architecture's walls on beams (saengine.fem.architecture_loads) ──
+    # ── the architecture's walls on beams (saengine.structural.architecture_loads) ──
     if arch_set is not None:
         for line in arch_set.lines:
             line_load(line.source, line.case, np.array(line.start), np.array(line.end), line.load)
@@ -2472,7 +2291,7 @@ def _derive_fem(
 
     # ── rigid diaphragms: each floor tied to a node at its centre of mass ──
     # Above a podium (``podiumTop``) each tower's part of a floor is a diaphragm of its own
-    # (:mod:`saengine.fem.towers`): the towers move on their own and meet through the podium.
+    # (:mod:`saengine.structural.towers`): the towers move on their own and meet through the podium.
     constraints: list[dict[str, Any]] = []
     retained_of: dict[float, int] = {}
     #: Every diaphragm node of a level (several on a floor shared by towers).
@@ -2606,8 +2425,8 @@ def _derive_fem(
     hn = (heights[-1] - base_m) if heights else 0.0
     summary: dict[str, Any] = {"levels": len(heights), "weight_kN": sum(weights) / 1e3}
     # Alpha 9 C5c: the pack's regularity criteria (EN 1998-1 4.2.3 type) and their consequence
-    # on q (saengine.fem.seismic_regularity); nothing without them.
-    from saengine.fem import seismic_regularity
+    # on q (saengine.structural.seismic_regularity); nothing without them.
+    from saengine.structural import seismic_regularity
 
     regularity = seismic_regularity.pre_analysis(building, objects, materials)
     if regularity is not None and values.get("Z"):
@@ -2636,10 +2455,10 @@ def _derive_fem(
     category_rules = getattr(seismic_table, "designCategories", None)
     height_sdc: str | None = None
     if heights and values.get("Z") and category_rules is not None and category_rules.byHeight:
-        from saengine.fem.seismic_design import seismic_design_category as _height_sdc
-        from saengine.fem.seismic_design import zone_of as _zone_of
         from saengine.library.settings import category_site_class as _site_of
         from saengine.library.settings import soil_flags as _soil_flags
+        from saengine.structural.seismic_design import seismic_design_category as _height_sdc
+        from saengine.structural.seismic_design import zone_of as _zone_of
 
         height_sdc = _height_sdc(
             _zone_of(values["Z"]),
@@ -2683,7 +2502,7 @@ def _derive_fem(
                 overstrength=values.get(f"omega{case[1]}", values.get("omega")),
             )
             # C7: the pack's least base shear V / W of the zone (IS 1893 Table 7), where given.
-            from saengine.fem.seismic_design import zone_of
+            from saengine.structural.seismic_design import zone_of
 
             z_value = values["Z"]
             least = fl.minimum_base_share(
@@ -2716,7 +2535,7 @@ def _derive_fem(
             if ordinate_terms is not None:  # Alpha 9 C17: S(T), Mv and the bounds
                 info[case]["ordinates"] = ordinate_terms
             # Alpha 9 C19: Z, Rt, C0 and the storeys' αi, Ai, Ci (standardShearCoefficient).
-            from saengine.fem import shear_coefficient
+            from saengine.structural import shear_coefficient
 
             shear_terms = shear_coefficient.summary(
                 rel_levels,
@@ -2843,7 +2662,7 @@ def _derive_fem(
         if eccentric:
             summary["accidentalTorsion"] = info["levels"]
         # C1: a pack whose spectrum comes from the site's mapped values names them.
-        from saengine.fem import spectral_hazard as sh
+        from saengine.structural import spectral_hazard as sh
 
         if isinstance(values["Z"], sh.SpectralHazard):
             # Sa_g is the pack's Cs (V = Cs W); the zone method's normalised Cs has no meaning.
@@ -2869,11 +2688,15 @@ def _derive_fem(
                 )
         # ── B2: the site-specific study warning (S1, S2 flagged by the soil report) and the
         # height limit of the systems in the Seismic Design Category ──
-        from saengine.fem.seismic_design import height_limit_note, seismic_design_category, zone_of
         from saengine.library.settings import (
             category_site_class,
             site_specific_warning,
             soil_flags,
+        )
+        from saengine.structural.seismic_design import (
+            height_limit_note,
+            seismic_design_category,
+            zone_of,
         )
 
         flags = soil_flags(settings)
@@ -2907,14 +2730,14 @@ def _derive_fem(
                     "static cases alone are not enough, run the response spectrum analysis"
                 )
         # Alpha 9 C21: the pack's performance-based design requirement (TBDY 2018 3.4, Ch 13).
-        from saengine.fem.performance_requirements import notes as performance_notes
+        from saengine.structural.performance_requirements import notes as performance_notes
 
         performance = performance_notes(hn, sdc)
         if performance:
             b.notes.extend(performance)
             summary["performanceBased"] = performance
     if heights and values["windSpeed"]:
-        from saengine.fem.loads import wind_overrides
+        from saengine.structural.loads import wind_overrides
 
         with wind_overrides(settings.wind):
             wind_notes = _wind_loads(
@@ -2982,7 +2805,7 @@ def _derive_fem(
                 "velocity pressure"
             )
         b.notes.extend(wind_notes)
-    # ── B16: flood and surge (cases FaX, FaY; saengine.fem.flood) ──
+    # ── B16: flood and surge (cases FaX, FaY; saengine.structural.flood) ──
     if heights and settings.site.flood.zone != "none":
         b.notes.extend(
             _flood_loads(
@@ -3111,7 +2934,7 @@ def _derive_fem(
             held.setdefault(n, set()).update((0, 1, 5))
     pins = _release_simple_ends(b, simple_ends, _end_releases(building), held)
 
-    # ── end offsets: rigid end zones, forces at the support faces (saengine.fem.end_zones) ──
+    # ── end offsets: rigid end zones, forces at the support faces (saengine.structural.end_zones) ──
     faces = None
     if option(options, "endOffsets", False) and not special:
         faces = _rigid_end_zones(
@@ -3250,7 +3073,7 @@ def _derive_fem(
     for p in user_patterns:
         cases.append(p.id)
         extra_labels[p.id] = p.name
-    # The release cases of the tension-only members (saengine.fem.tension_only): a unit pair of
+    # The release cases of the tension-only members (saengine.structural.tension_only): a unit pair of
     # forces pulling each such element's ends apart, last so the other cases keep their ids.
     for code, element_name, pair in tension_only_cases(elements, b.coords, tension_sources):
         patterns[code] = {"nodal": pair, "element": {}}
@@ -3436,12 +3259,12 @@ def _derive_fem(
                     }
                 )
         # ── time histories: each record after the dead loads (D, SD); B19: suites scaled to
-        # the code spectrum (saengine.fem.records) and pairs applied simultaneously ──
+        # the code spectrum (saengine.structural.records) and pairs applied simultaneously ──
         code_factors: dict[int, float] = {}
         # P5: the records spectrally matched to the code spectrum, by history index.
         th_matched: dict[int, tuple[str, str | None]] = {}
         if options.timeHistories and model_dir is not None:
-            from saengine.fem.records import MATCHED_FOLDER, suite_factors
+            from saengine.structural.records import MATCHED_FOLDER, suite_factors
 
             code_factors, th_notes = suite_factors(
                 options.timeHistories,
@@ -3588,7 +3411,7 @@ def _derive_fem(
         )
         b.notes.extend(more)
     # ── B36: the nonlinear time history model, its records scaled to the code pack's nonlinear
-    # target (saengine.fem.records, procedure "nonlinear") ──
+    # target (saengine.structural.records, procedure "nonlinear") ──
     history_project = None
     if options.nonlinearHistory is not None:
         from saengine.fem import nonlinear_history
@@ -3597,7 +3420,7 @@ def _derive_fem(
         nl_factors: dict[int, float] = {}
         nl_matched: dict[int, tuple[str, str | None]] = {}  # P5: spectrally matched records
         if options.timeHistories and model_dir is not None:
-            from saengine.fem.records import MATCHED_FOLDER, suite_factors
+            from saengine.structural.records import MATCHED_FOLDER, suite_factors
 
             nl_factors, nl_notes = suite_factors(
                 options.timeHistories,
@@ -3676,7 +3499,7 @@ def _derive_fem(
     # ── the temperature case T (after the pushover copy, which has none) ──
     thermal_corrections = None
     if options.thermal.enabled:
-        from saengine.fem.thermal import (
+        from saengine.structural.thermal import (
             ThermalOptions,
             add_thermal_case,
             exposed_elements,
@@ -3709,7 +3532,7 @@ def _derive_fem(
         if not thermal_corrections["frames"] and not thermal_corrections["shells"]:
             b.notes.append("temperature: no member is heated (ΔTu and ΔTg are 0 where they apply)")
 
-    # ── the support settlement case ST (T9; saengine.fem.settlement) ──
+    # ── the support settlement case ST (T9; saengine.structural.settlement) ──
     settle = getattr(options, "settlement", None)
     if settle is not None and settle.enabled:
         if (column_supports or getattr(options, "supports", "fixed")) == "soilSprings":
@@ -3720,7 +3543,7 @@ def _derive_fem(
         elif not settle.supports:
             b.notes.append("settlement: the case ST is on but lists no column base")
         else:
-            from saengine.fem.settlement import add_settlement_case
+            from saengine.structural.settlement import add_settlement_case
 
             _, more = add_settlement_case(project, building, settle.supports)
             b.notes.extend(more)
@@ -3782,7 +3605,7 @@ def _derive_fem(
     # ── notional loads for the steel stability design (the default pack's Part 6 Sec 10.3.2.2) ──
     notional = getattr(options, "notionalLoads", "none") or "none"
     if notional != "none":
-        from saengine.fem.notional_loads import add_notional_cases
+        from saengine.structural.notional_loads import add_notional_cases
 
         b.notes.extend(
             add_notional_cases(
@@ -3793,8 +3616,8 @@ def _derive_fem(
             )
         )
 
-    # ── cracked stiffness and P-Delta (saengine.fem.second_order), after every case exists ──
-    from saengine.fem import second_order
+    # ── cracked stiffness and P-Delta (saengine.structural.second_order), after every case exists ──
+    from saengine.structural import second_order
 
     concrete_sections = set()
     steel_sections = set()  # B17: the direct analysis method's reduced stiffness
@@ -3843,11 +3666,11 @@ def _derive_fem(
             settings.wind.exposure,
             float(values["windImportance"]),
         )
-    # ── B37: seismic isolators under the columns (saengine.fem.isolation), after the fixed-base
+    # ── B37: seismic isolators under the columns (saengine.structural.isolation), after the fixed-base
     # period and every case exist ──
     isolation_json = None
     if heights and values["Z"] and not special:
-        from saengine.fem.isolation import apply_isolation, isolated_types
+        from saengine.structural.isolation import apply_isolation, isolated_types
 
         fixed = summary.get("seismic") or {}
         fixed_period = {
@@ -3861,7 +3684,7 @@ def _derive_fem(
         # only); Ta when the modal run fails.
         modal = summary.get("periodModal")
         if not modal and isolated_types(types):
-            from saengine.fem.seismic_design import fundamental_periods
+            from saengine.structural.seismic_design import fundamental_periods
 
             try:
                 modal = fundamental_periods(project)
@@ -3893,7 +3716,10 @@ def _derive_fem(
                     b.notes.append(FIXED_BASE_PUSHOVER_NOTE)
                 # P6: the isolators as bearing elements in the nonlinear time history model.
                 if history_project is not None:
-                    from saengine.fem.isolation import isolated_types, nonlinear_bearings
+                    from saengine.structural.isolation import (
+                        isolated_types,
+                        nonlinear_bearings,
+                    )
 
                     b.notes.extend(
                         nonlinear_bearings(history_project, iso.summary, isolated_types(types))
@@ -4094,7 +3920,7 @@ def _ordinate_terms(
     """Alpha 9 C17: S(T), Mv and the least and largest V/W of a pack whose base shear comes
     from the spectrum's ordinates (``seismic.designSpectrum.ordinates``), for the summary;
     None for every other pack."""
-    from saengine.fem import spectral_hazard as sh
+    from saengine.structural import spectral_hazard as sh
 
     hazard = values.get("Z")
     rule = sh.rule()
@@ -4125,7 +3951,7 @@ def _analysis_period(
     approximate fundamental period determined by Eq. 6.2.38 by more than 40 percent")."""
     import subprocess
 
-    from saengine.fem.seismic_design import fundamental_periods
+    from saengine.structural.seismic_design import fundamental_periods
 
     # Each direction's own Ta (a different system along Y, Sec 2.5.5.5.1).
     ta = approximate if isinstance(approximate, dict) else {"X": approximate, "Y": approximate}
@@ -4210,13 +4036,13 @@ def _rigid_end_zones(
     factors: dict[str, float] | None = None,
 ) -> dict[str, Any]:
     """End offsets of the beams at the columns they frame into and of the columns at the
-    floors on them (:mod:`saengine.fem.end_zones`): sets each end member's rigid zones
+    floors on them (:mod:`saengine.structural.end_zones`): sets each end member's rigid zones
     (``factor`` × the offset, or its source's own factor in ``factors``: steel members take the
     steel factor), moves the uniform loads of ``pattern_groups`` (case -> {"nodal",
     "element"}) on the rigid zones to the joints, and returns the faces record
     (``08 FEM/faces.json``). ``skip``: members left without offsets (pinned steel ends)."""
     factors = factors or {}
-    from saengine.fem.end_zones import (
+    from saengine.structural.end_zones import (
         FACES_SCHEMA,
         RIGID_SHARE_LIMIT,
         profile_depth,
@@ -4419,11 +4245,11 @@ def _open_structure_wind(
     patterns: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """The wind cases WX and WY of a special structure: member loads by force coefficients
-    (:mod:`saengine.fem.open_wind`, the default pack's Part 6 Sec 2.4, other structures), or for a clad
+    (:mod:`saengine.structural.open_wind`, the default pack's Part 6 Sec 2.4, other structures), or for a clad
     one (form ``clad``) the pressures on its panels (:func:`_clad_structure_wind`). Returns the
     summary entry ``{"openWind": ...}`` (``{"cladWind": ...}``), empty when there is no wind."""
-    from saengine.fem import open_wind as ow
-    from saengine.fem.loads import velocity_pressure, wind_factor, wind_overrides
+    from saengine.structural import open_wind as ow
+    from saengine.structural.loads import velocity_pressure, wind_factor, wind_overrides
 
     options = settings.wind.openStructure
     table = getattr(code_context.table("wind"), "openStructures", None)
@@ -4517,12 +4343,12 @@ def _clad_structure_wind(
 ) -> dict[str, Any]:
     """The wind of a clad special structure (B11; settings ``wind.openStructure.form`` "clad"):
     the main wind-force resisting system's pressures on its panels (the shells of its area
-    elements; :func:`saengine.fem.open_wind.clad_structure_wind`) as nodal forces in the cases
+    elements; :func:`saengine.structural.open_wind.clad_structure_wind`) as nodal forces in the cases
     WX, WXN, WY, WYN, their variants and the internal pressure case WI. Returns the summary
     entry ``{"cladWind": ...}``, or {} (with a note) when the structure cannot take it: then
     the members take force coefficients instead."""
-    from saengine.fem import open_wind as ow
-    from saengine.fem.loads import (
+    from saengine.structural import open_wind as ow
+    from saengine.structural.loads import (
         WIND_INTERNAL_CASE,
         internal_pressure_coefficient,
         mwfrs_table,
@@ -4688,12 +4514,12 @@ def _free_roof_wind(
     base: float,
 ) -> dict[str, Any]:
     """The wind of an open clad structure (B14; enclosure ``open``: a canopy, a free roof): the
-    net pressures of free roofs on its roof panels (:func:`saengine.fem.open_wind.
+    net pressures of free roofs on its roof panels (:func:`saengine.structural.open_wind.
     free_roof_wind`, the default pack's Part 6 Sec 2.4.12) as nodal forces in the cases WX, WXN, WY, WYN
     and their variants (load cases A and B); no internal pressure. Returns ``{"cladWind": ...}``
     or {} (with a note) when it cannot: then the members take force coefficients instead."""
-    from saengine.fem import open_wind as ow
-    from saengine.fem.loads import velocity_pressure, wind_factor, wind_overrides
+    from saengine.structural import open_wind as ow
+    from saengine.structural.loads import velocity_pressure, wind_factor, wind_overrides
 
     wind = settings.wind
     plan = np.array([p for pts in outlines.values() for p in pts])
@@ -4765,7 +4591,7 @@ def _special_loads_summary(
     """The miscellaneous loads of :mod:`saengine.fem.special_loads` for the summary: the rain
     load R, the helicopter landing area, the gas explosion rooms and the air raid shelter."""
     from saengine.fem import special_loads as spl
-    from saengine.fem.flood import FloodNotCovered
+    from saengine.structural.flood import FloodNotCovered
 
     out: dict[str, Any] = {}
     notes: list[str] = []
@@ -4800,7 +4626,7 @@ def _special_loads_summary(
                 f"vertical load {found['load_kPa']:.1f} kN/m² on its roof slab (reported)"
             )
         if out:
-            from saengine.fem.flood import table as flood_table
+            from saengine.structural.flood import table as flood_table
 
             out["sources"] = dict(flood_table().sources)
     except FloodNotCovered as error:
@@ -4822,11 +4648,11 @@ def _flood_loads(
     settings: Any,
     node_parts: dict[int, dict[str, float]],
 ) -> list[str]:
-    """The flood and surge cases FaX and FaY (:func:`saengine.fem.flood.flood_loads`) into
+    """The flood and surge cases FaX and FaY (:func:`saengine.structural.flood.flood_loads`) into
     ``patterns``, shared among each level's nodes like the wind, at the centre of the level's
     face; the summary's ``flood`` (the design flood, the loads, the stability of the building
     under the wind and the flood together, dead load only); returns the notes."""
-    from saengine.fem import flood as ff
+    from saengine.structural import flood as ff
 
     flood = settings.site.flood
     try:
@@ -4967,11 +4793,11 @@ def _wind_loads(
     ``patterns``; returns the notes.
 
     Each storey's face is that of its own level's extent across the wind (a setback tower is
-    narrower than its podium, :func:`saengine.fem.loads.wind_levels`). A level's force is shared
+    narrower than its podium, :func:`saengine.structural.loads.wind_levels`). A level's force is shared
     among its nodes like the earthquake's (by weight), plus the couple that puts its resultant
     at the geometric centre of the face it takes, not at the centre of mass. WTX and WTY are the
     moments F·e alone, e = 0.15·B (B the face's width) counter-clockwise; the combinations take
-    them with ± and the factors of Cases 2 and 4 (:func:`saengine.fem.loads.wind_design_variants`).
+    them with ± and the factors of Cases 2 and 4 (:func:`saengine.structural.loads.wind_design_variants`).
     """
     notes: list[str] = []
     rel = [h - base_m for h in heights]
@@ -5050,7 +4876,7 @@ def _wind_loads(
                     f"smaller wind force ({least.clause or code_context.code_name()})"
                 )
         if code_context.table("wind").method == "peakVelocityPressure":  # C4
-            from saengine.fem.peak_velocity_pressure import describe
+            from saengine.structural.peak_velocity_pressure import describe
 
             notes.append(
                 f"{case}: "
@@ -5213,7 +5039,7 @@ def _flexible_twist(
     levels: list[dict[str, Any]], terms: dict[str, float], offset: float | None
 ) -> dict[str, Any] | None:
     """The torsional eccentricity of a flexible building at each level (the default pack's Part 6 Sec
-    2.4.11.3, Eq 6.2.23, :func:`saengine.fem.loads.flexible_eccentricity`) from its rigid e
+    2.4.11.3, Eq 6.2.23, :func:`saengine.structural.loads.flexible_eccentricity`) from its rigid e
     (``e_m`` of the level rows) and ``offset`` eR [m]: ``{"eR_m", "ratio": {z: e / eQ},
     "levels": [{"z", "eQ_m", "e_m"}]}``; None without eR, torsion rows or the pack's method."""
     if offset is None:
@@ -5244,13 +5070,13 @@ def _wind_site_extras(
     rooftop_towers: Any = None,
 ) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
     """B22: the site's topography (Kzt of the code pack's topographic effects at the roof
-    height ``roof`` [m]; every qz takes its own height's, :func:`saengine.fem.loads.
+    height ``roof`` [m]; every qz takes its own height's, :func:`saengine.structural.loads.
     velocity_pressure`) and the rooftop equipment's wind force in WX and WY (the code pack's
-    other structures and rooftop increase, :func:`saengine.fem.open_wind.
+    other structures and rooftop increase, :func:`saengine.structural.open_wind.
     rooftop_equipment_wind`) with ``extent`` the roof level's plan (low, high). Called inside
-    :func:`saengine.fem.loads.wind_overrides`. Returns (topography, rooftop), each None when
+    :func:`saengine.structural.loads.wind_overrides`. Returns (topography, rooftop), each None when
     absent; the notes go to ``notes``."""
-    from saengine.fem import open_wind as ow
+    from saengine.structural import open_wind as ow
 
     wind = code_context.table("wind")
     topography = None
@@ -5477,7 +5303,7 @@ def _wind_gust(
     else:
         modal = summary.get("periodModal")
         if modal is None:
-            from saengine.fem.seismic_design import fundamental_periods
+            from saengine.structural.seismic_design import fundamental_periods
 
             try:
                 modal = fundamental_periods(project)
@@ -6021,18 +5847,6 @@ def _end_releases(building: BuildingModel) -> Released:
     return out
 
 
-def pinned_twins(project: dict[str, Any]) -> dict[int, int]:
-    """The twin nodes of pinned member ends (:func:`_release_simple_ends`) -> their joint's
-    node, from the ``<member>/pin`` links of ``project``."""
-    return {
-        int(e["nodes"][1]): int(e["nodes"][0])
-        for e in project.get("elements", [])
-        if e.get("type") == "ZeroLength"
-        and str(e.get("name") or "").split("#")[0].endswith("/pin")
-        and len(e.get("nodes", [])) == 2
-    }
-
-
 def _thicken_heads(
     b: Any, building: Any, types: dict[str, Any], plate: Any, modifiers_of: dict[str, Any]
 ) -> dict[int, float]:
@@ -6270,13 +6084,13 @@ def _live_arrangements(
     b: _Builder,
 ) -> list[pattern_live.LivePattern]:
     """The live load arrangement cases (``analysis.patternLive``, the code pack's arrangements
-    of live load, :mod:`saengine.fem.pattern_live`) into ``patterns``: each live load logged
+    of live load, :mod:`saengine.structural.pattern_live`) into ``patterns``: each live load logged
     (``live_log``: kind, member index or node, load vector, placing point [mm]) goes to the
     arrangements whose bays hold its point. Arrangements that load nothing are left out.
     Returns the arrangements kept (they carry no seismic weight and no construction stage)."""
     from saengine.design import slab_systems
-    from saengine.fem import pattern_live
     from saengine.library import load_patterns as lp
+    from saengine.structural import pattern_live
 
     if mode == "off" or not live_log:
         return []

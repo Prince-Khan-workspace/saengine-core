@@ -27,13 +27,12 @@ from typing import Any
 from saengine.electrical.demand import story_area
 from saengine.fire import network as N
 from saengine.fire import supply as S
-from saengine.fire import tables as T
 from saengine.fire.requirements import extinguishers, requirements
 from saengine.fire.sprinklers import floor_sprinklers, hand_demand, schedule_size
 from saengine.library.mep import FIRE_PUMP_DUTIES, MEP_FILE, MepModel, parse
-from saengine.mep import code_pack
-from saengine.plumbing import tables as plumbing_tables
-from saengine.plumbing.building import Building
+from saengine.services import code_pack, plumbing_tables
+from saengine.services import fire_tables as T
+from saengine.services.building import Building
 
 #: The fire tanks' designs between runs, and their models (beside the plumbing tanks').
 DESIGNS_FILE = "07 MEP/mep.results/fire-tank-designs.json"
@@ -1171,7 +1170,7 @@ def _quantities(fire: Any, rows: list[dict[str, Any]], hyd: dict[str, Any] | Non
                 sprinkler_layout: dict[str, dict[str, Any]] | None = None,
                 alarm_out: dict[str, Any] | None = None) -> dict[str, Any]:  # fmt: skip
     """Pipes by size [m], heads, valves, hose cabinets, pumps and devices for the bill."""
-    from saengine.mep.routing import path_length
+    from saengine.services.routing import path_length
 
     pipes: dict[float, float] = {}
 
@@ -1393,8 +1392,8 @@ def fire_report(project_root: str | Path, mep_text: str | None = None, *,
                 designs: bool = True) -> dict[str, Any]:  # fmt: skip
     """The fire report of a project (``mep_text``: unsaved ``07 MEP/mep.json``). Never raises:
     ``{problems}`` when 07 MEP cannot be read. JSON-safe (no infinities)."""
-    from saengine.mep.rooms import room_inputs
     from saengine.plumbing.project import finite, missing_sleeves
+    from saengine.services.rooms import room_inputs
 
     try:
         loaded = _load(project_root, mep_text)

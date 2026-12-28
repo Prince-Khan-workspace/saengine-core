@@ -1,6 +1,6 @@
 """Calculation worksheets (``11 Exports/worksheets/<id>.json``): one hand calculation each.
 
-A worksheet is a kind (:mod:`saengine.report.worksheets`, for example a beam in flexure, a
+A worksheet is a kind (:mod:`saengine.design.worksheets`, for example a beam in flexure, a
 development length or the wind on a sign) and the values entered for it. The calculation is
 never stored: it is made again from the inputs, with the design functions of SAEngine and the
 code pack in force, each time the worksheet is opened or the report is printed, so a worksheet

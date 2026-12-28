@@ -1,7 +1,7 @@
 """Design mode glue: the required reinforcement of a run, kept beside its results, and its
 short tables for the printed report.
 
-:func:`saengine.design.design_required` designs every member again (tens of seconds on a real
+:func:`saengine.fem.design_gathering.design_required` designs every member again (tens of seconds on a real
 project). Its answer is kept in ``08 FEM/model.results/design-required.json`` with a stamp of
 everything it was worked out from (the part files the design reads, the analysis model, the
 result files, the options and the SAEngine version), so the Properties panel, Run All and the
@@ -13,7 +13,7 @@ The design checks of a run (:func:`saengine.design.design_report`, about a minut
 drawings (``saengine.pipeline.drawings``) and Run All's design step.
 
 Both come from one run of the design checks: :func:`gathered` keeps the last checks gathered in
-the process (:func:`saengine.design.required.gather`, which also gives the design report) while
+the process (:func:`saengine.fem.design_gathering.gather`, which also gives the design report) while
 the stamp matches, so Run All's design step, its required steel, the report and the column
 view (``saengine.fem.member_detail``) design the members once (:func:`checks`).
 """
@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import contextlib
 import copy
-import hashlib
 import json
 import math
 import os
@@ -33,97 +32,18 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import saengine
-from saengine.fem.derive import model_stamp
-
-#: The kept answer, in the results folder of the run.
-REQUIRED_FILE = "design-required.json"
-#: The kept design checks of the run (:func:`report`).
-REPORT_FILE = "design-report.json"
-#: The code pack tables the design work of the run has read (:func:`recording`): the project's
-#: overrides of other tables do not enter the stamps (B10-33 of usability walk 3: a ramp slope
-#: made Update Report check every member again).
-CODE_TABLES_FILE = "design-code-tables.json"
-
-#: What Run All keeps beside the results: the stamp of the model they were computed from
-#: (``saengine.pipeline.run_all.ANALYSIS_INPUTS_FILE``).
-ANALYSIS_INPUTS_FILE = "analysis-inputs.json"
-
-#: Files of the results folder that are written from the results, not by the analysis: they do
-#: not enter the stamp (writing them must not make the kept answer stale). The face forces
-#: (``saengine.fem.end_zones.FACE_FORCES_FILE``) are written by the first design after a run,
-#: after its stamp was taken; the column view's diagrams (``saengine.fem.member_detail.
-#: CACHE_FILE``) when it is opened. Any other file counts, so an output of the analysis that is
-#: new to this list makes the kept answers stale rather than wrongly current.
-_DERIVED = frozenset(
-    {
-        REQUIRED_FILE,
-        REPORT_FILE,
-        "design-summary.json",
-        "column-interaction.json",
-        "story-response.json",
-        "face-forces.json",
-        ANALYSIS_INPUTS_FILE,
-        CODE_TABLES_FILE,
-    }
+from saengine.design.kept_checks import (
+    _DERIVED,  # noqa: F401
+    CODE_TABLES_FILE,
+    INPUT_FILES,
+    REPORT_FILE,
+    REQUIRED_FILE,
+    SETTINGS_FILE,
+    inputs_stamp,
+    kept,
+    kept_report,  # noqa: F401
+    learned_tables,
 )
-#: The same by path in the results folder: the response spectrum design's summary is written
-#: again on every design (``saengine.fem.seismic_design.seismic_design`` keeps its run while
-#: the model and the results do not change but rewrites the summary of it), so its time would
-#: make every kept answer stale at once. The run it is made from is stamped. Its case file is
-#: made from the model and the results, both stamped; a run that fails writes it again on
-#: every design (on 25 storeys that made the design checks work everything out twice).
-_DERIVED_PATHS = frozenset({"rs-design/seismic-design.json", "rs-design/rs-design.osmodel"})
-
-#: The results' manifest, written by the solver at the end of a run.
-RESULTS_MANIFEST = "manifest.json"
-SETTINGS_FILE = "02 Project Settings/project-settings.json"
-
-
-#: The part files the design checks and the foundation design read, relative to the project.
-INPUT_FILES = (
-    "01 Soil Report/soil-report.json",
-    "02 Project Settings/project-settings.json",
-    "03 Materials/materials.json",
-    "04 Objects/objects.json",
-    "06 BIM/bim.json",
-    "09 Substructure/substructure.json",
-)
-
-
-def _pack_fingerprint(settings_text: str, root: Path, tables: frozenset[str] | None = None) -> str:
-    """The fingerprint of the code pack the settings choose, with their overrides
-    (:attr:`saengine.codes.registry.CodePack.fingerprint`); with ``tables``, with the overrides
-    of those tables only; '' when it cannot be told."""
-    from saengine.codes import context as code_context
-    from saengine.codes import overrides as overrides_mod
-
-    try:
-        settings = json.loads(settings_text)
-        settings = settings if isinstance(settings, dict) else {}
-        pack = code_context.pack_for(settings, root)
-        if tables is None:
-            return pack.fingerprint
-        read = overrides_mod.restricted(overrides_mod.of(settings), tables)
-        return hashlib.sha1(
-            f"{pack.base.fingerprint}|{overrides_mod.digest(read)}".encode()
-        ).hexdigest()
-    except Exception:  # noqa: BLE001 - a stamp never fails: the settings' own stamp is kept
-        return ""
-
-
-def learned_tables(out_dir: str | Path) -> frozenset[str] | None:
-    """The code pack tables the design work of the run has read so far (:func:`recording`);
-    None before any (every override then counts)."""
-    try:
-        data = json.loads((Path(out_dir) / CODE_TABLES_FILE).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    tables = data.get("tables") if isinstance(data, dict) else None
-    if not isinstance(tables, list):
-        return None
-    return frozenset(str(t) for t in tables)
-
 
 _tables_lock = threading.Lock()
 
@@ -157,65 +77,6 @@ def recording(out_dir: str | Path) -> Iterator[None]:
                 pass
 
 
-def inputs_stamp(
-    out_dir: str | Path, project_path: str | Path, options: dict[str, Any] | None = None
-) -> str:
-    """A hash of everything :func:`saengine.design.design_required` works from."""
-    digest = hashlib.sha256()
-
-    def add(*parts: object) -> None:
-        for part in parts:
-            digest.update(part if isinstance(part, bytes) else str(part).encode("utf-8"))
-            digest.update(b"\0")
-
-    add(saengine.__version__, json.dumps(options or {}, sort_keys=True, default=str))
-    tables = learned_tables(out_dir)
-    project_path = Path(project_path)
-    root = project_path.resolve().parent.parent
-    model = project_path.resolve().relative_to(root).as_posix()
-    for relative in (*INPUT_FILES, model):
-        try:
-            data = (root / relative).read_bytes()
-        except OSError:
-            add(relative, "missing")
-            continue
-        # The settings without the project's details and title block, the model without its
-        # meta (name and source stamps): typing the engineer's name, or deriving the same model
-        # again, leaves the kept checks current (X28).
-        if relative == SETTINGS_FILE:
-            from saengine.fem.derive import settings_stamp
-
-            text = data.decode("utf-8", errors="replace")
-            # Without the overrides of code tables the design does not read (B10-33).
-            add(relative, settings_stamp(text, code_tables=tables))
-            # The code pack's values (a user or project pack edited on disk, the overrides):
-            # kept checks of another pack's values are not current (D7).
-            add("codePack", _pack_fingerprint(text, root, tables))
-        elif relative == model:
-            add(relative, model_stamp(data))
-        else:
-            add(relative, data)
-    out = Path(out_dir)
-    if out.is_dir():
-        for file in sorted(out.rglob("*")):
-            relative = file.relative_to(out).as_posix()
-            if (
-                file.name in _DERIVED
-                or relative in _DERIVED_PATHS
-                or (file.name.startswith(".") and file.name.endswith(".tmp"))
-                or not file.is_file()
-            ):
-                continue
-            if relative == RESULTS_MANIFEST:
-                # By content: Run All writes it again, unchanged, when it keeps the results of
-                # a model derived again to the same analysis (``saengine.pipeline.run_all``).
-                add(relative, file.read_bytes())
-                continue
-            stat = file.stat()
-            add(relative, stat.st_size, stat.st_mtime_ns)
-    return digest.hexdigest()
-
-
 #: The part id of each of :data:`INPUT_FILES` (the keys of a design summary's ``source``, as the
 #: part list names the parts).
 INPUT_PARTS = {
@@ -246,12 +107,12 @@ def design_source(out_dir: str | Path, texts: dict[str, str | None]) -> dict[str
     φ override left the design and the report current in the part list while Run All checked
     every member again): ``source``, the stamp of each by part id ("" for a missing file), and
     ``codeTables``, the code pack tables the design work has read (:func:`learned_tables`;
-    left out before any). The settings' stamp is :func:`saengine.fem.derive.settings_stamp`
+    left out before any). The settings' stamp is :func:`saengine.structural.model_basics.settings_stamp`
     with those tables, the others' ``source_stamp``: the stamps :func:`inputs_stamp` hashes, so
     the part list (``designSourcesCurrent`` in partStatus.ts, :func:`saengine.pipeline.status.
     design_sources_current`) calls the design stale exactly when Run All checks it again."""
-    from saengine.fem.derive import settings_stamp
     from saengine.library.bim import source_stamp
+    from saengine.structural.model_basics import settings_stamp
 
     tables = learned_tables(out_dir)
     source: dict[str, str] = {}
@@ -277,22 +138,6 @@ def with_source(
     found = dict(result)
     found["summary"] = {**result["summary"], **design_source(out_dir, texts)}
     return found
-
-
-def kept(out_dir: str | Path, stamp: str, name: str = REQUIRED_FILE) -> dict[str, Any] | None:
-    """The kept answer (``name``: :data:`REQUIRED_FILE` or :data:`REPORT_FILE`) when it was
-    worked out from inputs with ``stamp``, else None."""
-    try:
-        data = json.loads((Path(out_dir) / name).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    if (
-        isinstance(data, dict)
-        and data.get("stamp") == stamp
-        and isinstance(data.get("result"), dict)
-    ):
-        return data["result"]
-    return None
 
 
 def keep(
@@ -368,10 +213,10 @@ def required(
     *,
     fresh: bool = False,
 ) -> dict[str, Any]:
-    """:func:`saengine.design.design_required` of the run, the kept answer while it is current
+    """:func:`saengine.fem.design_gathering.design_required` of the run, the kept answer while it is current
     (``fresh``: always work it out again). The stamp is taken before the design reads the
     files, so an edit while it runs makes the answer stale, never wrongly current."""
-    from saengine.design import design_required
+    from saengine.fem.design_gathering import design_required
 
     _ensure_seismic_design(out_dir, project_path)
     stamp = inputs_stamp(out_dir, project_path, options)
@@ -406,8 +251,8 @@ _report_lock = threading.Lock()
 @contextlib.contextmanager
 def _working(what: str) -> Iterator[None]:
     """Holds :data:`_work_lock`, saying so while it waits for another request's checks
-    (:func:`saengine.rpc.jobs.note`: the app shows what the engine is doing, B10-21)."""
-    from saengine.rpc import jobs
+    (:func:`saengine.jobs.note`: the app shows what the engine is doing, B10-21)."""
+    from saengine import jobs
 
     if not _work_lock.acquire(blocking=False):
         jobs.note("Waiting for the design checks another request is making")
@@ -548,12 +393,12 @@ def gathered(
     *,
     substructure: bool = True,
 ) -> Any:
-    """:func:`saengine.design.required.gather` of the run: the one gathered last in this
+    """:func:`saengine.fem.design_gathering.gather` of the run: the one gathered last in this
     process while its inputs have ``stamp`` (:func:`report_stamp`, taken before the checks read
     the files; worked out here when None), else gathered again and kept in its place.
     ``substructure``: the foundations' demands are needed too (else a gathering without them
     does)."""
-    from saengine.design.required import gather
+    from saengine.fem.design_gathering import gather
 
     global _GATHERED
     stamp = stamp or report_stamp(out_dir, project_path)
@@ -581,7 +426,7 @@ def gathered(
 
 def _add_substructure(gathering: Any, out_dir: str | Path) -> None:
     """Adds the foundations' design to checks gathered without them, as
-    :func:`saengine.design.required.gather` does with ``substructure``."""
+    :func:`saengine.fem.design_gathering.gather` does with ``substructure``."""
     root = Path(gathering.root)
     if not (root / "09 Substructure" / "substructure.json").exists():
         return
@@ -640,7 +485,7 @@ def checks(
         found = known()
         if found is not None:
             return found
-        from saengine.rpc import jobs
+        from saengine import jobs
 
         jobs.note("Design checks")
         with recording(out_dir):
@@ -655,12 +500,6 @@ def forget() -> None:
     global _GATHERED, _REPORT
     with _memo_lock:
         _GATHERED = _REPORT = None
-
-
-def kept_report(out_dir: str | Path, project_path: str | Path) -> dict[str, Any] | None:
-    """The kept design checks of the run while they are current, else None (cheap: no design,
-    no response spectrum run)."""
-    return kept(out_dir, inputs_stamp(out_dir, project_path), REPORT_FILE)
 
 
 def keep_report(

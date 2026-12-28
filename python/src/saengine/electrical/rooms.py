@@ -30,9 +30,9 @@ from typing import Any
 
 from shapely.geometry import Point, Polygon, box
 
-from saengine.electrical import tables as T
 from saengine.electrical.supply import generator_area, substation_area
-from saengine.plumbing.building import Building
+from saengine.services import electrical_tables as T
+from saengine.services.building import Building
 
 #: A story more than this below the ground level is a basement [mm] (SAEngine).
 BASEMENT_DEPTH = 600.0

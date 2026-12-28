@@ -77,7 +77,7 @@ ENV_WORKERS = "SAENGINE_CHECK_WORKERS"
 _NOT_SENT = {
     ("saengine.design.check", "_SHARED"),
     ("saengine.design.walls", "_SHARED"),
-    ("saengine.rpc.jobs", "_current"),
+    ("saengine.jobs", "_current"),
     ("saengine.codes.registry", "_READ"),
 }
 _PACK_VAR = ("saengine.codes.context", "_PACK")
@@ -582,7 +582,7 @@ class Prepared:
         return None if isinstance(done, _Failed) else done
 
     def _receive(self, c: int) -> None:
-        from saengine.rpc import jobs as rpc_jobs
+        from saengine import jobs as rpc_jobs
 
         future = self.futures[c]
         while True:

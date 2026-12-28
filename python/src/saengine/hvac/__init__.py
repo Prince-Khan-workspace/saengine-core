@@ -8,8 +8,8 @@ follows from the building's cooling load, which this package works out from ``07
 the pack's Table 8.2.2 and the ventilation of Table 8.2.3, simulated by EnergyPlus version 26.2.0 (run
 as a separate program, never linked) or, without it, estimated by a documented hand method.
 
-- :mod:`saengine.hvac.tables` the code pack's tables as data, each with its page
-- :mod:`saengine.hvac.constructions` typical Bangladeshi walls, roofs and glazing
+- :mod:`saengine.services.hvac_tables` the code pack's tables as data, each with its page
+- :mod:`saengine.services.constructions` typical Bangladeshi walls, roofs and glazing
 - :mod:`saengine.hvac.geometry` thermal zones and surfaces from the building model
 - :mod:`saengine.hvac.energyplus` the epJSON input, the run and its results
 - :mod:`saengine.hvac.fallback` the estimate when EnergyPlus is not available

@@ -12,7 +12,7 @@ frame element:
   element's uniform load, by equilibrium of the segment ``[0, x]``.
 
 Element axes follow OpenSees Studio's runner (``vecxz`` chosen from the element axis); the
-forces are sent in the member axes 1, 2, 3 (:func:`saengine.fem.derive.member_axes`: a beam's
+forces are sent in the member axes 1, 2, 3 (:func:`saengine.structural.model_basics.member_axes`: a beam's
 axis 2 up, so its gravity bending is M3), and the y and z directions sent with each element are
 those axes 2 and 3.
 Units follow the model (SAEngine models: m, N, N·m).
@@ -20,61 +20,26 @@ Units follow the model (SAEngine models: m, N, N·m).
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from saengine.fem.derive import local_axes, member_axes, to_member_axes
-from saengine.fem.end_zones import element_offsets, section_at
+from saengine.structural.end_zones import section_at
+from saengine.structural.model_basics import member_axes, to_member_axes
+from saengine.structural.results import (
+    STATIONS,
+    _case_loads,
+    _code,
+    _Element,
+    _elements,
+    _last,
+    _manifest,
+    element_section_forces,  # noqa: F401
+    results_stale,  # noqa: F401
+)
 
-STATIONS = 11
 """Points along each element (ends included)."""
-
-_FRAME_TYPES = {"ElasticBeamColumn", "ForceBeamColumn", "DispBeamColumn", "BeamWithHinges"}
-
-
-@dataclass
-class _Element:
-    id: int
-    name: str
-    i: int
-    j: int
-    length: float
-    axes: np.ndarray  # rows x, y, z
-    ei_y: float | None  # bending stiffness for deflection in local y (E·Iz)
-    ei_z: float | None  # for deflection in local z (E·Iy)
-    rigid: tuple[float, float] = (0.0, 0.0)  # lengths of the rigid zones at i and j
-
-
-def _elements(project: dict[str, Any]) -> list[_Element]:
-    coords = {n["id"]: np.asarray(n["coords"], dtype=float) for n in project.get("nodes", [])}
-    sections = {s["id"]: s for s in project.get("sections", [])}
-    result = []
-    for e in project.get("elements", []):
-        nodes = e.get("nodes", [])
-        if e.get("type") not in _FRAME_TYPES or len(nodes) != 2:
-            continue
-        a, b = coords.get(nodes[0]), coords.get(nodes[1])
-        if a is None or b is None or len(a) < 3 or np.linalg.norm(b - a) < 1e-12:
-            continue
-        section = sections.get(e.get("section_id"), {})
-        modulus = section.get("E")
-        result.append(
-            _Element(
-                id=e["id"],
-                name=e.get("name") or str(e["id"]),
-                i=nodes[0],
-                j=nodes[1],
-                length=float(np.linalg.norm(b - a)),
-                axes=np.array(local_axes(a, b, e.get("vecxz"))),
-                ei_y=modulus * section["Iz"] if modulus and section.get("Iz") else None,
-                ei_z=modulus * section["Iy"] if modulus and section.get("Iy") else None,
-                rigid=element_offsets(e),
-            )
-        )
-    return result
 
 
 def _hermite(xi: np.ndarray, length: float) -> np.ndarray:
@@ -143,71 +108,6 @@ def node_section_forces(element: _Element, end_forces: np.ndarray, load: np.ndar
     )
 
 
-def element_section_forces(
-    element: _Element, end_forces: np.ndarray, load: np.ndarray
-) -> np.ndarray:
-    """Section forces N, Vy, Vz, T, My, Mz at each station, shape (STATIONS, 6).
-
-    ``end_forces``: OpenSees ``localForce`` (12 values, forces of the nodes on the element);
-    the forces are those of the part beyond the cut on the part ``[0, x]`` (tension positive).
-    At ``x = L`` they equal the end forces at ``j``.
-    """
-    f, m = end_forces[0:3], end_forces[3:6]
-    x = np.linspace(0.0, element.length, STATIONS)
-    forces = -(f[None, :] + np.outer(x, load))
-    moments = -(
-        m[None, :]
-        + np.column_stack([np.zeros_like(x), x * f[2], -x * f[1]])
-        + np.column_stack([np.zeros_like(x), load[2] * x**2 / 2, -load[1] * x**2 / 2])
-    )
-    return np.column_stack([forces, moments])
-
-
-def element_section_forces_many(
-    lengths: np.ndarray, end_forces: np.ndarray, loads: np.ndarray
-) -> np.ndarray:
-    """:func:`element_section_forces` of many elements at once, shape (elements, STATIONS, 6):
-    ``lengths`` (n,), ``end_forces`` (n, 12), ``loads`` (n, 3); element by element the same
-    operations in the same order (lengths > 0: linspace takes another path at a zero one)."""
-    f, m = end_forces[:, None, 0:3], end_forces[:, None, 3:6]
-    x = np.linspace(0.0, lengths, STATIONS, axis=1)
-    load = loads[:, None, :]
-    forces = -(f + x[:, :, None] * load)
-    zero = np.zeros_like(x)
-    moments = -(
-        m
-        + np.stack([zero, x * f[..., 2], -x * f[..., 1]], axis=2)
-        + np.stack([zero, load[..., 2] * x**2 / 2, -load[..., 1] * x**2 / 2], axis=2)
-    )
-    return np.concatenate([forces, moments], axis=2)
-
-
-def case_pattern_ids(analysis: dict[str, Any] | None, stages: int | None = None) -> list[int]:
-    """The load patterns of a static analysis; of a staged one, those of its stages (the first
-    ``stages`` of them, all when None)."""
-    if analysis is None:
-        return []
-    if "stages" in analysis:
-        chosen = analysis["stages"] if stages is None else analysis["stages"][:stages]
-        return [pid for stage in chosen for pid in stage.get("pattern_ids", [])]
-    return list(analysis.get("pattern_ids", []))
-
-
-def _case_loads(
-    project: dict[str, Any], analysis_id: int, stages: int | None = None
-) -> dict[int, np.ndarray]:
-    """Uniform local loads (wx, wy, wz) per element of a static analysis's patterns (of a
-    staged analysis, the patterns of its first ``stages`` stages; all when None)."""
-    analysis = next((a for a in project.get("analyses", []) if a.get("id") == analysis_id), None)
-    patterns = {p["id"]: p for p in project.get("load_patterns", [])}
-    loads: dict[int, np.ndarray] = {}
-    for pattern_id in case_pattern_ids(analysis, stages):
-        for load in patterns.get(pattern_id, {}).get("element_loads", []):
-            total = loads.setdefault(load["element_id"], np.zeros(3))
-            total += [load.get("wx", 0.0), load.get("wy", 0.0), load.get("wz", 0.0)]
-    return loads
-
-
 def _up_to_stage(results: Any, stage: int) -> Any:
     """A staged case's results as they were after its first ``stage`` stages."""
     from dataclasses import replace
@@ -224,56 +124,6 @@ def _up_to_stage(results: Any, stage: int) -> Any:
         element_forces=cut(results.element_forces),
         shell_forces=cut(results.shell_forces),
     )
-
-
-def _last(group: dict[int, Any], key: int, width: int) -> np.ndarray:
-    rows = group.get(key)
-    if rows is None or not len(rows):
-        return np.zeros(width)
-    value = np.zeros(width)
-    row = np.asarray(rows[-1], dtype=float)[:width]
-    value[: len(row)] = row
-    return value
-
-
-def _manifest(out_dir: str | Path) -> dict[str, Any] | None:
-    from opensees_studio.services.result_store import load_manifest
-
-    try:
-        return load_manifest(out_dir)
-    except (OSError, ValueError):
-        return None
-
-
-def results_stale(out_dir: str | Path, project_path: str | Path) -> bool:
-    """Whether the run in ``out_dir`` was computed from another model than the one at
-    ``project_path`` now: by the per-case stamps the runner keeps (``case-stamps.json``, the
-    model without its meta and cases plus each case) when there are any, else by the files'
-    times (the model written after the run's manifest). A model written again unchanged (a
-    derivation that changed nothing it holds) keeps its results current."""
-    import json
-
-    out, model = Path(out_dir), Path(project_path)
-    manifest = out / "manifest.json"
-    if not manifest.is_file() or not model.is_file():
-        return False
-    try:
-        kept = json.loads((out / "case-stamps.json").read_text(encoding="utf-8"))
-        cases = {int(k): v for k, v in (kept.get("cases") or {}).items()}
-    except (OSError, ValueError, AttributeError, TypeError):
-        cases = {}
-    if cases:
-        try:
-            from opensees_studio.run import case_stamps
-            from opensees_studio.services.persistence import load_project
-
-            project = load_project(model)
-            now = case_stamps(project, [c for c in project.analyses if c.id in cases])
-        except Exception:  # noqa: BLE001 - unreadable: judged by the files' times
-            now = None
-        if now is not None:
-            return any(now.get(cid) != stamp for cid, stamp in cases.items())
-    return model.stat().st_mtime > manifest.stat().st_mtime
 
 
 _loaded: dict[str, tuple[float, dict[str, Any]]] = {}
@@ -320,10 +170,6 @@ def _peak_frame(results: Any, node_ids: list[int], frames: np.ndarray) -> int:
             moved = np.linalg.norm(history[frames, :3] - history[0, :3], axis=1)
             largest = np.maximum(largest, moved)
     return int(np.argmax(largest)) + 1 if len(largest) else 1
-
-
-def _code(case_name: str) -> str:
-    return case_name.split(":")[0].strip()
 
 
 def _add_participation(modes: list[dict[str, Any]], modal: Any, project_path: str | Path) -> None:
@@ -431,7 +277,7 @@ def result_list(out_dir: str | Path, project_path: str | Path) -> dict[str, Any]
             )
     project = _load(project_path)
     if project.get("meta", {}).get("author") == "SAEngine":
-        from saengine.fem.combinations import (
+        from saengine.structural.combinations import (
             combination_factors,
             combination_label,
             settings_beside,
@@ -478,7 +324,7 @@ def result_view(
         TransientResults,
     )
 
-    from saengine.fem.story_response import load_cached
+    from saengine.structural.results import load_cached
 
     manifest = _manifest(out_dir)
     if manifest is None:
@@ -551,7 +397,7 @@ def result_view(
         else:
             raise ValueError(f"{label} cannot be shown in 3D")
     elif key.startswith("combination:"):
-        from saengine.fem.combinations import (
+        from saengine.structural.combinations import (
             combination_factors,
             combination_label,
             settings_beside,
@@ -609,13 +455,13 @@ def result_view(
             for element_id, w in _case_loads(project, preload).items():
                 loads[element_id] = loads.get(element_id, np.zeros(3)) + w
     else:
-        from saengine.fem.thermal import (
+        from saengine.structural.thermal import (
             end_force_corrections,
             load_corrections,
             shell_force_corrections,
         )
 
-        # The temperature case: its members' fixed-end forces are added back (saengine.fem.thermal).
+        # The temperature case: its members' fixed-end forces are added back (saengine.structural.thermal).
         thermal = load_corrections(project_path)
         code_of = {int(e["case_id"]): _code(e["case_name"]) for e in manifest["cases"]}
         frame_add = {

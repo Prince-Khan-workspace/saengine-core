@@ -3,7 +3,7 @@
 Computes per-room luminaire counts, even grid layouts, achieved illuminance, lighting power
 density (W/m²) for HVAC gains feedback, and lighting circuits for electrical demand. All design
 tables (lux targets, maintenance factor, UF table, luminaire library) come from the code pack's
-``electrical.lighting`` table (:mod:`saengine.electrical.tables`).
+``electrical.lighting`` table (:mod:`saengine.services.electrical_tables`).
 """
 
 from __future__ import annotations
@@ -14,9 +14,9 @@ from typing import Any
 
 from shapely.geometry import box
 
-from saengine.electrical import tables as T
-from saengine.mep import code_pack
-from saengine.mep.rooms import room_grid
+from saengine.services import code_pack
+from saengine.services import electrical_tables as T
+from saengine.services.rooms import room_grid
 
 DEFAULT_CEILING_M = 3.0
 

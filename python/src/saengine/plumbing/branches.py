@@ -1,8 +1,8 @@
 """The branch runs from the risers and stacks to the wet rooms of the architecture, for the
 structural coordination (where the horizontal pipes cross the beams).
 
-For each wet room (:mod:`saengine.mep.rooms`) on a story the rooms' plan graph
-(:class:`saengine.mep.routing.RoomGraph`) gives the run from each riser or stack that serves the
+For each wet room (:mod:`saengine.services.rooms`) on a story the rooms' plan graph
+(:class:`saengine.services.routing.RoomGraph`) gives the run from each riser or stack that serves the
 story (``fromStory`` up to ``toStory``, and in ``serves`` when given) to the room, through the
 corridors, shafts and wet rooms first. The riser whose run costs least is the room's:
 
@@ -21,7 +21,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from saengine.mep.routing import RoomGraph, RoomPlace, path_beam_crossings, path_length
+from saengine.services.routing import RoomGraph, RoomPlace, path_beam_crossings, path_length
 
 #: Below this sine of the crossing angle a run goes along a beam, not across it (as the
 #: cable trays, :data:`saengine.electrical.risers.MIN_SINE`).

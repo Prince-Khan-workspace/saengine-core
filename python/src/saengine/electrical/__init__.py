@@ -8,7 +8,7 @@ cable trays need through the slabs and beams, and the lightning protection that 
 columns' reinforcement as down conductors and the foundations as earth electrodes. This package
 works these out from what ``07 MEP/mep.json`` records under ``electrical``.
 
-- :mod:`saengine.electrical.tables` the code pack's electrical tables and rules as data,
+- :mod:`saengine.services.electrical_tables` the code pack's electrical tables and rules as data,
   each with its page, and the typical equipment data (labelled typical)
 - :mod:`saengine.electrical.demand` connected load and maximum demand per story
 - :mod:`saengine.electrical.supply` substation, transformer, standby generator and fuel, UPS

@@ -3,10 +3,10 @@ static wind, when the project asks for it (``wind.cfd.useInAnalysis``).
 
 Each direction run becomes a wind case on the plan axis it is nearest: within 45° of +X the case
 WX, of +Y WY, of -X WXN, of -Y WYN; a second or third direction near the same axis becomes the
-variant WX2, WX3, ... (at most :data:`saengine.fem.loads.WIND_MAX_VARIANTS` per axis). The
+variant WX2, WX3, ... (at most :data:`saengine.structural.loads.WIND_MAX_VARIANTS` per axis). The
 direction with the largest base shear along its axis takes the axis's own case. The load
 combinations then take every variant where they take the axis's wind and the opposite
-direction's case for a negative factor (:func:`saengine.fem.loads.resolve_wind_cases`), so
+direction's case for a negative factor (:func:`saengine.structural.loads.resolve_wind_cases`), so
 every direction is designed for. An axis without a direction keeps none: a combination with -WX
 and no WXN takes WX with the negative factor (the mirror image).
 
@@ -47,8 +47,8 @@ def lower_limit() -> tuple[float | None, str]:
 
 def design_pressure(height: float, speed: float, exposure: str, importance: float) -> float:
     """q [kN/m²] the CFD coefficients scale with: the code's velocity pressure at ``height``
-    times its gust factor (run inside :func:`saengine.fem.loads.wind_overrides`)."""
-    from saengine.fem import loads as fl
+    times its gust factor (run inside :func:`saengine.structural.loads.wind_overrides`)."""
+    from saengine.structural import loads as fl
 
     return fl.velocity_pressure(height, speed, exposure, importance) * fl.gust_factor(
         height, exposure
@@ -60,7 +60,7 @@ def assign_cases(
 ) -> tuple[list[tuple[str, dict[str, Any]]], list[float]]:
     """(case name, direction) of every direction (see the module notes) and the angles left
     out (more than ``most`` near one axis: the smallest along their axis)."""
-    from saengine.fem.loads import wind_variant_case
+    from saengine.structural.loads import wind_variant_case
 
     groups: dict[str, list[tuple[float, dict[str, Any]]]] = {}
     for d in directions:
@@ -103,7 +103,7 @@ def apply_cfd_wind(
     """Replaces the code's WX, WY (after :func:`saengine.fem.derive._wind_loads`) by the CFD
     cases and adds their variants into ``patterns``; ``summary["cfdWind"]`` says what was done.
     Returns the notes. Nothing changes (a note says why) when there are no usable results."""
-    from saengine.fem import loads as fl
+    from saengine.structural import loads as fl
 
     if model_dir is None:
         return ["CFD wind: the analysis model has no project folder; the code's wind is used"]

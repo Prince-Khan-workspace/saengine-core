@@ -17,7 +17,8 @@ from saengine.library.materials import MaterialLibrary
 from saengine.library.mep import MEP_FILE, MepModel, Opening, check, parse
 from saengine.library.objects import ObjectLibrary, Wall
 from saengine.library.settings import ProjectSettings
-from saengine.mep import clash, code_pack, loads, openings
+from saengine.mep import clash, loads, openings
+from saengine.services import code_pack
 
 
 def method() -> list[str]:

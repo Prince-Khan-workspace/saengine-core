@@ -27,7 +27,6 @@ from saengine.design.steel import web_openings as wo
 from saengine.design.steel.lengths import MemberLengths
 from saengine.design.steel.members import Stations
 from saengine.design.steel.properties import angle, i_shape
-from saengine.fem import form_finding as ff
 from saengine.library.materials import Material
 from saengine.library.objects import (
     AluminiumJoint,
@@ -43,6 +42,7 @@ from saengine.library.objects import (
     SteelJoist,
     Wall,
 )
+from saengine.structural import form_finding as ff
 
 NEW_TABLES = ("steelJoists", "webOpenings", "glass", "membranes", "compositePlateWalls")
 

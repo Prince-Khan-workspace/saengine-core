@@ -69,7 +69,7 @@ def floor_plan_stamp(text: str) -> str:
     not a JSON object is stamped whole."""
     import json
 
-    from saengine.fem.derive import js_json
+    from saengine.structural.model_basics import js_json
 
     try:
         document = json.loads(text)
@@ -469,7 +469,7 @@ class SlabTendon(_Model):
 
 
 #: The actions at a member end, in the member's axes 1-2-3 (the axes its results are shown in,
-#: :func:`saengine.fem.derive.member_axes`): axial P, shears V2 and V3, torsion T, moments M2, M3.
+#: :func:`saengine.structural.model_basics.member_axes`): axial P, shears V2 and V3, torsion T, moments M2, M3.
 END_ACTIONS = ("P", "V2", "V3", "T", "M2", "M3")
 _END_HELP = "Empty: fixed (passed in full); 0: released (not passed); a value: a spring of that "
 

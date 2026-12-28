@@ -1008,8 +1008,8 @@ def allowable_combinations(
     present: set[str] | frozenset[str] | None = None,
 ) -> list[tuple[str, dict[str, float]]]:
     """The code pack's allowable stress combinations as ``(name, {case: factor})``, wind and
-    earthquake in ±X and ±Y (formed by :func:`saengine.fem.combinations.allowable_combinations`;
+    earthquake in ±X and ±Y (formed by :func:`saengine.structural.combinations.allowable_combinations`;
     with ``present``, the optional cases the model lacks are left out)."""
-    from saengine.fem.combinations import allowable_combinations as formed
+    from saengine.structural.combinations import allowable_combinations as formed
 
     return formed(present)

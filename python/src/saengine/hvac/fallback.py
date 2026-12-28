@@ -4,7 +4,7 @@ EnergyPlus not available".
 Cooling uses a **CLTD/CLF-style steady-state peak block method** (ASHRAE Fundamentals Ch 18 /
 Ch 28, with CLF = 1.0 and sol-air equivalent temperature difference ``ΔTe = To - Ti + a I / ho``
 for opaque surfaces), at the design day's maximum dry bulb, from the same inputs as the EnergyPlus
-model (:mod:`saengine.hvac.gains`, :mod:`saengine.hvac.constructions`,
+model (:mod:`saengine.hvac.gains`, :mod:`saengine.services.constructions`,
 :mod:`saengine.hvac.geometry`):
 
 - walls and roof: U A (To - Ti + a I / ho), the sol-air temperature excess with a = 0.7 and
@@ -39,10 +39,10 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from saengine.hvac import tables as T
-from saengine.hvac.constructions import FLOOR, EnvelopeChoice, u_value
 from saengine.hvac.gains import Design, ZoneGains
 from saengine.hvac.geometry import ThermalZone
+from saengine.services import hvac_tables as T
+from saengine.services.constructions import FLOOR, EnvelopeChoice, u_value
 
 ENGINE = "estimate"
 LABEL = "estimate, EnergyPlus not available"

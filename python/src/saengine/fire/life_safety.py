@@ -30,7 +30,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from saengine.mep import code_pack
+from saengine.services import code_pack
 
 TABLE = "fireSafety"
 
@@ -153,7 +153,7 @@ def _stories(mep: Any, building: Any, report: dict[str, Any] | None) -> tuple[li
     """The storeys with their use, group, area, undivided area, level [m] and sprinklers."""
     from saengine.electrical.demand import story_area
     from saengine.fire.report import fire_stories
-    from saengine.plumbing import tables as plumbing_tables
+    from saengine.services import plumbing_tables
 
     entries, notes = fire_stories(mep)
     reported = {r["story"]: r for r in (report or {}).get("stories") or []}
@@ -540,7 +540,7 @@ def life_safety(
     """The life-safety checks of a project's parsed models (all but ``mep`` optional).
     ``report``: the fire protection report (:func:`saengine.fire.report.fire_report`) whose
     requirements and sprinkler decisions the default pack's systems reuse."""
-    from saengine.plumbing.building import Building
+    from saengine.services.building import Building
 
     empty = {
         "available": False, "covered": False, "practice": False, "regulation": "", "problem": "",

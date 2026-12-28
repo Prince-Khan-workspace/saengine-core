@@ -163,7 +163,7 @@ def reference_loads(
 ) -> tuple[dict[int, np.ndarray], dict[int, np.ndarray]]:
     """The combination's loads: ``(nodal {node: 6 forces}, uniform {element: w global [N/m]})``,
     each load pattern named by its case code times its factor."""
-    from saengine.fem.second_order import _frame_axes
+    from saengine.structural.second_order import _frame_axes
 
     coords = _coords(linear)
     elements = {e["id"]: e for e in linear.get("elements", [])}
@@ -198,7 +198,7 @@ def stability_model(
     """The frames' model of the derived analysis model ``linear`` (module notes, step 1):
     ``(model, nodal loads {node: 6}, members {name: element ids in order}, notes)``. Members
     named in ``skip`` (cables) keep their single elements, uncut."""
-    from saengine.fem.second_order import _frame_axes
+    from saengine.structural.second_order import _frame_axes
 
     skip = skip or set()
     notes: list[str] = []
@@ -374,7 +374,7 @@ def _weak_axis(
 ) -> np.ndarray:
     """The unit vector along which the member bows: its local y when bending about z is the
     weaker (Iz <= Iy), else its local z; a truss bows along its local y."""
-    from saengine.fem.second_order import _frame_axes
+    from saengine.structural.second_order import _frame_axes
 
     a, b = (coords[n] for n in element["nodes"][:2])
     _, y, z = _frame_axes(a, b, element.get("vecxz"))
@@ -992,9 +992,9 @@ def run_project(out_dir: str | Path, project_path: str | Path) -> dict[str, Any]
     settings, the combination named there) with the code pack in force; the summary is kept
     beside the results (:data:`RESULT_FILE`) for the report."""
     from saengine.codes import context as code_context
-    from saengine.fem.combinations import combination_factors, settings_beside
     from saengine.library.materials import MaterialLibrary
     from saengine.library.objects import ObjectLibrary
+    from saengine.structural.combinations import combination_factors, settings_beside
 
     settings = settings_beside(project_path)
     chosen = getattr(getattr(settings, "analysis", None), "nonlinearStability", None)

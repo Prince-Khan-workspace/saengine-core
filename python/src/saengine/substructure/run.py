@@ -3,7 +3,7 @@
 Run All designs the foundations of ``09 Substructure/substructure.json`` with one call:
 
 1. a project from before Part 9 gets the footings of its building model
-   (:func:`saengine.substructure.handover.ensure_migrated`);
+   (:func:`saengine.project.foundation_handover.ensure_migrated`);
 2. a foundation without bars (the footings of New Building from Grid, a migrated footing type
    without reinforcement) gets the minimum mesh for its thickness, written into the file and
    listed in ``summary["barsAdded"]``: a footing without bars is not designed at all, and the
@@ -40,7 +40,7 @@ def bar_dias() -> tuple[float, ...]:
 
 def min_steel_ratio(fy: float = 420.0) -> float:
     """As,min / Ag of a slab or footing with deformed bars: 0.0018 · 420 / fy, at least 0.0014
-    (ACI 318-19 Table 7.6.1.1, as :func:`saengine.substructure.shallow.min_steel_ratio`)."""
+    (ACI 318-19 Table 7.6.1.1, as :func:`saengine.design.footing_strength.min_steel_ratio`)."""
     return max(0.0018 * 420.0 / fy, 0.0014)
 
 
@@ -126,7 +126,7 @@ def design_foundations(
     and ``migrated`` (the footings moved in from 6 BIM). ``{"problems"}`` when the migration
     fails; a substructure without foundations gives ``{"foundations": [], "summary":
     {"status": "none", ...}}``. Raises ``ValueError`` when a part cannot be read."""
-    from saengine.substructure.handover import ensure_migrated, substructure_text
+    from saengine.project.foundation_handover import ensure_migrated, substructure_text
     from saengine.substructure.report import substructure_report
 
     root = Path(project_root)

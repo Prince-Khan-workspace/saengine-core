@@ -22,8 +22,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from saengine.plumbing import tables as T
-from saengine.plumbing.building import Building
+from saengine.services import plumbing_tables as T
+from saengine.services.building import Building
 
 DEPTH = {"overhead": 1500.0, "underground": 2000.0, "rainwater": 2000.0}
 FREEBOARD = 300.0

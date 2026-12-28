@@ -8,7 +8,7 @@ between files), the same checks the editors run:
   :func:`saengine.library.check.check_library` (the editors' ``saengine.library.check``), with
   the materials for the object types and the object types for the layouts; the floor plan's
   members outside the soil report's plot or in its setbacks as warnings
-  (:func:`saengine.gis.plot.encroachments`);
+  (:func:`saengine.geo.plot.encroachments`);
 - 1 Soil Report: the model, and :func:`saengine.library.soil.check` (what the computations will
   be missing) as warnings;
 - 7 MEP: :func:`saengine.library.mep.parse` and :func:`saengine.library.mep.check` against 6 BIM;
@@ -28,7 +28,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from saengine.pipeline.project import Project
+from saengine.project.folder import Project
 
 #: Parts a new project starts as placeholders, which may be missing or not started.
 OPTIONAL = frozenset({"soil", "mep", "substructure", "boq", "fem"})
@@ -112,9 +112,9 @@ def _library(project: Project, part: str, model_name: str) -> Any:
 
 def _plot_warnings(project: Project, floor_plan_text: str) -> list[dict[str, Any]]:
     """The floor plan's members outside the soil report's plot or inside its setbacks."""
-    from saengine.gis.plot import encroachments
+    from saengine.geo.plot import encroachments
+    from saengine.ground.report import parse
     from saengine.library.soil import is_placeholder
-    from saengine.soil.report import parse
 
     soil_text = project.text("soil")
     try:

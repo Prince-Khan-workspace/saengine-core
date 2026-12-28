@@ -2925,7 +2925,7 @@ def coupling_embedment_row(
     """8.3.6.7(d)(ii): the diagonal bars embedded into the wall at least 1.25 ld in tension:
     the length along the bar within the narrower of the piers beside the beam, (lw - cover) /
     cos α; None when the piers are not known."""
-    from saengine.drawings.detailing import development_tension
+    from saengine.design.detailing import development_tension
 
     widths = [float(w) for w in piers]
     if not widths:

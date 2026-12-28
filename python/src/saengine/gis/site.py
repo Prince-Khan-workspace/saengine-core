@@ -23,8 +23,9 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from saengine.gis import geojson, gpkg, plot, towns
-from saengine.gis.crs import BTM_NAME, Grid, btm_to_wgs84, wgs84_to_btm
+from saengine.geo import plot, towns
+from saengine.geo.crs import BTM_NAME, Grid, btm_to_wgs84, wgs84_to_btm
+from saengine.gis import geojson, gpkg
 from saengine.library.soil import Borehole, Site, SoilReport
 
 SOIL_FILE = "01 Soil Report/soil-report.json"
@@ -62,7 +63,7 @@ def _metres(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
 
 
 def _report(soil_text: str | None) -> SoilReport | list[str]:
-    from saengine.soil.report import parse
+    from saengine.ground.report import parse
 
     return parse(soil_text or "")
 
@@ -282,9 +283,9 @@ def locate(
 def _planning(
     site: Site | None, bim_text: str | None, settings_text: str | None = None
 ) -> dict[str, Any] | None:
-    """The plot's planning compliance (:func:`saengine.gis.planning.check`); a failure is a
+    """The plot's planning compliance (:func:`saengine.geo.planning.check`); a failure is a
     problem of the check, never of the map."""
-    from saengine.gis import planning
+    from saengine.geo import planning
 
     try:
         return planning.check(site, bim_text, settings_text)
@@ -336,7 +337,7 @@ def _read(path: Path) -> str | None:
 
 def _layers(project_root: str) -> tuple[list[gpkg.Layer], list[str]]:
     """The layers of the export: site, site_boundary, boreholes, building (WGS 84)."""
-    from saengine.soil.report import soil_report
+    from saengine.ground.report import soil_report
 
     root = Path(project_root)
     soil_text = _read(root / SOIL_FILE)
@@ -572,7 +573,7 @@ def gis_import(path: str, soil_text: str | None = None) -> dict[str, Any]:
     Returns ``{"soilText", "added", "updated", "boundary", "notes", "problems"}`` (problems:
     features that were skipped), or ``{"problems"}`` when the file cannot be read.
     """
-    from saengine.soil.report import dumps
+    from saengine.ground.report import dumps
 
     name = Path(path).name
     try:
@@ -693,7 +694,7 @@ def gis_import(path: str, soil_text: str | None = None) -> dict[str, Any]:
     try:
         merged = SoilReport.model_validate(data)
     except ValidationError as exc:
-        from saengine.soil.report import messages
+        from saengine.ground.report import messages
 
         return {"problems": messages(exc, data, name)}
     if (added or updated) and (merged.site is None or not merged.site.georeferenced):
