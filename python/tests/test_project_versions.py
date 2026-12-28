@@ -334,6 +334,57 @@ def test_restore_refuses_unknown_parts(project: Path):
     assert error.value.code == "unknownPart"
 
 
+def test_a_program_restores_only_its_own_parts(project: Path):
+    first = versions.save(project, "First version")["version"]["id"]
+    edit(project, FLOOR, set_beam("B300x600"))
+    (project / "11 Exports").mkdir(exist_ok=True)
+    added = project / "11 Exports/later.txt"
+    added.write_text("made after the version", encoding="utf-8")
+    before = {p: p.read_bytes() for p in project.rglob("*") if p.is_file()}
+
+    def refused(parts: list[str] | None, own: list[str]) -> str:
+        with pytest.raises(VersionsError) as error:
+            versions.restore(project, first, parts, own_parts=own)
+        assert error.value.code == "foreignParts"
+        return str(error.value)
+
+    # Another part, with or without an own one; the whole project; a program without parts.
+    assert "Restore Floor Plan in the program it belongs to" in refused(["floorPlan"], ["soil"])
+    refused(["soil", "exports"], ["soil"])
+    refused(["project"], ["soil"])
+    assert "Name the parts to restore" in refused(None, ["soil"])
+    assert "Name the parts to restore" in refused([], ["soil"])
+    assert "may restore only nothing" in refused(["soil"], [])
+    # Not even a "Before restoring" version was saved.
+    assert {p: p.read_bytes() for p in project.rglob("*") if p.is_file()} == before
+
+    result = versions.restore(project, first, ["floorPlan"], own_parts=["floorPlan"])
+    assert result["restored"] == [FLOOR] and result["deleted"] == []
+    assert added.is_file()
+    # Without the field every part may be restored, as before.
+    assert versions.restore(project, first)["deleted"] == ["11 Exports/later.txt"]
+
+
+def test_a_folder_named_like_a_part_id_is_not_the_part_of_a_program(project: Path):
+    soil, notes = project / "01 Soil Report/soil-report.json", project / "soil/notes.txt"
+    notes.parent.mkdir()
+    notes.write_text("one", encoding="utf-8")
+    first = versions.save(project, "First version")["version"]["id"]
+    before = soil.read_bytes()
+    soil.write_bytes(before + b"\n")
+    notes.write_text("two", encoding="utf-8")
+    new = notes.with_name("new.txt")
+    new.write_text("new", encoding="utf-8")
+
+    result = versions.restore(project, first, ["soil"], own_parts=["soil"])
+    assert (result["restored"], result["deleted"]) == (["01 Soil Report/soil-report.json"], [])
+    assert soil.read_bytes() == before
+    assert notes.read_text(encoding="utf-8") == "two" and new.is_file()
+    # SAEngine itself owns every folder, and restores this one under its name as before.
+    result = versions.restore(project, first, ["soil"])
+    assert (result["restored"], result["deleted"]) == (["soil/notes.txt"], ["soil/new.txt"])
+
+
 def test_mark_issued_is_an_annotated_tag(project: Path):
     first = versions.save(project, "First version")["version"]
     edit(project, FLOOR, set_beam("B300x600"))

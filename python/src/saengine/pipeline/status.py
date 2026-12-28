@@ -979,8 +979,10 @@ def holds_defaults(document: dict[str, Any], part: str) -> bool:
     starts with (the settings apart from the project name and language, the code pack, the site's location
     and the building's use; the deprecated ``codes`` of old files is not compared)."""
     from saengine.library.defaults import default_material_library
-    from saengine.library.export import library_json
     from saengine.library.settings import default_project_settings
+
+    def library_json(library: Any) -> dict[str, Any]:
+        return library.model_dump(mode="json", by_alias=True, exclude_none=True)
 
     if part == "materials":
         expected = library_json(default_material_library())

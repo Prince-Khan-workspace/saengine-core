@@ -1043,10 +1043,12 @@ def _blob(repo: Repo | None, sha: bytes) -> bytes:
 # --- restore -----------------------------------------------------------------------------------
 
 
-def _in_scope(path: str, parts: list[str] | None) -> bool:
+def _in_scope(path: str, parts: list[str] | None, own_folders: bool = False) -> bool:
+    """With ``own_folders``, a folder that only has the name of a part's id ("soil") is not it."""
     if parts is None:
         return True
-    return semantic.part_for_path(path).id in parts
+    part = semantic.part_for_path(path)
+    return part.id in parts and not (own_folders and part != semantic.part_by_id(part.id))
 
 
 def _write_atomic(target: Path, data: bytes) -> None:
@@ -1091,6 +1093,25 @@ def _restore_parts(
     return set(changes)
 
 
+def _refuse_foreign(scope: list[str] | None, own_parts: Iterable[str]) -> None:
+    """Refuses a restore that would replace or delete files of parts the program does not own."""
+    own = [own_parts] if isinstance(own_parts, str) else list(own_parts)
+    mine = f"This program may restore only {_part_names(own) or 'nothing'}."
+    if not scope:
+        raise VersionsError(
+            f"{mine} Name the parts to restore: the whole project holds parts of other"
+            " programs. Nothing was changed.",
+            "foreignParts",
+        )
+    foreign = [p for p in scope if p not in own]
+    if foreign:
+        raise VersionsError(
+            f"{mine} Restore {_part_names(foreign)} in the program it belongs to."
+            " Nothing was changed.",
+            "foreignParts",
+        )
+
+
 def _part_names(parts: list[str]) -> str:
     names = [semantic.part_by_id(p).title for p in _ordered_parts(parts)]
     return ", ".join(names)
@@ -1102,6 +1123,7 @@ def restore(
     parts: Iterable[str] | None = None,
     author: str | dict[str, str] | None = None,
     commit: bool = True,
+    own_parts: Iterable[str] | None = None,
 ) -> dict[str, Any]:
     """Bring back the files of ``parts`` (part ids; None: the whole project) from ``version``.
 
@@ -1118,6 +1140,11 @@ def restore(
     root), or the name of any other top-level folder, as :func:`status` and
     :func:`list_versions` report them.
 
+    ``own_parts`` are the part ids the calling program may change (None: every part, as in
+    SAEngine itself). A restore that names another part, or no parts at all, is then refused
+    (:class:`VersionsError` code ``foreignParts``) before anything is saved or changed. An
+    engineer's folder that is named like a part's id ("soil") is then not taken for the part.
+
     Safety: a path of the version that would leave the project folder or write into ``.git``
     (any spelling) is not restored and is reported in ``problems``; nor is a file reached
     through a link. On a case-insensitive file system a file whose name differs only in case
@@ -1133,6 +1160,9 @@ def restore(
     if repo is None:
         raise VersionsError("No version has been saved yet.", "notInitialized")
     scope = None if parts is None else list(dict.fromkeys(parts))
+    own_folders = own_parts is not None
+    if own_parts is not None:
+        _refuse_foreign(scope, own_parts)
     who = _author(author or _engineer(path))
     problems: list[str] = []
     try:
@@ -1162,7 +1192,9 @@ def restore(
         # Only regular files are written; a link or submodule of the version (a developer's)
         # is left as it is in the folder, and not deleted either.
         entries = {
-            p: v for p, v in version_files.items() if not is_computed(p) and _in_scope(p, scope)
+            p: v
+            for p, v in version_files.items()
+            if not is_computed(p) and _in_scope(p, scope, own_folders)
         }
         target: dict[str, bytes] = {}
         for file, (blob, mode) in sorted(entries.items()):
@@ -1182,7 +1214,7 @@ def restore(
         current = {
             key(p): f
             for p, f in working_files.items()
-            if _in_scope(p, scope) and not is_editor_settings(p)
+            if _in_scope(p, scope, own_folders) and not is_editor_settings(p)
         }
         wanted = {key(p) for p in entries}
         # A file on disk that the repository's ignore rules leave out of every version (rules

@@ -38,7 +38,9 @@
 - ``versions/status`` ``{projectRoot}``, ``versions/list`` ``{projectRoot, limit?}``,
   ``versions/save`` ``{projectRoot, message, author?, issued?, label?}``, ``versions/diff``
   ``{projectRoot, fromVersion?, toVersion?}``, ``versions/restore`` ``{projectRoot, version, parts?, author?,
-  commit?}``, ``versions/markIssued`` ``{projectRoot, version, label, author?}``: the project's
+  commit?, ownParts?}`` (``ownParts``: the part ids the calling program owns; a restore of any
+  other part, or of the whole project, is then refused), ``versions/markIssued``
+  ``{projectRoot, version, label, author?}``: the project's
   version history (``saengine.project.versions``; in threads of their own, one operation at a
   time per project, so a long save never holds up the other methods)
 - ``share/status`` ``{projectRoot, user?, fetch?}``, ``share/connect`` ``{projectRoot,
@@ -302,12 +304,16 @@ def versions_restore(
     parts: list[str] | None = None,
     author: str | None = None,
     commit: bool = True,
+    own_parts: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Brings back the files of ``parts`` (all when omitted) from ``version``, as a new change."""
+    """Brings back the files of ``parts`` (all when omitted) from ``version``, as a new change.
+    With ``own_parts``, the parts the calling program owns, any other part is refused."""
     from saengine.project import versions
 
     return _versions_call(
-        lambda: versions.restore(project_root, version, parts=parts, author=author, commit=commit)
+        lambda: versions.restore(
+            project_root, version, parts=parts, author=author, commit=commit, own_parts=own_parts
+        )
     )
 
 
@@ -979,6 +985,7 @@ def register(server: Any) -> None:
             args.get("parts"),
             args.get("author"),
             args.get("commit") is not False,
+            args.get("ownParts"),
         )
 
     @server.feature("versions/markIssued")

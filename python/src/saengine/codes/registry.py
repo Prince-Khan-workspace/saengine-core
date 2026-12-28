@@ -1326,7 +1326,10 @@ class Registry:
         return resolved
 
     def _effective(
-        self, candidates: list[_Found], kind: str | None = DEFAULT_KIND
+        self,
+        candidates: list[_Found],
+        kind: str | None = DEFAULT_KIND,
+        only: str | None = None,
     ) -> dict[str, _Found]:
         """The pack used for each id of ``kind`` (None: every kind): the highest-precedence copy
         (project > user > built-in) that works. A broken copy is skipped (it is listed with its
@@ -1334,6 +1337,8 @@ class Registry:
         returned so that its problems are reported."""
         by_id: dict[str, list[_Found]] = {}
         for c in candidates:
+            if only is not None and c.id != only:
+                continue  # resolving a pack takes time: not the others when one is asked for
             if not c.duplicate and (kind is None or c.kind == kind):
                 by_id.setdefault(c.id, []).append(c)
         result: dict[str, _Found] = {}
@@ -1460,7 +1465,7 @@ class Registry:
         """The effective pack of ``kind`` with this id; :class:`CodePackError` when none."""
         with self._lock:
             candidates = self._discover(project_root)
-            found = self._effective(candidates, kind).get(pack_id)
+            found = self._effective(candidates, kind, pack_id).get(pack_id)
             if found is None:
                 raise CodePackError(_not_installed(pack_id, kind))
             return self._info(self._resolved(found, candidates), candidates)
@@ -1477,7 +1482,7 @@ class Registry:
             if cached is not None and cached[0] == stamp:
                 return cached[1]
             candidates = self._discover(project_root)
-            found = self._effective(candidates, kind).get(pack_id)
+            found = self._effective(candidates, kind, pack_id).get(pack_id)
             if found is None:
                 raise CodePackError(_not_installed(pack_id, kind))
             resolved = self._resolved(found, candidates)
@@ -1569,7 +1574,7 @@ class Registry:
         of them run when it is active."""
         with self._lock:
             candidates = self._discover(project_root)
-            found = self._effective(candidates, kind).get(pack_id)
+            found = self._effective(candidates, kind, pack_id).get(pack_id)
             if found is None:
                 raise CodePackError(_not_installed(pack_id, kind))
             chain = self._resolved(found, candidates).chain
