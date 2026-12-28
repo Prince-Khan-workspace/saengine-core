@@ -15,6 +15,8 @@ from pathlib import Path
 from typing import Any
 
 from saengine.actions.errors import ActionError
+from saengine.project.saving import ABSENT, revision_of
+from saengine.store.formats import KNOWN, format_of, is_newer
 
 _MISSING = object()
 
@@ -53,6 +55,7 @@ class ProjectView:
             normal_path(k): v for k, v in (overrides or {}).items() if isinstance(v, str)
         }
         self._texts: dict[str, str | None] = {}
+        self._bases: dict[str, str] = {}
         self._parsed: dict[str, Any] = {}
         self._changes: dict[str, Any] = {}
 
@@ -63,14 +66,29 @@ class ProjectView:
         file; None when there is none."""
         path = normal_path(path)
         if path not in self._texts:
+            self.base(path)
             if path in self.overrides:
                 self._texts[path] = self.overrides[path]
-            else:
-                try:
-                    self._texts[path] = (self.root / path).read_bytes().decode("utf-8")
-                except (OSError, UnicodeError):
-                    self._texts[path] = None
+            elif path not in self._texts:  # reload() kept only its base
+                self._texts[path] = self.saved_text(path)
         return self._texts[path]
+
+    def base(self, path: str) -> str:
+        """The revision ``path`` had on disk when this batch first looked at it: what a save of
+        the batch's changes is made from (:func:`saengine.project.saving.save_parts`)."""
+        path = normal_path(path)
+        if path not in self._bases:
+            try:
+                data = (self.root / path).read_bytes()
+            except OSError:
+                self._bases[path], self._texts[path] = ABSENT, None
+            else:
+                self._bases[path] = revision_of(data)
+                try:
+                    self._texts[path] = data.decode("utf-8")
+                except UnicodeError:
+                    self._texts[path] = None
+        return self._bases[path]
 
     def saved_text(self, path: str) -> str | None:
         """The text on disk, whatever the overrides say."""
@@ -126,7 +144,14 @@ class ProjectView:
 
     def put(self, path: str, data: Any) -> None:
         """Records ``data`` as the new content of ``path``."""
-        self._changes[normal_path(path)] = copy.deepcopy(data)
+        path = normal_path(path)
+        text = self.text(path)
+        if is_newer(format_of(path, text.encode("utf-8") if text else None), KNOWN):
+            raise ActionError(
+                f"{path} was saved by a newer version of SAEngine. Update this program to change "
+                "it; until then it can only be read here."
+            )
+        self._changes[path] = copy.deepcopy(data)
 
     def changes(self) -> dict[str, Any]:
         """The changed paths and their new data, without those that came back to what they were."""
@@ -162,9 +187,13 @@ class ProjectView:
     def reload(self, keep_changes: bool = False) -> None:
         """Forgets what was read and the overrides (and the changes, unless ``keep_changes``):
         after the changes were written, or a run step wrote files of its own, the files on disk
-        are the project."""
+        are the project. A kept change stays based on the file it was made from, so another
+        program's save in the meantime is not overwritten."""
+        kept = self._changes if keep_changes else {}
+        self._bases = {p: b for p, b in self._bases.items() if p in kept}
+        read = {p for p in kept if p not in self.overrides}
+        self._texts = {p: t for p, t in self._texts.items() if p in read}
+        self._parsed = {p: d for p, d in self._parsed.items() if p in read}
         self.overrides.clear()
-        self._texts.clear()
-        self._parsed.clear()
         if not keep_changes:
             self._changes.clear()

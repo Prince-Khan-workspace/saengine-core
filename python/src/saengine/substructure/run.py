@@ -127,6 +127,7 @@ def design_foundations(
     fails; a substructure without foundations gives ``{"foundations": [], "summary":
     {"status": "none", ...}}``. Raises ``ValueError`` when a part cannot be read."""
     from saengine.project.foundation_handover import ensure_migrated, substructure_text
+    from saengine.project.saving import ABSENT, StoreError, read_part, save_part
     from saengine.substructure.report import substructure_report
 
     root = Path(project_root)
@@ -136,10 +137,10 @@ def design_foundations(
     path = root / SUBSTRUCTURE_FILE
     added: list[str] = []
     try:
-        text = path.read_text(encoding="utf-8")
+        text, base = read_part(path)
     except OSError:
-        text = ""
-    document = json.loads(text) if text.strip() else None
+        text, base = "", ABSENT
+    document = json.loads(text) if text and text.strip() else None
     if not isinstance(document, dict) or not document.get("foundations"):
         return {
             "foundations": [],
@@ -153,7 +154,10 @@ def design_foundations(
     if add_bars:
         added = add_minimum_bars(root, document)
         if added:
-            path.write_text(substructure_text(document), encoding="utf-8", newline="\n")
+            try:
+                save_part(path, substructure_text(document), base)
+            except StoreError as error:
+                return {"problems": [str(error)]}
     report = substructure_report(root, out_dir, supersede=False)
     report["summary"]["barsAdded"] = added
     if added:

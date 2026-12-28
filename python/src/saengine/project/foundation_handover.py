@@ -71,8 +71,10 @@ def ensure_migrated(project_root: str | Path) -> dict[str, Any]:
     piles placed in plan (:func:`saengine.project.foundation_migration.upgrade_project`). Returns ``{"migrated": bool, "count", "notes"}``;
     ``"problems"`` when the building model or the object types cannot be read."""
     from saengine.project.foundation_migration import migrate_project, upgrade_project
+    from saengine.project.saving import StoreError, read_part, save_part
 
     root = Path(project_root)
+    base = read_part(root / SUBSTRUCTURE_FILE)[1]
     if not needs_migration(root):
         upgrade = upgrade_project(root)
         if upgrade.get("problems"):
@@ -92,9 +94,10 @@ def ensure_migrated(project_root: str | Path) -> dict[str, Any]:
             "notes": [],
             "problems": [f"The footings of 6 BIM could not be moved to 9 Substructure: {error}"],
         }
-    path = root / SUBSTRUCTURE_FILE
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(substructure_text(result["substructure"]), encoding="utf-8", newline="\n")
+    try:
+        save_part(root / SUBSTRUCTURE_FILE, substructure_text(result["substructure"]), base)
+    except StoreError as error:
+        return {"migrated": False, "count": 0, "notes": [], "problems": [str(error)]}
     return {"migrated": True, "count": result["count"], "notes": list(result["notes"])}
 
 

@@ -25,6 +25,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from saengine.codes.registry import DEFAULT_PACK
+from saengine.project.saving import like_file, save_part
 
 __all__ = ["NewBuildingError", "create_building", "project_parent", "spec_from_wizard"]
 
@@ -251,13 +252,13 @@ def create_building(
     if soil_text is not None:
         path = root / "01 Soil Report" / "soil-report.json"
         path.parent.mkdir(exist_ok=True)
-        path.write_text(soil_text, encoding="utf-8")
+        save_part(path, like_file(path, soil_text))
         files.append(path)
     for folder, main in OTHER_PARTS.items():
         (root / folder).mkdir(exist_ok=True)
         if main is not None and not (root / folder / main[0]).exists():
             path = root / folder / main[0]
-            path.write_text(starting_file(main[1]), encoding="utf-8")
+            save_part(path, like_file(path, starting_file(main[1])))
             files.append(path)
     return {
         "root": str(root),

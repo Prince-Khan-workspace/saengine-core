@@ -439,6 +439,7 @@ def run(
     from saengine.codes.report_clauses import in_force
     from saengine.features.part_files import Guard
     from saengine.features.stale import stale_results
+    from saengine.project.saving import StoreError
 
     guard = Guard(context.root, context.PART_FILES)
     spoiled: list[str] = []
@@ -448,6 +449,8 @@ def run(
         with in_force(context.root) as pack_problems:
             out = found.run(context, merged)
     except FeatureInputError as error:
+        return result(problems=[str(error)])
+    except StoreError as error:
         return result(problems=[str(error)])
     except AttributeError as error:
         # An engine method another code pack defines: its table is missing from the active pack.

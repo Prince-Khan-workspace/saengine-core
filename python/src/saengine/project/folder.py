@@ -10,6 +10,9 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from saengine.project.saving import ANY, revision_of, save_part
+from saengine.store.files import Base
+
 PROJECT_EXTENSION = ".saengine"
 
 
@@ -106,11 +109,20 @@ def read_text(path: Path) -> str | None:
         return None
 
 
-def write_text(path: Path, text: str) -> None:
+def base_of(path: Path, text: str | None) -> str:
+    """The revision of ``path`` that :func:`read_text` gave as ``text``: the base of a change made
+    from it. The two differ for a file with bytes that are not UTF-8."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return revision_of(text)
+    return revision_of(data if data.decode("utf-8", errors="replace") == text else text)
+
+
+def write_text(path: Path, text: str, base: Base = ANY) -> None:
     """Writes ``text`` as UTF-8 exactly as given (no newline translation), as the workbench's
-    file service does."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(text.encode("utf-8"))
+    file service does: :func:`saengine.project.saving.save_part`."""
+    save_part(path, text, base)
 
 
 def find_manifest(folder: Path) -> Path | None:

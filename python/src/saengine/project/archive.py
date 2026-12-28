@@ -37,6 +37,7 @@ from typing import Any
 
 import saengine
 from saengine.library.substructure import is_placeholder as is_substructure_placeholder
+from saengine.project.saving import is_part_file, save_parts
 
 #: The format written by this module: ``<name>/<major version>``.
 FORMAT_NAME = "saengine.civil"
@@ -1249,7 +1250,16 @@ def _extract(
 
 
 def _move_into(staging: Path, dest: Path) -> None:
-    """Move the files of ``staging`` into the existing folder ``dest``, replacing files there."""
+    """Move the files of ``staging`` into the existing folder ``dest``, replacing files there:
+    the part files first, together, through the project store."""
+    parts = [p for p in staging.rglob("*") if p.is_file()]
+    parts = [p for p in parts if is_part_file(p.relative_to(staging).as_posix())]
+    save_parts(dest, {p.relative_to(staging).as_posix(): p.read_bytes() for p in parts})
+    for part in parts:
+        # With the times they were archived with: results are ordered by them.
+        stat = part.stat()
+        os.utime(dest / part.relative_to(staging), ns=(stat.st_atime_ns, stat.st_mtime_ns))
+        part.unlink()
     for folder, _dirs, names in os.walk(staging):
         relative = Path(folder).relative_to(staging)
         (dest / relative).mkdir(parents=True, exist_ok=True)

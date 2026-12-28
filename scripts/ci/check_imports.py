@@ -43,6 +43,7 @@ OWNERS = {
     "library": SHARED,
     "project": SHARED,
     "services": SHARED,
+    "store": SHARED,
     "structural": SHARED,
     "units": SHARED,
     "api": TOOLS,
