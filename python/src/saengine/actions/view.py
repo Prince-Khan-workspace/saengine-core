@@ -189,11 +189,9 @@ class ProjectView:
         after the changes were written, or a run step wrote files of its own, the files on disk
         are the project. A kept change stays based on the file it was made from, so another
         program's save in the meantime is not overwritten."""
-        kept = self._changes if keep_changes else {}
+        kept = self._changes = self.changes() if keep_changes else {}
         self._bases = {p: b for p, b in self._bases.items() if p in kept}
         read = {p for p in kept if p not in self.overrides}
         self._texts = {p: t for p, t in self._texts.items() if p in read}
         self._parsed = {p: d for p, d in self._parsed.items() if p in read}
         self.overrides.clear()
-        if not keep_changes:
-            self._changes.clear()

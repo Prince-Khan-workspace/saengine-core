@@ -536,3 +536,59 @@ def test_a_save_that_could_not_be_undone_is_finished_by_the_next(tmp_path: Path,
     files.commit([Change("d.json", b"D", ANY)], {})
     assert [(tmp_path / f"{n}.json").read_bytes() for n in "abcd"] == [b"A", b"B", b"C", b"D"]
     assert not list(tmp_path.glob("*.saengine-tmp"))
+
+
+def _half_saved(tmp_path: Path, monkeypatch, undo_fails: BaseException) -> ProjectFiles:
+    """Three files saved together, of which the last is refused and the undo fails."""
+    files = ProjectFiles(tmp_path)
+    for name in "abc":
+        (tmp_path / f"{name}.json").write_bytes(name.encode())
+    replace, calls = os.replace, []
+
+    def failing(source, target):
+        calls.append(target)
+        if len(calls) in (3, 5):
+            raise PermissionError(13, "held") if len(calls) == 3 else undo_fails
+        replace(source, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(store_files, "PATIENCE", 0.0)
+        patch.setattr(os, "replace", failing)
+        with pytest.raises((StoreError, KeyboardInterrupt)):
+            files.commit([Change(f"{n}.json", n.upper().encode(), ANY) for n in "abc"], {})
+    return files
+
+
+def test_a_save_whose_undo_is_cut_off_is_finished(tmp_path: Path, monkeypatch) -> None:
+    _half_saved(tmp_path, monkeypatch, KeyboardInterrupt())
+    ProjectFiles(tmp_path).recover()
+    assert [(tmp_path / f"{n}.json").read_bytes() for n in "abc"] == [b"A", b"B", b"C"]
+
+
+@windows
+def test_a_journal_that_cannot_be_read_is_kept(tmp_path: Path, monkeypatch) -> None:
+    files = _half_saved(tmp_path, monkeypatch, PermissionError(13, "held"))
+    release = _held(tmp_path / store_files._JOURNAL)
+    try:
+        monkeypatch.setattr(store_files, "PATIENCE", 0.1)
+        with pytest.raises(StoreError, match="earlier save"):
+            files.commit([Change("d.json", b"D", ANY)], {})
+    finally:
+        release()
+    files.commit([Change("d.json", b"D", ANY)], {})
+    assert [(tmp_path / f"{n}.json").read_bytes() for n in "abcd"] == [b"A", b"B", b"C", b"D"]
+
+
+@windows
+def test_a_save_that_went_through_is_not_reported_as_failed(tmp_path: Path, monkeypatch) -> None:
+    files = ProjectFiles(tmp_path)
+    replace, releases = os.replace, []
+
+    def then_held(source, target):
+        replace(source, target)
+        releases.append(_held(Path(target)))
+
+    monkeypatch.setattr(os, "replace", then_held)
+    state = files.commit([Change("a.json", b"new", ANY)], {})[1][0]
+    releases[0]()
+    assert files.read("a.json")[1] == state

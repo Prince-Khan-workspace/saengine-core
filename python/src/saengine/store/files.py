@@ -252,9 +252,7 @@ class ProjectFiles:
             )
         if locked := [c.path for c in work if self._is_read_only(c.path)]:
             raise WriteLocked(f"{_names(locked)} is marked read-only.", locked)
-        if work:
-            self._replace(work, old, states)
-        done = {c.path: self.read(c.path)[1] for c in work}
+        done = self._replace(work, old, states) if work else {}
         return [done.get(c.path, states[c.path]) for c in changes], list(done.values())
 
     def _is_read_only(self, path: str) -> bool:
@@ -265,13 +263,17 @@ class ProjectFiles:
 
     def _replace(
         self, work: list[Change], old: dict[str, bytes | None], states: dict[str, FileState]
-    ) -> None:
+    ) -> dict[str, FileState]:
+        """Puts the new content in place, and returns its states: what was written here, not what
+        another program may have made of the file since."""
         staged: dict[str, Path] = {}
+        stats: dict[str, os.stat_result] = {}
         journal = self.root / _JOURNAL
         applied: list[Change] = []
         try:
             for change in work:
-                staged[change.path] = self._stage(change, states[change.path])
+                path, stat = self._stage(change, states[change.path])
+                staged[change.path], stats[change.path] = path, stat
             if len(work) > 1:
                 entries = [
                     {
@@ -301,19 +303,18 @@ class ProjectFiles:
                     _patiently(os.replace, staged[change.path], full)
                     applied.append(change)
         except BaseException as error:
+            # What is in place already is put beside its file again first: should the undo fail or
+            # be cut off, the next save or opening finds everything it needs to finish this one.
+            for change in applied:
+                try:
+                    _patiently(_write, staged[change.path], change.data or b"")
+                except OSError:
+                    _log.exception("%s could not be staged again", change.path)
             undone = self._put_back(applied, old)
             if undone:
                 _drop(journal)
                 for path in staged.values():
                     _drop(path)
-            else:
-                # Some files are new and some old: everything new is put beside them again, so that
-                # the next save or opening can finish this one.
-                for change in applied:
-                    try:
-                        _patiently(_write, staged[change.path], change.data or b"")
-                    except OSError:
-                        _log.exception("%s could not be staged again", change.path)
             if isinstance(error, OSError) and not isinstance(error, StoreError):
                 raise StoreError(
                     f"The save did not go through: {error.strerror or error}. "
@@ -326,8 +327,18 @@ class ProjectFiles:
                 ) from error
             raise
         _drop(journal)  # Without the staged files, which are used up, it says nothing.
+        done = {}
+        for change in work:
+            path, stat = change.path, stats[change.path]
+            if change.data is None:
+                self.stamps[path] = None
+                done[path] = FileState(path, ABSENT)
+            else:
+                self.stamps[path] = (stat.st_mtime_ns, stat.st_size)
+                done[path] = self._state(path, change.data, stat)
+        return done
 
-    def _stage(self, change: Change, state: FileState) -> Path:
+    def _stage(self, change: Change, state: FileState) -> tuple[Path, os.stat_result]:
         """The new content on disk beside the file, ready to take its place in one step. For a
         file to delete, an empty one that says this has not been done yet."""
         full = self._full(change.path)
@@ -339,10 +350,10 @@ class ProjectFiles:
             # rounded up): programs order results by it.
             time_ = max(path.stat().st_mtime_ns // 1_000_000, state.mtime + 2) * 1_000_000
             os.utime(path, ns=(time_, time_))
+            return path, path.stat()
         except BaseException:
             _drop(path)
             raise
-        return path
 
     def _put_back(self, applied: list[Change], old: dict[str, bytes | None]) -> bool:
         try:
@@ -351,7 +362,9 @@ class ProjectFiles:
                 if before is None:
                     _patiently(full.unlink)
                 else:
-                    path = self._stage(Change(change.path, before, ANY), FileState(change.path, ""))
+                    path, _ = self._stage(
+                        Change(change.path, before, ANY), FileState(change.path, "")
+                    )
                     _patiently(os.replace, path, full)
         except OSError:
             return False
@@ -366,9 +379,15 @@ class ProjectFiles:
         kept: list[str] = []
         journal = self.root / _JOURNAL
         try:
-            entries = json.loads(journal.read_bytes())["files"]
-        except (OSError, ValueError, KeyError, TypeError):
-            entries = []  # None, or stopped before the save began: the old files are whole.
+            entries = json.loads(_patiently(journal.read_bytes))["files"]
+        except FileNotFoundError:
+            entries = []
+        except (ValueError, KeyError, TypeError):
+            entries = []  # Stopped before the save began: the old files are whole.
+        except OSError as error:
+            raise StoreError(
+                f"An earlier save could not be finished: {error.strerror or error}."
+            ) from error
         for entry in entries:
             try:
                 path, name = self.path(entry["path"]), entry["staged"]
