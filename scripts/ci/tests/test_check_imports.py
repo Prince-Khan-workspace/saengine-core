@@ -54,9 +54,7 @@ def test_finds_every_form_of_import(package):
 
 def test_shared_code_and_tools(package):
     write(package, "library/a.py", "from saengine.soil import x\n")
-    write(
-        package, "cli/a.py", "from saengine.soil import x\nfrom saengine.fem import y\n"
-    )
+    write(package, "cli/a.py", "from saengine.soil import x\nfrom saengine.fem import y\n")
     write(package, "fem/a.py", "from saengine.library import x\nfrom . import b\n")
     assert rule.wrong_way() == {"library.a -> soil"}
 

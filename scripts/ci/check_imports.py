@@ -162,9 +162,7 @@ def imports_of(path: Path, package: Path, modules: set[str]) -> set[str]:
             if node.level:
                 base = here[: len(here) - node.level + 1]
                 base = base + (node.module.split(".") if node.module else [])
-            elif node.module == "saengine" or (node.module or "").startswith(
-                "saengine."
-            ):
+            elif node.module == "saengine" or (node.module or "").startswith("saengine."):
                 base = node.module.split(".")[1:]
             else:
                 continue
@@ -199,26 +197,16 @@ def summary(edges: set[str]) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--update", action="store_true", help="drop repaired imports")
-    parser.add_argument(
-        "--accept-new", action="store_true", help="also list new ones (moves only)"
-    )
-    parser.add_argument(
-        "--summary", action="store_true", help="what is left, by program"
-    )
+    parser.add_argument("--accept-new", action="store_true", help="also list new ones (moves only)")
+    parser.add_argument("--summary", action="store_true", help="what is left, by program")
     args = parser.parse_args(argv)
 
     try:
         current = wrong_way()
     except UnknownModule as error:
-        print(
-            f"saengine.{error} belongs to no program: add it to OWNERS in {Path(__file__).name}."
-        )
+        print(f"saengine.{error} belongs to no program: add it to OWNERS in {Path(__file__).name}.")
         return 1
-    listed = (
-        set(json.loads(BASELINE.read_text(encoding="utf-8")))
-        if BASELINE.exists()
-        else set()
-    )
+    listed = set(json.loads(BASELINE.read_text(encoding="utf-8"))) if BASELINE.exists() else set()
     new, repaired = current - listed, listed - current
     if args.update or args.accept_new:
         keep = current if args.accept_new else current & listed
@@ -228,17 +216,11 @@ def main(argv: list[str] | None = None) -> int:
     if args.summary:
         print(summary(current))
     if new:
-        print(
-            "New imports from one program into another (docs/app-split-plan.md, section 6):"
-        )
+        print("New imports from one program into another (docs/app-split-plan.md, section 6):")
         print("\n".join(f"  {edge}" for edge in sorted(new)))
-        print(
-            "Move the shared part into the core, or read the result from the project."
-        )
+        print("Move the shared part into the core, or read the result from the project.")
     if repaired:
-        print(
-            "Repaired, still in the baseline (run scripts/ci/check_imports.py --update):"
-        )
+        print("Repaired, still in the baseline (run scripts/ci/check_imports.py --update):")
         print("\n".join(f"  {edge}" for edge in sorted(repaired)))
     if new or repaired:
         return 1
