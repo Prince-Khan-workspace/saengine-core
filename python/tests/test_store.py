@@ -352,9 +352,10 @@ def test_a_stranger_is_not_answered(project: Path) -> None:
 # --- the gate: separate processes edit one project ------------------------------------------
 
 _EDITOR = """
-import json, sys
+import json, sys, time
 from saengine.store import Conflict, Store, read, save, ABSENT
 root, name, count, way = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]
+pause = float(sys.argv[5])
 A, B = "06 BIM/bim.json", "10 BOQ/boq.json"
 store = Store(root, name, linger=0.5) if way == "open" else None
 conflicts = 0
@@ -374,6 +375,7 @@ for n in range(count):
             break
         except Conflict:
             conflicts += 1
+    time.sleep(pause)
 print(conflicts)
 """
 
@@ -388,7 +390,8 @@ def test_separate_processes_edit_one_project_and_lose_nothing(project: Path, kil
     env = {**os.environ, "PYTHONPATH": str(Path(store_files.__file__).parents[2])}
     editors = [
         subprocess.Popen(
-            [sys.executable, "-c", _EDITOR, str(project), name, str(count), way],
+            [sys.executable, "-c", _EDITOR, str(project), name, str(count), way,
+             "0.02" if killing else "0"],
             env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
         )
         for name, way in ways.items()
@@ -398,17 +401,18 @@ def test_separate_processes_edit_one_project_and_lose_nothing(project: Path, kil
     kills = []
 
     def kill_now_and_then() -> None:
-        saved = b"[]"
-        while not stop.wait(0.7):
-            # Not before it has saved something: on a busy computer nothing would ever be saved.
-            now = paths[0].read_bytes()
-            if now != saved and holder(project).get("port"):
-                try:
+        # By the edits saved and not by the clock: a fast computer would be done before the first
+        # kill, and on a busy one nothing would ever be saved.
+        done = 0
+        while not stop.wait(0.01):
+            try:
+                now = len(json.loads(paths[0].read_bytes()))
+                if now >= done + 8 and holder(project).get("port"):
                     kill_service(project)
                     kills.append(now)
-                    saved = now
-                except OSError:
-                    pass
+                    done = now
+            except (OSError, ValueError, KeyError):
+                pass  # being replaced at this moment
 
     if killing:
         threading.Thread(target=kill_now_and_then, daemon=True).start()
