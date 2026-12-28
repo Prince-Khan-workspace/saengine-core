@@ -43,7 +43,7 @@ One JSON object per line over the local connection.
 
 | Request | Parameters | Answer |
 | --- | --- | --- |
-| `hello` | `token`, `root`, `program`, `formats` (newest format known, by name) | state of every part file |
+| `hello` | `protocol`, `token`, `root`, `program`, `formats` (newest format known, by name) | state of every part file |
 | `read` | `path` | content and state |
 | `save` | `changes`: `path`, `base`, and `text`, `base64` or `deleted`; `note` | new states |
 | `tell` | `topic`, `data` | how many programs were told |
@@ -53,6 +53,23 @@ One JSON object per line over the local connection.
 
 `changed` announces a save. `told` passes on what a program sent with `tell`; it is there for
 selection and "show on model" between programs, which come with the first separate programs.
+
+### Versions
+
+The programs are updated one by one, and the service that runs is the one of the program that opened
+the project first. So a newer program meets an older service, and the reverse. Two rules:
+
+- **Only add.** A request, a parameter, a field of an answer, an event or an error code may be added.
+  None is removed, renamed or given another meaning. A new parameter or field must be one the other
+  side can ignore or miss: the service ignores parameters it does not know and answers an unknown
+  request with `bad-request`; a program ignores fields and events it does not know, takes an unknown
+  error code as `failed`, and works without an answer field that an older service does not send.
+- **Anything else is a new protocol.** Then `PROTOCOL` in `store/wire.py` goes up, and the number the
+  workbench sends with it. The service answers a `hello` that names another protocol, or none, with
+  the error `other-protocol` and closes the connection. That program cannot save until both are
+  updated or the others have closed the project, so this is a last resort.
+
+A part file's own format is separate: see "A newer format is read-only" above.
 
 ## What goes through it
 

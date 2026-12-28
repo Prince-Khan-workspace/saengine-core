@@ -87,18 +87,24 @@ from saengine.library.settings import (
     seismic_weight_rule,
 )
 from saengine.library.structure import plane_of
+from saengine.project.stamps import (  # noqa: F401 - their former place
+    CODE_TABLES_KEY,
+    code_settings_stamp,
+    code_tables_of,
+    code_tables_text,
+    mep_stamp,
+    objects_stamp,
+)
 from saengine.structural import loads as fl
 from saengine.structural import slab_load_shapes as sls
 from saengine.structural.model_basics import (
     SOLVER,
     analysed_turns,
-    js_json,
     local_axes,
     member_axes,
     model_stamp,  # noqa: F401
     quarter_turns,
     settings_stamp,  # noqa: F401
-    stamp,
 )
 from saengine.structural.tension_only import RELEASE_LABEL, tension_only_cases
 from saengine.structural.towers import region_of as tower_region
@@ -249,92 +255,6 @@ def _ground_motion(
     return record.model_copy(update={"dt": round(record.dt, 9)}).model_dump(mode="json")
 
 
-#: What the analysis model takes from ``07 MEP/mep.json`` (:func:`mep_stamp`); names and service
-#: labels of its items are left out, as are the MEP IFC models. The plumbing's overhead tanks
-#: (which load the model) are stamped as ``plumbingTanks``, the HVAC plant as ``hvacPlant`` and
-#: the electrical equipment as ``electricalEquipment`` (with the supply's ``transformerType``,
-#: which gives a transformer's typical weight, as ``transformerType``), the fire pumps as
-#: ``firePumps`` (with the supply's ``standby``, which gives a standby set's typical weight, as
-#: ``fireStandby``) and the overhead fire tanks as ``fireTanks`` when there are any.
-MEP_MODEL_KEYS = ("contentsAs", "equipment", "openings", "shafts")
-_MEP_LABELS = ("name", "service")
-
-
-def mep_stamp(text: str) -> str:
-    """The stamp an analysis model records for ``07 MEP/mep.json`` (key ``mep``): of what the
-    model takes from it (:data:`MEP_MODEL_KEYS`, without the items' names and service labels),
-    so editing an IFC model's entry or a label leaves the model current. The workbench computes
-    the same (``mepModelStamp`` in partSources.ts); a text that is not a JSON object is stamped
-    whole."""
-    import json
-
-    try:
-        document = json.loads(text)
-    except ValueError:
-        return stamp(text)
-    if not isinstance(document, dict):
-        return stamp(text)
-    content: dict[str, Any] = {}
-    for key in MEP_MODEL_KEYS:
-        if key not in document:
-            continue
-        value = document[key]
-        if isinstance(value, list):
-            value = [
-                {k: v for k, v in item.items() if k not in _MEP_LABELS}
-                if isinstance(item, dict)
-                else item
-                for item in value
-            ]
-        content[key] = value
-    plumbing = document.get("plumbing")
-    tanks = plumbing.get("tanks") if isinstance(plumbing, dict) else None
-    overhead = (
-        [t for t in tanks if isinstance(t, dict) and t.get("kind") == "overhead"]
-        if isinstance(tanks, list)
-        else []
-    )
-    if overhead:
-        content["plumbingTanks"] = overhead
-    hvac = document.get("hvac")
-    plant = hvac.get("plant") if isinstance(hvac, dict) else None
-    if isinstance(plant, list) and plant:
-        content["hvacPlant"] = _unlabelled(plant)
-    electrical = document.get("electrical")
-    items = electrical.get("equipment") if isinstance(electrical, dict) else None
-    if isinstance(items, list) and items:
-        content["electricalEquipment"] = _unlabelled(items)
-        supply = electrical.get("supply")
-        if isinstance(supply, dict) and "transformerType" in supply:
-            content["transformerType"] = supply["transformerType"]
-    fire = document.get("fire")
-    pumps = fire.get("pumps") if isinstance(fire, dict) else None
-    if isinstance(pumps, list) and pumps:
-        content["firePumps"] = _unlabelled(pumps)
-        supply = fire.get("supply")
-        if isinstance(supply, dict) and "standby" in supply:
-            content["fireStandby"] = supply["standby"]
-    fire_tanks = fire.get("tanks") if isinstance(fire, dict) else None
-    fire_overhead = (
-        [t for t in fire_tanks if isinstance(t, dict) and t.get("kind") == "overhead"]
-        if isinstance(fire_tanks, list)
-        else []
-    )
-    if fire_overhead:
-        content["fireTanks"] = fire_overhead
-    return stamp(js_json(content))
-
-
-#: Keys of an object type the analysis model does not take (N-X9): its bars and the design
-#: overwrites are read by the design checks only, so a bar-only Apply keeps the analysis.
-OBJECT_DESIGN_KEYS = ("reinforcement", "punchingReinforcement", "designOverwrites")
-
-
-#: The key of an analysis model's recorded sources that lists the code pack tables its
-#: derivation read (:func:`settings_stamp`'s ``code_tables``); ``-`` for none.
-CODE_TABLES_KEY = "codeTables"
-
-
 def sources_description(sources: dict[str, str] | None) -> str:
     """An analysis model's ``meta.description``, with the stamps of the sources it was derived
     from (read back by ``saengine.pipeline.status.recorded_sources``)."""
@@ -342,74 +262,6 @@ def sources_description(sources: dict[str, str] | None) -> str:
     return (
         f"Derived by SAEngine from the building model and the project settings. Sources: {stamps}"
     )
-
-
-def code_tables_text(tables: set[str] | frozenset[str]) -> str:
-    """The recorded value of :data:`CODE_TABLES_KEY`."""
-    return ",".join(sorted(tables)) or "-"
-
-
-def code_tables_of(recorded: dict[str, str]) -> frozenset[str] | None:
-    """The code pack tables a model's derivation read, from its recorded sources; None for a
-    model derived before they were recorded (every override then counts)."""
-    value = recorded.get(CODE_TABLES_KEY)
-    if value is None:
-        return None
-    return frozenset(t for t in value.split(",") if t and t != "-")
-
-
-def code_settings_stamp(text: str, code_tables: frozenset[str] | set[str]) -> str:
-    """R3 staleness: the stamp a part downstream of the analysis (9 Substructure, 7 MEP, the
-    drawings) records for the project settings: of the whole settings, but with the project's
-    overrides (``codeOverrides``) of the code pack tables it read (``code_tables``) only, so a
-    ramp slope its checks never read leaves it current. The workbench computes the same
-    (``codeSettingsStamp`` in partSources.ts); a text that is not a JSON object is stamped whole,
-    and one without overrides of other tables gets its whole text's stamp (as recorded before)."""
-    import json
-
-    from saengine.codes.overrides import restricted
-
-    try:
-        document = json.loads(text)
-    except ValueError:
-        return stamp(text)
-    if not isinstance(document, dict) or not isinstance(document.get("codeOverrides"), dict):
-        return stamp(text)
-    overrides = restricted(document["codeOverrides"], code_tables)
-    if overrides == document["codeOverrides"]:
-        return stamp(text)
-    kept = dict(document)
-    if overrides:
-        kept["codeOverrides"] = overrides
-    else:
-        del kept["codeOverrides"]
-    return stamp(js_json(kept))
-
-
-def objects_stamp(text: str) -> str:
-    """The stamp an analysis model records for the object types (key ``objects``): of the types
-    without :data:`OBJECT_DESIGN_KEYS` (N-X9). The workbench computes the same
-    (``femObjectsStamp`` in partSources.ts); a text that is not a JSON object is stamped whole."""
-    import json
-
-    try:
-        document = json.loads(text)
-    except ValueError:
-        return stamp(text)
-    if not isinstance(document, dict):
-        return stamp(text)
-    objects = document.get("objects")
-    if isinstance(objects, list):
-        document = {
-            **document,
-            "objects": [
-                {k: v for k, v in o.items() if k not in OBJECT_DESIGN_KEYS}
-                if isinstance(o, dict)
-                else o
-                for o in objects
-            ],
-        }
-    return stamp(js_json(document))
 
 
 def model_text(document: dict[str, Any]) -> str:
@@ -430,13 +282,6 @@ def model_text(document: dict[str, Any]) -> str:
         else:
             lines.append(f"\t{dump(key)}: {dump(value)}")
     return "{\n" + ",\n".join(lines) + "\n}\n" if lines else "{}\n"
-
-
-def _unlabelled(items: list[Any]) -> list[Any]:
-    return [
-        {k: v for k, v in item.items() if k not in _MEP_LABELS} if isinstance(item, dict) else item
-        for item in items
-    ]
 
 
 @dataclass

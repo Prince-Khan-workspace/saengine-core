@@ -30,7 +30,7 @@ from saengine.store import (
     save,
 )
 from saengine.store import files as store_files
-from saengine.store.errors import BadRequest
+from saengine.store.errors import BadRequest, OtherProtocol
 from saengine.store.files import LOCK_NAME, Change, ProjectFiles
 from saengine.store.formats import KNOWN, format_of
 from saengine.store.lock import ProjectLock, holder
@@ -347,6 +347,22 @@ def test_a_stranger_is_not_answered(project: Path) -> None:
                     assert sock.recv(100) == b""
                 except ConnectionError:
                     pass
+
+
+@pytest.mark.parametrize("protocol", [2, None])
+def test_another_protocol_is_refused_at_once(project: Path, monkeypatch, protocol) -> None:
+    before = (project / SOIL).read_bytes()
+    with open_store(project) as store:
+        monkeypatch.setattr("saengine.store.client.PROTOCOL", protocol)
+        start = time.monotonic()
+        with pytest.raises(OtherProtocol, match="Soil and the program that opened"):
+            open_store(project, "Soil")
+        with pytest.raises(OtherProtocol):
+            save(project, {SOIL: "x"})
+        assert time.monotonic() - start < 10  # not the wait for a service that does not answer
+        assert (project / SOIL).read_bytes() == before
+        # The programs that speak it go on.
+        store.save({SOIL: "{}"}, {SOIL: revision_of(before)})
 
 
 # --- the gate: separate processes edit one project ------------------------------------------

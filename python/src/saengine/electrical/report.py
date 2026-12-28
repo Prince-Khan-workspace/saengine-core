@@ -742,7 +742,7 @@ def electrical_report(
 ) -> dict[str, Any]:
     """The electrical report of a project (``mep_text``: unsaved ``07 MEP/mep.json``). Never
     raises: ``{problems}`` when 07 MEP cannot be read. JSON-safe (no infinities)."""
-    from saengine.plumbing.project import finite
+    from saengine.jsonable import finite
 
     try:
         loaded = _load(project_root, mep_text)

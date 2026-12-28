@@ -77,7 +77,11 @@ from typing import Any
 
 from saengine.codes import context as code_context
 from saengine.ground import piles as soil_piles
-from saengine.ground.profile import Profile, SoilLayer
+from saengine.ground.profile import (
+    Profile,
+    SoilLayer,
+    nearest_profile,  # noqa: F401 - its former place
+)
 from saengine.library.substructure import is_square_pile as is_square
 from saengine.substructure import pile_static
 
@@ -262,14 +266,6 @@ def section_shape(kind: str, size: float, shape: str | None = None) -> tuple[flo
     if is_square(kind, shape):
         return 4 * size, size * size
     return math.pi * size, math.pi * size**2 / 4
-
-
-def nearest_profile(profiles: list[Profile], x_mm: float, y_mm: float) -> tuple[Profile, float]:
-    """The borehole nearest to a plan point (mm) and its distance [mm]."""
-    if not profiles:
-        raise ValueError("the soil report has no boreholes")
-    best = min(profiles, key=lambda p: math.hypot(p.x * 1e3 - x_mm, p.y * 1e3 - y_mm))
-    return best, math.hypot(best.x * 1e3 - x_mm, best.y * 1e3 - y_mm)
 
 
 # ─────────────────────────────────────── unit values ───────────────────────────────────────

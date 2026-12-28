@@ -21,10 +21,10 @@ spec.loader.exec_module(rule)
 def package(tmp_path, monkeypatch):
     """A small package, and a baseline of its own."""
     root = tmp_path / "saengine"
-    for name in ("", "library", "fem", "soil", "rpc", "cli"):
+    for name in ("", "library", "fem", "soil", "actions", "cli"):
         (root / name).mkdir(parents=True, exist_ok=True)
         (root / name / "__init__.py").write_text("", encoding="utf-8")
-    (root / "rpc" / "jobs.py").write_text("", encoding="utf-8")
+    (root / "actions" / "jobs.py").write_text("", encoding="utf-8")
     monkeypatch.setattr(rule, "PACKAGE", root)
     monkeypatch.setattr(rule, "BASELINE", tmp_path / "baseline.json")
     monkeypatch.setattr(rule.wrong_way, "__defaults__", (root,))
@@ -47,9 +47,9 @@ def test_owner_takes_the_longest_prefix():
 
 def test_finds_every_form_of_import(package):
     write(package, "soil/a.py", "def f():\n    from saengine.fem import x\n")
-    write(package, "soil/b.py", "from ..rpc import jobs\n")
+    write(package, "soil/b.py", "from ..actions import jobs\n")
     write(package, "soil/c.py", "import saengine.fem\nfrom saengine import library\n")
-    assert rule.wrong_way() == {"soil.a -> fem", "soil.b -> rpc.jobs", "soil.c -> fem"}
+    assert rule.wrong_way() == {"soil.a -> fem", "soil.b -> actions.jobs", "soil.c -> fem"}
 
 
 def test_shared_code_and_tools(package):

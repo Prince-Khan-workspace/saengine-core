@@ -42,13 +42,20 @@ class InUse(StoreError):
     code = "in-use"
 
 
+class OtherProtocol(StoreError):
+    """The programs that have the project open speak another version of the store's messages."""
+
+    code = "other-protocol"
+
+
 class BadRequest(StoreError):
     """A path outside the project, or a request that is not understood."""
 
     code = "bad-request"
 
 
-_BY_CODE = {c.code: c for c in (StoreError, Conflict, NewerFormat, WriteLocked, InUse, BadRequest)}
+_KINDS = (StoreError, Conflict, NewerFormat, WriteLocked, InUse, OtherProtocol, BadRequest)
+_BY_CODE = {c.code: c for c in _KINDS}
 
 
 def from_json(error: dict[str, Any]) -> StoreError:

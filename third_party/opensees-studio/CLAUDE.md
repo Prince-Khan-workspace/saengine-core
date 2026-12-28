@@ -132,16 +132,17 @@ These are non-obvious things that are easy to break if you don't know:
 
 ## Dependency split
 
-`pyproject.toml` separates dependencies into two tiers:
+`pyproject.toml` separates dependencies into three tiers:
 
-- **Base** (`pip install -e .`): `pydantic`, `numpy`, `h5py`, `openseespy`.
+- **Base** (`pip install -e .`): `pydantic`, `numpy`. Enough for `core/`.
+- **Run extra** (`pip install -e ".[run]"`): adds `h5py`, `openseespy`.
   Safe to use headlessly — no Qt, no PyVista, no VTK. Scripts, notebooks,
-  and web backends (e.g. opensees-studio-web) install only this tier.
-- **GUI extra** (`pip install -e ".[gui]"`): adds PySide6, pyvista, pyvistaqt,
+  and web backends (e.g. opensees-studio-web) install only this.
+- **GUI extra** (`pip install -e ".[gui]"`): adds the run extra, PySide6, pyvista, pyvistaqt,
   vtk, pyqtgraph, imageio. Required to launch the desktop app.
 
 Desktop dev: `pip install -e ".[gui,dev]"`.
-Web / headless: `pip install -e .` (then verify with
+Web / headless: `pip install -e ".[run]"` (then verify with
 `python -c "import sys, opensees_studio.core; assert 'PySide6' not in sys.modules"`).
 
 See `docs/adr/ADR-0002-headless-gui-dep-split.md` for the rationale.

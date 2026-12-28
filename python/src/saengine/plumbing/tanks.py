@@ -116,6 +116,7 @@ from saengine.design.bars import diameters as bar_diameters
 from saengine.design.rc import EPS_CU, PHI_SHEAR, STEEL_E, bar_area, beta1
 from saengine.design.rc import phi_strength as phi_axial_flexure  # alpha 9 C5b
 from saengine.design.slab import min_steel_ratio, one_way_shear, wood_armer
+from saengine.ground.lateral_pressure import Soil, soil_column
 from saengine.plumbing.tanks_model import (
     M11,
     M12,
@@ -138,7 +139,6 @@ from saengine.plumbing.tanks_model import (
     run_tank,
 )
 from saengine.services import code_pack, plumbing_tables
-from saengine.substructure.earth_pressure import Soil, soil_column
 
 GAMMA_W = 9.81  # kN/m³
 # The code values of the design (cover by exposure and f'c, the minimum wall steel, the bar
@@ -419,7 +419,7 @@ def tank_spec(tank: dict[str, Any], context: TankContext) -> TankSpec:
 
 def soil_of(spec: TankSpec, context: TankContext) -> Soil:
     """The soil round a ground tank, from the shared earth-pressure engine
-    (:func:`saengine.substructure.earth_pressure.soil_column`)."""
+    (:func:`saengine.ground.lateral_pressure.soil_column`)."""
     o = context.options
     return soil_column(
         context.profiles or [],

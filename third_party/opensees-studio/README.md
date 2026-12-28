@@ -173,10 +173,11 @@ pip install -e ".[gui,dev]"
 **Headless / web reuse** (core + services only, no Qt pulled in):
 
 ```bash
-pip install -e .
+pip install -e ".[run]"
 ```
 
-This installs only the headless base set (pydantic, numpy, h5py, openseespy).
+This installs only the headless set (pydantic, numpy, h5py, openseespy).
+`pip install -e .` leaves out h5py and openseespy, for `opensees_studio.core` alone.
 It is the correct install for web backends, scripts, and Jupyter notebooks that
 reuse `opensees_studio.core` or `opensees_studio.services` without the GUI.
 

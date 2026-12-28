@@ -1025,7 +1025,7 @@ def project_life_safety(
     from pathlib import Path
 
     from saengine.fire.report import _load, _read
-    from saengine.plumbing.project import finite
+    from saengine.jsonable import finite
 
     try:
         loaded = _load(project_root, mep_text)

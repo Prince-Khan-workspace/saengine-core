@@ -682,13 +682,16 @@ def export_project(
     statuses: Mapping[str, Any] | None = None,
     saengine_version: str | None = None,
     created: datetime | str | None = None,
+    program: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     """Archive the project at ``root`` into ``out_path`` (a ``.civil`` file, replaced if it
     exists): ``{"path", "size", "files": count, "skipped": [{"path", "reason"}], "problems"}``.
 
     ``statuses`` (part id -> anything JSON-ready, e.g. the sidebar's part status) is recorded as
     each part's ``status``; ``saengine_version`` (default: the backend's version) and ``created``
-    (default: now) go into the manifest. Raises :class:`ArchiveError` if ``root`` is not a
+    (default: now) go into the manifest, and so does ``program``, the ``{name, version}`` of the
+    program that writes it: archives are compared by the backend's version, never by the
+    program's. Raises :class:`ArchiveError` if ``root`` is not a
     project (no ``.saengine`` file)."""
     root = Path(root)
     out = Path(out_path)
@@ -791,6 +794,7 @@ def export_project(
         manifest: dict[str, Any] = {
             "format": FORMAT,
             "saengineVersion": saengine_version or saengine.__version__,
+            **({"program": dict(program)} if program else {}),
             "created": _iso(created),
             "project": {"name": name or root.name, "file": manifest_file.name},
             "parts": parts,
@@ -878,6 +882,13 @@ def _check(
         return None, problems, {}
     current = current_version or saengine.__version__
     made_with = str(manifest.get("saengineVersion") or "an unknown version")
+    # A program with a version of its own is named too; the versions compared are the core's.
+    program = manifest.get("program")
+    if isinstance(program, dict) and program.get("name"):
+        maker = f"{program['name']} {program.get('version') or ''}".strip()
+        maker = f"{maker} (core {made_with})"
+    else:
+        maker = f"SAEngine {made_with}"
     fmt = str(manifest.get("format") or "")
     name, _, major = fmt.partition("/")
     if name != FORMAT_NAME or not major.isdigit():
@@ -887,7 +898,7 @@ def _check(
         problems.append(
             _problem(
                 "newer-format",
-                f"made with SAEngine {made_with}, newer than this one ({current}): its archive "
+                f"made with {maker}, newer than this one ({current}): its archive "
                 f"format {fmt} is newer than {FORMAT}. Update SAEngine to open it.",
             )
         )
@@ -896,7 +907,7 @@ def _check(
         problems.append(
             _problem(
                 "newer-version",
-                f"made with SAEngine {made_with}, newer than this one ({current}): parts it "
+                f"made with {maker}, newer than this one ({current}): parts it "
                 "changed may not open until SAEngine is updated.",
                 None,
                 "warning",

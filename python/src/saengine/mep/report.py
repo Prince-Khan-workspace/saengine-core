@@ -131,8 +131,8 @@ def _analysis(project: _Project, out_dir: Path) -> tuple[openings.Analysis | Non
 
 def _fem_current(project: _Project, mep_text: str | None) -> bool:
     """Whether 08 FEM's analysis model was derived from the MEP file as it is now."""
-    from saengine.fem.derive import mep_stamp
     from saengine.pipeline.status import fem_recorded_sources
+    from saengine.project.stamps import mep_stamp
 
     if mep_text is None:
         try:

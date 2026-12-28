@@ -40,6 +40,7 @@ OWNERS = {
     "ground": SHARED,
     "i18n": SHARED,
     "jobs": SHARED,
+    "jsonable": SHARED,
     "library": SHARED,
     "project": SHARED,
     "services": SHARED,
@@ -54,7 +55,15 @@ OWNERS = {
     "automation": "hub",
     "office": "hub",
     "pipeline": "hub",
-    "rpc": "hub",
+    "rpc": SHARED,  # the server and the methods every program has
+    "rpc.programs.soil": "soil",
+    # The other programs' methods, together until each has a file of its own in rpc/programs.
+    "rpc.programs.rest": "hub",
+    "rpc.handlers": "hub",
+    "rpc.office": "hub",
+    "rpc.u3_handlers": "hub",
+    "rpc.u6d_handlers": "hub",
+    "rpc.u6e_handlers": "hub",
     "gis": "soil",
     "soil": "soil",
     "bim": "bim",
@@ -81,7 +90,7 @@ OWNERS = {
     "features.bim_": "bim",
     "features.boq_": "boq",
     "features.documents_": "drawings",
-    "features.export": "drawings",
+    "features.export": SHARED,  # writes the registry itself
     "features.exports_": "drawings",
     "features.fem_": "fem",
     "features.design_results": "fem",
@@ -113,6 +122,8 @@ OWNERS = {
     "features.soil": "soil",
     "features.soil_": "soil",
     "features.studies_": "fem",
+    "features.studies_common": SHARED,
+    "features.studies_site": "soil",
 }
 
 

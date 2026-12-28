@@ -20,15 +20,29 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import threading
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from pydantic import TypeAdapter
-from sectionproperties.analysis.section import Section
-from sectionproperties.pre.geometry import Geometry
-from sectionproperties.pre.library import primitive_sections, steel_sections
 
 from saengine.library import objects as o
+
+if TYPE_CHECKING:
+    from sectionproperties.pre.geometry import Geometry
+
+_IMPORTING = threading.Lock()
+
+
+def _load_sectionproperties() -> None:
+    """The first import of sectionproperties, when a section is first worked out: a program that
+    only reads the projects' files starts without it. One thread at a time, as two of the engine's
+    workers importing it at once can meet a half-initialised module."""
+    with _IMPORTING:
+        import sectionproperties.analysis.section
+        import sectionproperties.pre.library  # noqa: F401
+
 
 # Polygon sides for circles: a 64-gon underestimates a circle's area by ~0.16 % and its
 # moment of inertia by ~0.32 %.
@@ -46,6 +60,9 @@ class SectionProperties:
 
 
 def profile_geometry(profile: o.Profile) -> Geometry:
+    _load_sectionproperties()
+    from sectionproperties.pre.library import primitive_sections, steel_sections
+
     match profile:
         case o.RectangleProfile():
             return primitive_sections.rectangular_section(d=profile.yDim, b=profile.xDim)
@@ -232,6 +249,9 @@ _PROFILE = TypeAdapter(o.Profile)
 
 def _solve(key: str) -> SectionProperties:
     """Meshes and solves the profile of ``key`` (:func:`profile_key`)."""
+    _load_sectionproperties()
+    from sectionproperties.analysis.section import Section
+
     data = json.loads(key)
     if "designed" in data:
         from saengine.library import section_designer

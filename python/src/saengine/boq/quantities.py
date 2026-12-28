@@ -89,6 +89,8 @@ from saengine.library.quantity_rules import (
 )
 from saengine.library.sections import profile_geometry
 from saengine.library.substructure import Substructure
+from saengine.project.stamps import bill_json as js_json  # noqa: F401 - its former place
+from saengine.project.stamps import materials_stamp
 
 SCHEMA_ID = "saengine.boq/1"
 
@@ -3239,63 +3241,6 @@ def used_materials(library: MaterialLibrary, texts: list[str | None]) -> set[str
         if m.id in named and m.masonry is not None and m.masonry.mortar:
             named.add(m.masonry.mortar)
     return named
-
-
-def js_json(value: Any) -> str:
-    """``value`` as JavaScript's ``JSON.stringify`` writes it (no spaces; numbers as JavaScript
-    prints them), so the workbench stamps the same text (``boqMaterialsStamp``)."""
-    if value is None or isinstance(value, bool):
-        return json.dumps(value)
-    if isinstance(value, int):
-        return str(value)
-    if isinstance(value, float):
-        return _js_number(value)
-    if isinstance(value, str):
-        return json.dumps(value, ensure_ascii=False)
-    if isinstance(value, list):
-        return "[" + ",".join(js_json(v) for v in value) + "]"
-    return "{" + ",".join(f"{js_json(str(k))}:{js_json(v)}" for k, v in value.items()) + "}"
-
-
-def _js_number(x: float) -> str:
-    """A float as JavaScript's ``Number.prototype.toString`` prints it (ECMA-262 Number::toString:
-    the shortest round-trip digits, positional from 1e-6 up to 1e21, exponential beyond)."""
-    if not math.isfinite(x):
-        return "null"
-    if x == 0:
-        return "0"
-    from decimal import Decimal
-
-    sign = "-" if x < 0 else ""
-    digits_t = Decimal(repr(abs(x))).normalize().as_tuple()
-    digits = "".join(map(str, digits_t.digits))
-    k = len(digits)
-    n = k + int(digits_t.exponent)  # the decimal point after n digits
-    if k <= n <= 21:
-        out = digits + "0" * (n - k)
-    elif 0 < n <= 21:
-        out = digits[:n] + "." + digits[n:]
-    elif -6 < n <= 0:
-        out = "0." + "0" * (-n) + digits
-    else:
-        e = n - 1
-        mantissa = digits[0] + ("." + digits[1:] if k > 1 else "")
-        out = f"{mantissa}e{'+' if e >= 0 else '-'}{abs(e)}"
-    return sign + out
-
-
-def materials_stamp(materials_text: str, ids: set[str]) -> str:
-    """The stamp of the entries of ``ids`` in ``03 Materials/materials.json`` (in the file's
-    order; the workbench computes the same, ``boqMaterialsStamp`` in partSources.ts)."""
-    try:
-        entries = [
-            m
-            for m in json.loads(materials_text).get("materials", [])
-            if isinstance(m, dict) and m.get("id") in ids
-        ]
-    except (ValueError, AttributeError):
-        return source_stamp(materials_text)
-    return source_stamp(js_json({"ids": sorted(ids), "materials": entries}))
 
 
 def _with_bar_schedule(

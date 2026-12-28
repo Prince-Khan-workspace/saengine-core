@@ -19,7 +19,6 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from saengine.fem.derive import code_tables_of, mep_stamp, objects_stamp
 from saengine.library.bim import source_stamp
 from saengine.project.folder import (
     ALL_PARTS,
@@ -29,6 +28,14 @@ from saengine.project.folder import (
     Project,
     read_text,
     write_text,
+)
+from saengine.project.stamps import (
+    CODE_TABLES_KEY,
+    code_settings_stamp,
+    code_tables_of,
+    materials_stamp,
+    mep_stamp,
+    objects_stamp,
 )
 from saengine.structural.model_basics import settings_stamp
 
@@ -125,8 +132,6 @@ def boq_source_stamp(part: str, text: str, document: Any = None) -> str:
     source = document.get("source") if isinstance(document, dict) else None
     ids = source.get("materialIds") if isinstance(source, dict) else None
     if part == "materials" and isinstance(ids, list):
-        from saengine.boq.quantities import materials_stamp
-
         return materials_stamp(text, {str(i) for i in ids})
     return source_stamp(text)
 
@@ -193,8 +198,8 @@ def fem_source_changed(
     model recorded ``recorded``. The settings count without the project's details and title
     block (``settings_stamp``); a model derived before that recorded the whole file's stamp,
     which is still current while the file is unchanged. ``code_tables``: the code pack tables
-    the model's derivation read (``saengine.fem.derive.code_tables_of``): the settings' overrides
-    of other tables do not count."""
+    the model's derivation read (``saengine.project.stamps.code_tables_of``): the settings'
+    overrides of other tables do not count."""
     text = texts.get(part)
     if text is None:
         return True
@@ -348,9 +353,7 @@ def _plumbing_count(document: dict[str, Any]) -> int:
 def _sources_unchanged(texts: dict[str, str | None], source: dict[str, Any]) -> bool:
     """``sourcesUnchanged`` of partStatus.ts. R3: a source recording ``codeTables`` (the code
     pack tables its checks read, comma separated) stamps the settings without the overrides of
-    other tables (:func:`saengine.fem.derive.code_settings_stamp`)."""
-    from saengine.fem.derive import CODE_TABLES_KEY, code_settings_stamp
-
+    other tables (:func:`saengine.project.stamps.code_settings_stamp`)."""
     recorded_tables = source.get(CODE_TABLES_KEY)
     tables = (
         frozenset(t for t in recorded_tables.split(",") if t and t != "-")

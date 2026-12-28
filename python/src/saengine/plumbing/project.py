@@ -22,6 +22,7 @@ import math
 from pathlib import Path
 from typing import Any
 
+from saengine.jsonable import finite
 from saengine.library.mep import MEP_FILE, MepModel, parse
 
 #: Where the tank designs are kept between runs (beside the MEP summary).
@@ -34,22 +35,6 @@ BIM_FILE = "06 BIM/bim.json"
 SETTINGS_FILE = "02 Project Settings/project-settings.json"
 #: Version of the cached design entries: a change to the design invalidates them.
 DESIGN_CACHE_VERSION = 4
-
-
-def finite(value: Any) -> Any:
-    """``value`` as JSON the workbench can parse: non-finite floats become None (P1 writes
-    infinite utilisations where a capacity is zero), numpy scalars Python numbers, tuples
-    lists."""
-    if isinstance(value, float):
-        return value if math.isfinite(value) else None
-    if isinstance(value, dict):
-        return {str(k): finite(v) for k, v in value.items()}
-    if isinstance(value, list | tuple):
-        return [finite(v) for v in value]
-    item = getattr(value, "item", None)
-    if callable(item) and type(value).__module__ == "numpy":
-        return finite(item())
-    return value
 
 
 def _stamp(text: str | None) -> str:

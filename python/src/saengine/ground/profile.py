@@ -603,3 +603,11 @@ class Profile:
 
     def to_json(self) -> list[dict[str, Any]]:
         return [p.to_json() for p in self.spt]
+
+
+def nearest_profile(profiles: list[Profile], x_mm: float, y_mm: float) -> tuple[Profile, float]:
+    """The borehole nearest to a plan point (mm) and its distance [mm]."""
+    if not profiles:
+        raise ValueError("the soil report has no boreholes")
+    best = min(profiles, key=lambda p: math.hypot(p.x * 1e3 - x_mm, p.y * 1e3 - y_mm))
+    return best, math.hypot(best.x * 1e3 - x_mm, best.y * 1e3 - y_mm)

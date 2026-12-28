@@ -56,7 +56,8 @@ def start_service(root: str | Path, linger: float | None = None, direct: bool = 
 
 
 def _connect(root: Path, hello: dict[str, Any]) -> tuple[Line, dict[str, Any]] | None:
-    """A connection to the running service of ``root``, or None when none answers."""
+    """A connection to the running service of ``root``, or None when none answers. Raises the
+    service's reason when it refuses this program."""
     found = holder(root)
     if found.get("host") != socket.gethostname() or not isinstance(found.get("port"), int):
         return None
@@ -74,6 +75,8 @@ def _connect(root: Path, hello: dict[str, Any]) -> tuple[Line, dict[str, Any]] |
         answer = None
     if not answer or not isinstance(answer.get("result"), dict):
         line.close()
+        if answer and isinstance(answer.get("error"), dict):
+            raise from_json(answer["error"])
         return None
     return line, answer["result"]
 

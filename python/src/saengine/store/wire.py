@@ -12,6 +12,8 @@ import socket
 import threading
 from typing import Any
 
+#: Raised only by a change an older program cannot live with, never by an addition
+#: (docs/project-store.md, "Versions").
 PROTOCOL = 1
 #: The longest message taken; a longer one is not a project file.
 LIMIT = 1 << 30

@@ -20,20 +20,26 @@ classifiers = [
     "Operating System :: OS Independent",
 ]
 dependencies = [
-    # ── Headless base (core + services, no Qt required) ──────────────────────
+    # ── Headless base (opensees_studio.core, no Qt required) ─────────────────
     "pydantic>=2.5",
     "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+# ── Running analyses and reading their results (services, opensees_studio.run) ──
+# Apart from the base, so a program that needs only the core (ground motions,
+# spectra) installs neither OpenSees nor HDF5.
+run = [
     "h5py>=3.10",
     "openseespy==3.8.0.0",
     "openseespywin==3.8.0.0 ; sys_platform == 'win32'",
 ]
-
-[project.optional-dependencies]
 # ── GUI / visualization stack (desktop app only) ──────────────────────────
 # Install with: pip install -e ".[gui]"   (desktop)
 #               pip install -e ".[gui,dev]"  (desktop + dev tools)
-# Headless / web reuse: pip install -e .   (base only, no Qt pulled in)
+# Headless / web reuse: pip install -e ".[run]"   (no Qt pulled in)
 gui = [
+    "opensees-studio[run]",
     "PySide6>=6.6",
     "pyvista>=0.43",
     "pyvistaqt>=0.11",

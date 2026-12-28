@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from saengine.store.errors import BadRequest, StoreError
+from saengine.store.errors import BadRequest, OtherProtocol, StoreError
 from saengine.store.files import ABSENT, ANY, Change, FileState, ProjectFiles
 from saengine.store.lock import ProjectLock
 from saengine.store.wire import PROTOCOL, Line, pack, unpack
@@ -133,6 +133,12 @@ class Service:
         if not same:
             return line.close()
         if not hmac.compare_digest(str(hello.get("token")).encode(), self._token.encode()):
+            return line.close()
+        if hello.get("protocol") != PROTOCOL:
+            try:
+                line.send({"id": first.get("id"), "error": _other_protocol(hello).to_json()})
+            except OSError:
+                pass
             return line.close()
         sock.settimeout(None)
         with self._guard:
@@ -257,6 +263,15 @@ class Service:
                     self._note(state)
             if changed:
                 self._announce(changed, None)
+
+
+def _other_protocol(hello: dict[str, Any]) -> OtherProtocol:
+    name = str(hello.get("program") or "This program")
+    return OtherProtocol(
+        f"{name} and the program that opened this project first are too far apart in version to "
+        f"save together (project store {hello.get('protocol')} and {PROTOCOL}). Update both, or "
+        "close the other programs that have the project open. Nothing was saved."
+    )
 
 
 def _base(base: Any) -> str | tuple[int, int]:

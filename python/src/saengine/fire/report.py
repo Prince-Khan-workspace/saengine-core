@@ -1279,8 +1279,9 @@ def design_fire_tanks(root: str | Path, mep: MepModel, materials_text: str | Non
     """The designs of ``fire.tanks`` (:func:`saengine.plumbing.tanks.design_tank`), cached in
     :data:`DESIGNS_FILE` by the tank, its materials, the soil report and the options (apart from
     the plumbing tanks' cache); ``{id, kind, error}`` for one that cannot be designed yet."""
+    from saengine.jsonable import finite
     from saengine.library.materials import MaterialLibrary
-    from saengine.plumbing.project import _design_key, finite, tank_stamp
+    from saengine.plumbing.project import _design_key, tank_stamp
     from saengine.plumbing.tanks import TankContext, design_tank
 
     fire = mep.fire
@@ -1392,7 +1393,8 @@ def fire_report(project_root: str | Path, mep_text: str | None = None, *,
                 designs: bool = True) -> dict[str, Any]:  # fmt: skip
     """The fire report of a project (``mep_text``: unsaved ``07 MEP/mep.json``). Never raises:
     ``{problems}`` when 07 MEP cannot be read. JSON-safe (no infinities)."""
-    from saengine.plumbing.project import finite, missing_sleeves
+    from saengine.jsonable import finite
+    from saengine.plumbing.project import missing_sleeves
     from saengine.services.rooms import room_inputs
 
     try:

@@ -479,6 +479,19 @@ def test_newer_saengine_version_warns_and_older_imports(sample: Path, tmp_path: 
     assert import_project(older, tmp_path / "b", current_version="0.0.34")["problems"] == []
 
 
+def test_a_programs_own_version_is_not_compared(sample: Path, tmp_path: Path) -> None:
+    soil = {"name": "SAEngine Soil", "version": "3.1.0"}
+    archive = tmp_path / "soil.civil"
+    export_project(sample, archive, created=CREATED, saengine_version="0.0.34", program=soil)
+    report = inspect_archive(archive, current_version="0.0.34")
+    assert report["manifest"]["program"] == soil
+    assert report["manifest"]["saengineVersion"] == "0.0.34"
+    assert report["problems"] == []
+    warning = inspect_archive(archive, current_version="0.0.33")["problems"][0]
+    assert warning["code"] == "newer-version"
+    assert warning["message"].startswith("made with SAEngine Soil 3.1.0 (core 0.0.34), newer than")
+
+
 def test_other_archives_are_not_projects(tmp_path: Path) -> None:
     text = tmp_path / "notes.civil"
     text.write_text("not a zip", encoding="utf-8")
