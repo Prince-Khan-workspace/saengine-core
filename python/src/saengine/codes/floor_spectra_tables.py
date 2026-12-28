@@ -1,6 +1,6 @@
 """Table model of floor (in-structure) response spectra (alpha 9 L5): ``floorSpectra``.
 
-Read by :mod:`saengine.fem.floor_spectra`; this module holds no numbers:
+Read by :mod:`saengine.structural.floor_spectra`; this module holds no numbers:
 
 - ``methods``: the methods the pack allows, the first its default: ``timeHistory`` (the floor
   acceleration histories of the run's time-history cases through damped oscillators) and

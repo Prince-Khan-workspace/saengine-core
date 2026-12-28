@@ -23,11 +23,11 @@ the values marked there as unsure must be checked before the pack is used for de
 | `locations`, `zoneCoefficients` | EN 1998-1 Sec 3.2.1, EN 1991-1-4 Sec 4.2 | No towns (National Annex maps): Location Custom with agR as Z and vb,0 as V; bands of agR for the category of the seismic action |
 
 The pack chooses these generic methods of SAEngine by id (other packs may choose them too):
-`seismic.designSpectrum.method: "behaviourFactor"` (`saengine.fem.spectra`),
+`seismic.designSpectrum.method: "behaviourFactor"` (`saengine.structural.spectra`),
 `seismic.lateralForce`, `seismic.driftAmplification: "displacementFactor"`,
 `seismic.stability.method: "designDrift"`, `wind.method: "peakVelocityPressure"`
-(`saengine.fem.peak_velocity_pressure`), `liveReduction.method: "areaAndStoreys"` and the
-`snow` table (`saengine.fem.snow_load`).
+(`saengine.structural.peak_velocity_pressure`), `liveReduction.method: "areaAndStoreys"` and the
+`snow` table (`saengine.structural.snow_load`).
 
 ## Concrete and foundations (version 0.2, alpha 9 track C5)
 

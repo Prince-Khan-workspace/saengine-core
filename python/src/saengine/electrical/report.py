@@ -23,7 +23,6 @@ import re
 from pathlib import Path
 from typing import Any
 
-from saengine.electrical import tables as T
 from saengine.electrical.demand import demand as compute_demand
 from saengine.electrical.demand import story_order
 from saengine.electrical.lightning import lightning_protection
@@ -58,8 +57,9 @@ from saengine.electrical.supply import (
     ups,
 )
 from saengine.library.mep import MEP_FILE, Lightning, MepModel, parse
-from saengine.mep import code_pack
-from saengine.plumbing.building import Building
+from saengine.services import code_pack
+from saengine.services import electrical_tables as T
+from saengine.services.building import Building
 
 _WORDS = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")
 
@@ -694,7 +694,7 @@ def service_loads(
 
     Returns (hvac loads or None, extra loads, notes); never raises."""
     from saengine.electrical.demand import hvac_loads
-    from saengine.plumbing.building import Building
+    from saengine.services.building import Building
 
     mep, notes = loaded["mep"], []
     hvac: list[dict[str, Any]] | None = None
@@ -754,7 +754,7 @@ def electrical_report(
         hvac = own_hvac if hvac is None else hvac
         extra = own_extra if extra is None else extra
     try:
-        from saengine.mep.rooms import read_room_inputs
+        from saengine.services.rooms import read_room_inputs
 
         room_inputs, room_problem = read_room_inputs(project_root, loaded["mep"].plumbing)
     except Exception:  # noqa: BLE001

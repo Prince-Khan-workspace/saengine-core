@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from saengine.fire import tables as T
+from saengine.services import fire_tables as T
 
 
 def schedule_size(heads: int, hazard: str, material: str = "steel") -> int | None:
@@ -136,7 +136,7 @@ def place_room_sprinklers(
     Satisfies max area per head, max spacing between heads, and max wall distance
     (half the spacing, Table 4.4.7 / NFPA 13 / EN 12845).
     """
-    from saengine.mep.rooms import room_grid
+    from saengine.services.rooms import room_grid
 
     default_cover, default_spacing = coverage(hazard, ceiling)
     cover = float(max_area if max_area is not None else default_cover)
@@ -178,7 +178,7 @@ def layout_story_sprinklers(
 ) -> dict[str, Any]:
     """Place individual sprinkler heads per room and route branch lines + cross main from the
     riser using RoomGraph, sizing every segment by the code pack's pipe schedule."""
-    from saengine.mep.routing import RoomGraph, RoomPlace, path_length
+    from saengine.services.routing import RoomGraph, RoomPlace, path_length
 
     targets: list[tuple[str | None, Any]] = (
         [(r.id, r.net) for r in rooms_on_story]

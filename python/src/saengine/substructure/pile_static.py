@@ -17,7 +17,7 @@ ground:
   taken at the critical depth (this many diameters by density) where the depth is greater;
 - bored piles: ``boredSkin`` × fs and ``boredBase`` × fb of a driven pile, except drilled
   shafts (wider than ``minDiameter``), which take the drilled-shaft unit values of Part 1
-  (:func:`saengine.soil.piles.bored`) with the pile's L/Db, the N60 over ``sandBaseDepth`` Db
+  (:func:`saengine.ground.piles.bored`) with the pile's L/Db, the N60 over ``sandBaseDepth`` Db
   below the base, the large-base reductions and the shaft's construction method.
 
 Group rules of drilled shafts (:func:`zeta`, :func:`punching_base`): the reduction ζ of each
@@ -31,8 +31,8 @@ import math
 from statistics import fmean
 from typing import Any
 
-from saengine.soil import piles as soil_piles
-from saengine.soil.profile import Profile, SoilLayer
+from saengine.ground import piles as soil_piles
+from saengine.ground.profile import Profile, SoilLayer
 
 
 def rules() -> Any | None:

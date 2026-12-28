@@ -13,7 +13,7 @@ The stiffness matrices are assembled here, sparse:
 - elastic frames (``ElasticBeamColumn`` on an ``ElasticSection``): the 3D beam stiffness and the
   consistent geometric stiffness (Przemieniecki, "Theory of Matrix Structural Analysis", 1968,
   Sec 15.2), with the torsional term N Ip / (A L), local axes as the runner builds them
-  (:func:`saengine.fem.second_order._frame_axes`);
+  (:func:`saengine.structural.second_order._frame_axes`);
 - trusses (``Truss``, ``CorotTruss`` on an elastic material): axial stiffness and N / L;
 - zero-length links (``ZeroLength`` on ``Elastic`` materials, such as the pinned ends'
   ``<member>/pin``): springs along the global axes;
@@ -159,7 +159,7 @@ def _rotation(axes: np.ndarray) -> np.ndarray:
 
 def frames_of(project: dict[str, Any]) -> tuple[dict[int, _Frame], dict[str, int]]:
     """The model's elastic frames and trusses, and the counts of the elements left out."""
-    from saengine.fem.second_order import _frame_axes
+    from saengine.structural.second_order import _frame_axes
 
     coords = {n["id"]: np.asarray(n["coords"], dtype=float) for n in project.get("nodes", [])}
     sections = {s["id"]: s for s in project.get("sections", [])}

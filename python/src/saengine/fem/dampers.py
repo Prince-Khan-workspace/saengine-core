@@ -582,7 +582,7 @@ def apply_dampers(
 ) -> tuple[dict[str, Any], list[str]]:
     """The damper design of the derived ``project`` (its earthquake cases and spectra scaled
     in place, module notes): the summary for ``08 FEM/dampers.json`` and the notes."""
-    from saengine.fem import loads as fl
+    from saengine.structural import loads as fl
 
     notes: list[str] = []
     base: dict[str, Any] = {

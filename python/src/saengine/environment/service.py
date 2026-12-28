@@ -82,8 +82,8 @@ def _inputs(project_root: str) -> dict[str, Any]:
     from shapely.geometry import Polygon
 
     from saengine.environment.solar import Massing, Prism, building_massing
+    from saengine.ground.report import parse as parse_soil
     from saengine.library.bim import BuildingModel
-    from saengine.soil.report import parse as parse_soil
 
     root = Path(project_root)
     settings = EnvironmentSettings.model_validate_json(_read(root, ENVIRONMENT_FILE) or "{}")
@@ -92,7 +92,7 @@ def _inputs(project_root: str) -> dict[str, Any]:
     # and a report with errors elsewhere (a borehole) still gives its site.
     report = parse_soil(soil) if soil else None
     if isinstance(report, list):
-        from saengine.soil.report import parse_boreholes
+        from saengine.ground.report import parse_boreholes
 
         report = parse_boreholes(soil or "")[0]
     site = report.site if report is not None else None

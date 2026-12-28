@@ -92,7 +92,7 @@ def simple_moments(x: np.ndarray, spans: list[float], w: float) -> np.ndarray:
 
 def creep_factor(bridge: Any, materials: Any, notes: list[str]) -> float | None:
     """1 - e^-φ for the girder loaded at the continuity age; None without a creep model."""
-    from saengine.fem import concrete_time
+    from saengine.structural import concrete_time
 
     s = bridge.stages
     g = bridge.girder

@@ -6,7 +6,7 @@ and 6.3 and GB 50010-2010 11.1-11.7 give them).
 A pack opts in with ``seismic.gradeDesign`` (empty in every other pack: nothing here runs and
 the design is unchanged).
 
-- **The grade** (:func:`set_context`): :func:`saengine.fem.two_level_seismic.seismic_grade` of
+- **The grade** (:func:`set_context`): :func:`saengine.structural.two_level_seismic.seismic_grade` of
   the project's structural system, the model's height (its highest node above its lowest),
   the site's seismic zone and the occupancy category; none (no zone, a system without a row,
   intensity 6 steel ...) leaves the factors at 1 (γRE still applies).
@@ -92,9 +92,9 @@ def set_context(settings: Any, project: dict[str, Any]) -> dict[str, Any] | None
     if rule() is None:
         _GRADE.set(None)
         return None
-    from saengine.fem.seismic_design import zone_of
-    from saengine.fem.two_level_seismic import seismic_grade
     from saengine.library.settings import derived
+    from saengine.structural.seismic_design import zone_of
+    from saengine.structural.two_level_seismic import seismic_grade
 
     try:
         values = derived(settings)

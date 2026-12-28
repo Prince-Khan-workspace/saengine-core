@@ -515,7 +515,7 @@ class CableNet(_Model):
 
     Its corners lie at z = 0; the edges rise by ``rise`` at the middle of the x edges and fall by
     it at the middle of the y edges. Cables are drawn as members: a tension-only brace type
-    (Part 4) releases the ones a combination compresses (:mod:`saengine.fem.tension_only`);
+    (Part 4) releases the ones a combination compresses (:mod:`saengine.structural.tension_only`);
     prestress and large displacements come with the nonlinear analyses.
     """
 

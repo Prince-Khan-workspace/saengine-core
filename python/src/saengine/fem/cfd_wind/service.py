@@ -265,8 +265,8 @@ def cancel(root: str | Path) -> dict[str, Any]:
 
 def _code_bases(envelope: Envelope, speed: float, exposure: str, importance: float) -> dict:
     """The code's static wind base shear along X and Y [kN] on the envelope (each storey's face
-    from its level's extent, :func:`saengine.fem.loads.wind_levels`)."""
-    from saengine.fem import loads as fl
+    from its level's extent, :func:`saengine.structural.loads.wind_levels`)."""
+    from saengine.structural import loads as fl
 
     rel = envelope.relative_levels
     boxes = []
@@ -293,8 +293,8 @@ def results(root: str | Path) -> dict[str, Any]:
     """``cfd/results`` (and the report): the coefficients with the design storey forces of every
     direction, compared with the code's static wind; ``{"available": False, "reason"}`` before a
     run has finished a direction."""
-    from saengine.fem import loads as fl
     from saengine.library.settings import derived
+    from saengine.structural import loads as fl
 
     root = Path(root)
     data = post.read_results(root / RESULTS)

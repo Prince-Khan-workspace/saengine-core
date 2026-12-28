@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
-from saengine.hvac import tables as T
+from saengine.services import hvac_tables as T
 
 
 @dataclass
@@ -179,7 +179,7 @@ def room_gains(
     lighting_lpd: float | None = None,
 ) -> ZoneGains:
     """The gains of a zone from its story's rooms (``groups``: the rooms by Table 8.2.3 use,
-    :meth:`saengine.mep.rooms.StoryRooms.hvac_groups`), each group with its own use's density,
+    :meth:`saengine.services.rooms.StoryRooms.hvac_groups`), each group with its own use's density,
     lighting, equipment and outdoor air (Rp Pz + Ra Az, or the air changes of a dwelling's
     living areas), added up over the story. Persons of a use without a density (dwellings)
     are the story's plumbing ``population`` shared by area. Occupants, lighting and equipment

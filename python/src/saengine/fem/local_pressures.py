@@ -12,7 +12,7 @@ The method of EN 1991-1-4 7.2 (the pack names the clauses):
 - the net pressure w = qp (cpe - cpi), cpi the more onerous of the pack's (+0.2, -0.3) where
   the openings are not known.
 
-The result has the shape of :func:`saengine.fem.loads.cladding_pressures` (zones with the
+The result has the shape of :func:`saengine.structural.loads.cladding_pressures` (zones with the
 positive and negative pressures) so the derivation and the report show it the same way.
 Units: m, m², kN/m².
 """
@@ -68,7 +68,7 @@ def local_pressures(
     and ``depth`` d along it (the plan's least and largest dimensions give the worst), for the
     loaded area ``area`` [m²] and a parapet ``parapet`` hp [m] high; None without the pack's
     table."""
-    from saengine.fem.peak_velocity_pressure import peak_velocity_pressure
+    from saengine.structural.peak_velocity_pressure import peak_velocity_pressure
 
     rule = rules()
     if rule is None or height <= 0:

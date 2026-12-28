@@ -1,4 +1,4 @@
-"""Slab loads on beams as triangles, trapezoids and other shapes (saengine.fem.slab_load_shapes).
+"""Slab loads on beams as triangles, trapezoids and other shapes (saengine.structural.slab_load_shapes).
 
 Checked by hand against the 45° rule (BNBC 2020 Part 6 Sec 6.5.6.8.1, Figure 6.6.21) and, for
 the beam moments, against the textbook results of a triangular load: fixed-end moment
@@ -12,7 +12,7 @@ from itertools import pairwise
 
 import pytest
 
-from saengine.fem.slab_load_shapes import (
+from saengine.structural.slab_load_shapes import (
     EdgeProfile,
     Piece,
     segment_loads,
@@ -338,7 +338,7 @@ def test_degenerate_outlines_give_no_load() -> None:
 
 
 def test_division_points_cut_a_beam_into_mesh_size_members() -> None:
-    from saengine.fem.slab_load_shapes import division_points
+    from saengine.structural.slab_load_shapes import division_points
 
     points = division_points((0.0, 0.0, 3200.0), (6000.0, 0.0, 3200.0), 500.0)
     assert len(points) == 11
@@ -350,7 +350,7 @@ def test_division_points_cut_a_beam_into_mesh_size_members() -> None:
 def test_division_points_keep_the_joint_zones_whole() -> None:
     """With clearances the end members are at least that long (so the rigid zones of the end
     offsets are not capped at 45 % of a 500 mm piece); the rest is cut to the size."""
-    from saengine.fem.slab_load_shapes import division_points, joint_clearance
+    from saengine.structural.slab_load_shapes import division_points, joint_clearance
 
     clear = joint_clearance(500.0, 0.5)  # a 1000 mm deep column, default factor 0.5
     assert clear == pytest.approx(250.0 / 0.45 * 1.01)

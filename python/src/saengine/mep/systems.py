@@ -9,7 +9,7 @@ connectors derived automatically from run endpoints, risers, equipment and termi
 - Traverses the graph from sources (AHU, chiller, pump, tank, distribution board, transformer,
   generator, fire pump, ...) to form logical systems by classification.
 - Totals airflow [l/s], water flow [l/s], fixture units and electrical load [kW] (reusing
-  :mod:`saengine.hvac.air`, :mod:`saengine.plumbing.demand` and :mod:`saengine.electrical.demand`),
+  :mod:`saengine.hvac.air`, :mod:`saengine.services.plumbing_demand` and :mod:`saengine.electrical.demand`),
   plus critical path length [m].
 - Checks open connectors, unassigned elements, mixed classifications, flow direction conflicts
   and size mismatches, and converts findings to coordination / BCF 3.0 issues.
@@ -33,8 +33,8 @@ from saengine.library.mep import (
     MepModel,
     parse,
 )
-from saengine.mep.geometry import inside, rotated_rectangle
-from saengine.mep.routing import path_length
+from saengine.services.geometry import inside, rotated_rectangle
+from saengine.services.routing import path_length
 
 #: Default snap tolerance between connector points [mm].
 DEFAULT_TOLERANCE = 50.0
@@ -1548,7 +1548,7 @@ def _existing_air_flows(mep: MepModel, building: Any) -> dict[str, float]:
     try:
         from saengine.hvac.air import Project as AirProject
         from saengine.hvac.air import duct_flows, hvac_section, zone_air
-        from saengine.plumbing.building import Building
+        from saengine.services.building import Building
 
         b = Building.of(building)
         proj = AirProject(Path("."), mep, hvac_section(mep, None), bim=building, building=b)
@@ -1643,7 +1643,7 @@ def _system_totals(
                 "sanitary",
             )
         ):
-            from saengine.plumbing.demand import drainage_units, supply_units
+            from saengine.services.plumbing_demand import drainage_units, supply_units
 
             served_stories: set[str] = set()
             for eid in elem_ids:
@@ -1680,7 +1680,7 @@ def _system_totals(
         if leaf_flows:
             water_flow = round(sum(leaf_flows), 3)
         elif fixture_units and fixture_units > 0 and mep.plumbing is not None:
-            from saengine.plumbing.demand import hunter_flow
+            from saengine.services.plumbing_demand import hunter_flow
 
             water_flow = round(
                 hunter_flow(fixture_units, mep.plumbing.supply.flushValves) / 60.0, 3
@@ -1705,7 +1705,7 @@ def _system_totals(
         elif mep.electrical is not None and mep.electrical.stories:
             try:
                 from saengine.electrical.demand import demand as electrical_demand
-                from saengine.plumbing.building import Building
+                from saengine.services.building import Building
 
                 rep = electrical_demand(mep.electrical, Building.of(building), mep)
                 served: set[str] = set()

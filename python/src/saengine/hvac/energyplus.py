@@ -7,7 +7,7 @@ no IDD parser, unlike IDF editing with eppy), runs the sizing periods only (no w
 and reads ``eplusout.sql`` with ``sqlite3``.
 
 The model: one zone per story (:mod:`saengine.hvac.geometry`); the constructions of
-:mod:`saengine.hvac.constructions`; people, lights and equipment at their design levels all
+:mod:`saengine.services.constructions`; people, lights and equipment at their design levels all
 day; outdoor air through an ideal loads air system per conditioned zone
 (``ZoneHVAC:IdealLoadsAirSystem`` with ``DesignSpecification:OutdoorAir`` and a humidistat at
 the inside humidity, so that its cooling includes the ventilation and the latent load); one
@@ -38,10 +38,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from saengine.hvac import tables as T
-from saengine.hvac.constructions import EnvelopeChoice, epjson_objects
 from saengine.hvac.gains import Design, ZoneGains
 from saengine.hvac.geometry import ThermalZone
+from saengine.services import hvac_tables as T
+from saengine.services.constructions import EnvelopeChoice, epjson_objects
 
 VERSION = "26.2"
 ENGINE = "EnergyPlus version 26.2.0"

@@ -12,7 +12,7 @@ network in the project grid (mm, x/y/z), made from:
   elevation, 3D polylines and 3D faces; ezdxf).
 
 Coordinates come in the project grid (in m or mm) or in an EPSG coordinate system, which the site
-point of 01 Soil Report places in the project grid (:class:`saengine.gis.crs.Grid`). Elevations
+point of 01 Soil Report places in the project grid (:class:`saengine.geo.crs.Grid`). Elevations
 become project z by the datum: the survey elevation of project z = 0 (by default the one that puts
 the mean existing ground inside the platform at the platform level, said in the notes).
 
@@ -243,7 +243,7 @@ def to_project(
         )
     from pyproj import Transformer
 
-    from saengine.gis.crs import Grid
+    from saengine.geo.crs import Grid
 
     code = int(match.group(1))
     grid = Grid(site)
@@ -452,7 +452,7 @@ def platform_outline(root: Path, platform: Platform) -> tuple[Any, str]:
     """The platform polygon [mm] (grown by the margin) and what it is."""
     from shapely.geometry import Polygon
 
-    from saengine.gis.plot import plot_ring
+    from saengine.geo.plot import plot_ring
     from saengine.gis.site import building_outline
 
     if platform.outline == "custom":

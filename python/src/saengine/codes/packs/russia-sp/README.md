@@ -27,7 +27,7 @@ drift under wind) is its service combinations with the normative values.
 
 ## Methods by id (the generic SAEngine modules)
 
-- Earthquake `designSpectrum.method: "shapeFactors"` (`fem/spectra.py`, alpha 9 C18): Z = A,
+- Earthquake `designSpectrum.method: "shapeFactors"` (`structural/spectra.py`, alpha 9 C18): Z = A,
   the importance = K0, R = 1/(K1 Kψ), Ch(T) = the soil category's β(T) branches (1 + 15T, 2.5,
   2.5 (Tc/T)^0.5, at least 0.8), the one-point shift of categories I / II / III as the soil
   factor S 0.5 / 1 / 2 (`shapeFactors.soilFactors`, alpha 9 C24; IV takes III with the
@@ -35,7 +35,7 @@ drift under wind) is its service combinations with the normative values.
 - Alpha 9 C25 `seismic.hazardMaps` with `locations.*.mapZones` (`library/settings.py`
   `derived`): the town's zone on the map of the occupancy category (A for I-II, B for III, C for
   IV; a project overrides `seismic.hazardMaps.byOccupancy.III` or `.default`).
-- Alpha 9 C25 `lateralForce.correctionMethod: "linearMode"` (`fem/loads.py`): the static base
+- Alpha 9 C25 `lateralForce.correctionMethod: "linearMode"` (`structural/loads.py`): the static base
   shear × (Σ W h)² / (Σ W Σ W h²), the linear first mode's ηk, with Fi ∝ Wi hi.
 - `modalCombination` `independence` 0.9 (alpha 9 C5c): SRSS, close modes by CQC.
 - Wind `powerLaw` with the exposures' `kzFactor` (k10), `zg` 10 m and `alpha` = 1/α; alpha 9
@@ -59,7 +59,7 @@ drift under wind) is its service combinations with the normative values.
 - Steel `steelLimitState` (`design/steel/limit_state.py`) with `compression.perry` (alpha 9
   C20): SP 16's φ written as Perry constants a2 = 1 - α, a3 = π β on λn = λ̄/π.
 - Alpha 9 C25 `foundations.shallow.designResistance` (method `frictionAngleFactors`,
-  `soil/bearing.py`): R = γc1 γc2 / k (Mγ kz b γ + Mq d γ' + Mc c) of the soil report's founding
+  `ground/bearing.py`): R = γc1 γc2 / k (Mγ kz b γ + Mq d γ' + Mc c) of the soil report's founding
   layer, qa = R - σv, in place of the bearing capacity over the factor of safety.
 
 ## Not covered (falls back to BNBC 2020, named so)

@@ -1,4 +1,4 @@
-"""Pattern live loading (saengine.fem.pattern_live): the arrangements of BNBC 2020 Part 6 Sec
+"""Pattern live loading (saengine.structural.pattern_live): the arrangements of BNBC 2020 Part 6 Sec
 6.1.12.2 on a grid, their combinations, and a 3-span continuous beam solved with OpenSees and
 checked against moment distribution by hand."""
 
@@ -6,15 +6,15 @@ from __future__ import annotations
 
 import pytest
 
-from saengine.fem.combinations import combination_factors, pattern_live_combinations
-from saengine.fem.pattern_live import (
+from saengine.library.settings import LoadCombination
+from saengine.structural.combinations import combination_factors, pattern_live_combinations
+from saengine.structural.pattern_live import (
     Grid,
     centroid,
     grid_lines,
     live_patterns,
     patterns_required,
 )
-from saengine.library.settings import LoadCombination
 
 # The default pack's clauses of the arrangements (concrete.clauses patternAdjacent, patternAlternate),
 # as the code had them before they moved into the pack.

@@ -23,7 +23,7 @@ lines of vertical elements (frames and structural walls). Per level and directio
   collectors take Ω0 Fc (Sec 2.5.5.6.3, p. 625);
 - B12, the connections of irregular buildings (the pack's ``seismic.diaphragmConnections``,
   the default pack's BNBC Sec 1.7.3.8(d)(i) and 2.5.5.6.2): in the categories and with the irregularities it
-  names (:mod:`saengine.fem.irregularity`), the force of each floor-to-wall connection (the
+  names (:mod:`saengine.structural.irregularity`), the force of each floor-to-wall connection (the
   wall's line share R of Fpx) and the collectors not designed for Ω0 go up by
   ``transfer.diaphragm.irregularIncrease`` (+25 %). The connection force is reported per wall
   (kN and kN/m along it) for its design; the projecting wings of a plan with re-entrant
@@ -66,7 +66,7 @@ class _PackClauses(dict):
     }
 
     def __getitem__(self, key: str) -> str:
-        from saengine.fem.seismic_design import clauses
+        from saengine.structural.seismic_design import clauses
 
         return clauses().get(self._KEYS.get(key, key), "")
 
@@ -244,20 +244,20 @@ def diaphragms_of(
     """The diaphragm elements of the design report: ``{"elements", "skipped", "notes"}``, one
     element (``kind`` "diaphragm") per floor with its chord and collector checks and, under
     ``"connections"``, the design force of each floor-to-wall connection. ``irregular``: the
-    building's irregularities (:func:`saengine.fem.irregularity.assess`), for the connection
+    building's irregularities (:func:`saengine.structural.irregularity.assess`), for the connection
     increase of irregular buildings."""
     from shapely.geometry import LineString, Polygon
     from shapely.ops import unary_union
 
     from saengine.design.check import _check
-    from saengine.fem.seismic_design import (
+    from saengine.library.bim import BeamElement, SlabElement, WallElement
+    from saengine.library.settings import derived
+    from saengine.structural.seismic_design import (
         peak_ground_acceleration,
         seismic_design_category,
         static_storey_forces,
         zone_of,
     )
-    from saengine.library.bim import BeamElement, SlabElement, WallElement
-    from saengine.library.settings import derived
 
     found: dict[str, Any] = {"elements": [], "skipped": [], "notes": []}
     by_case = {axis: static_storey_forces(project, f"E{axis}") for axis in ("X", "Y")}
@@ -404,7 +404,7 @@ def diaphragms_of(
                     + ("; ".join(parts) if parts else "no edge beam or slab")
                     + f", φ = {phi:g} ({CLAUSES['phi']})",
                 )
-                # What the design proposal's chord bars work from (saengine.design.proposal).
+                # What the design proposal's chord bars work from (saengine.fem.proposal).
                 check["chord"] = {
                     "axis": axis,
                     "edge": side,
@@ -558,7 +558,7 @@ def _wall_joint(
 
 
 def _irregularity_label(kind: str) -> str:
-    from saengine.fem.irregularity import label
+    from saengine.structural.irregularity import label
 
     return label(kind)
 

@@ -597,7 +597,7 @@ class _Support:
 def _column_face(col: _Member, direction: Point) -> tuple[str, float]:
     """(face, reach in plan) of a vertical member for a plan ``direction`` from its axis (the
     section turned by its rotation; the profile's x axis is the flange width, its y the
-    depth, as :func:`saengine.fem.end_zones.support_reach` turns it)."""
+    depth, as :func:`saengine.structural.end_zones.support_reach` turns it)."""
     length = math.hypot(*direction) or 1.0
     ux, uy = direction[0] / length, direction[1] / length
     a = math.radians(col.rotation)

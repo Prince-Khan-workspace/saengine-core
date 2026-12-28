@@ -847,8 +847,8 @@ def component_loads(
         return
     from shapely.geometry import Point, Polygon
 
-    from saengine.fem.architecture_loads import LEVEL, ComponentLoad
     from saengine.library.bim import SlabElement
+    from saengine.structural.architecture_loads import LEVEL, ComponentLoad
 
     elevations = {s.id: s.elevation for s in building.stories}
     slabs = [
@@ -955,7 +955,7 @@ def _component_pset_props(ctype: ComponentType, comp: ComponentInstance) -> dict
 
 
 def _build_component_profile(w: Any, ctype: ComponentType, mirrored: bool, name: str) -> Any:
-    from saengine.library.ifc import _SI
+    from saengine.library.ifc_geometry import _SI
 
     if ctype.representation3d == "cylinder":
         profile = w.param_profile("IfcCircleProfileDef")
@@ -986,7 +986,7 @@ def export_components_ifc(
 ) -> None:
     """Export components as IfcFurniture / IfcSanitaryTerminal / IfcFlowTerminal /
     IfcBuildingElementProxy with type & instance property sets."""
-    from saengine.library.ifc import _placement, _rotation
+    from saengine.library.ifc_geometry import _placement, _rotation
 
     types = {t.id: t for t in arch.componentTypes}
     ifc_types: dict[str, Any] = {}

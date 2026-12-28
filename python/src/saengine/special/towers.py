@@ -16,7 +16,7 @@ do):
   round factor (at most 1); ``annexB`` base C1 (1 - C2 ε + ε²); a square tower's wind on its
   diagonal × (base + k ε, at most the cap);
 - F = qz G Cf (Af,flat + Rr Af,round) at the panel's mid-height (qz the pack's velocity pressure
-  at the site, :func:`saengine.fem.loads.velocity_pressure`), shared equally by the panel's
+  at the site, :func:`saengine.structural.loads.velocity_pressure`), shared equally by the panel's
   corner nodes at its two levels;
 - antennas: F = qz G EPA (× the pack's shielding factor) at their elevation, on the corners of
   the nearest level; feed lines and ladders: their area per metre × Ca 1.2 (SAEngine practice).
@@ -88,7 +88,7 @@ class _Coefficients:
     def gust(self) -> float:
         if self.table is not None:
             return float(self.table.gust)
-        from saengine.fem.loads import wind_factor
+        from saengine.structural.loads import wind_factor
 
         return float(wind_factor("gust"))
 
@@ -102,7 +102,7 @@ class _Coefficients:
         """(Cf of the face for flat members, the round member factor Rr)."""
         e = min(max(solidity, 0.0), 1.0)
         if self.table is None:
-            from saengine.fem.open_wind import tower_cf
+            from saengine.structural.open_wind import tower_cf
 
             flat = tower_cf(self.wind, e, section, rounded=False, diagonal=diagonal)
             rounded = tower_cf(self.wind, e, section, rounded=True, diagonal=diagonal)

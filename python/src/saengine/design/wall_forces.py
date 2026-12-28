@@ -36,7 +36,7 @@ only, for the storey shear) to moments and partial sections. Loads applied at th
 cut belong to the part below it (bottom cut: the storey below, or the support; top cut: the
 floor's loads on the wall are in its top cut).
 
-The temperature case's fixed-end forces (:mod:`saengine.fem.thermal`, given as shell stress
+The temperature case's fixed-end forces (:mod:`saengine.structural.thermal`, given as shell stress
 corrections) are turned into nodal forces by ∫ Bᵀ σ dA over each shell (membrane by the
 bilinear or linear shape functions, bending moments as nodal couples ``e3 × (M ∇N)``), which
 reproduces the solver's nodal forces from its own stresses (tested).
@@ -50,15 +50,15 @@ positive (``-F·e1``); ``V2 = F·e2`` (in-plane shear), ``V3 = F·e3`` (out-of-p
 pier ``M3 > 0`` compresses its end-side edge (towards the wall's end) and ``M2 > 0`` its
 ``-e3`` face. Units: kN and kN·m; lengths and elevations in mm.
 
-**Combinations** (:mod:`saengine.fem.combinations`): the cut is linear in the nodal forces, so
+**Combinations** (:mod:`saengine.structural.combinations`): the cut is linear in the nodal forces, so
 each static case's resultant is found once and a combination is the factored sum
-(:func:`saengine.fem.combinations.variants`). A response spectrum combination (envelope parts
+(:func:`saengine.structural.combinations.variants`). A response spectrum combination (envelope parts
 RX, RY, AX, AY) is ``S ± E`` per sign pattern, named ``"<name> [<label>]"`` as the members'
 (the ``frame`` sign groups: P with T, V2 with M3, V3 with M2), with E the pier's own modal
 resultant combined over the modes: for each mode the cut of the modal-force run's shell forces
-(:class:`saengine.fem.seismic_design.SeismicForces`, the static response to ω²·M·u of each
+(:class:`saengine.structural.seismic_design.SeismicForces`, the static response to ω²·M·u of each
 mode), combined by the response spectrum case's rule (CQC or SRSS,
-:func:`saengine.fem.seismic_design.combine`) and scaled (Sec 2.5.9.4), the accidental torsion
+:func:`saengine.structural.seismic_design.combine`) and scaled (Sec 2.5.9.4), the accidental torsion
 cases in absolute value. The default pack's BNBC 2020 Part 6 Sec 2.5.9.4 (p. 635): every response quantity is the
 combination of its modal values; the pier forces are not formed from the shells' combined
 peaks (which have no common sign and would not equilibrate).
@@ -93,7 +93,7 @@ MIN_OPENING = 0.25
 #: Order of a resultant (the frame section forces' order N Vy Vz T My Mz, so the response
 #: spectrum sign patterns of the frames apply: P with T, V2 with M3, V3 with M2).
 COMPONENTS = ("P", "V2", "V3", "T", "M2", "M3")
-#: The ``frame`` sign groups of :data:`saengine.fem.combinations.SIGN_GROUPS`.
+#: The ``frame`` sign groups of :data:`saengine.structural.combinations.SIGN_GROUPS`.
 SIGN_KIND = "frame"
 #: Pier cuts (horizontal) and spandrel cuts (vertical).
 PIER_CUTS = ("bottom", "middle", "top")
@@ -593,12 +593,12 @@ def case_shell_forces(
 ) -> dict[str, dict[int, np.ndarray]]:
     """Each static case's shell nodal forces of the results in ``out_dir``: ``{case code:
     {shell id: (nodes, 6)}}`` [N, N·m, global], the last step, with the temperature case's
-    fixed-end corrections (:mod:`saengine.fem.thermal`, :func:`stress_nodal_forces` of them)."""
+    fixed-end corrections (:mod:`saengine.structural.thermal`, :func:`stress_nodal_forces` of them)."""
     from opensees_studio.services.result_store import load_manifest, load_results
     from opensees_studio.services.results import StaticResults
 
-    from saengine.fem.display import _code
-    from saengine.fem.thermal import load_corrections, shell_force_corrections
+    from saengine.structural.results import _code
+    from saengine.structural.thermal import load_corrections, shell_force_corrections
 
     manifest = load_manifest(out_dir)
     thermal = load_corrections(Path(out_dir).with_suffix(".osmodel"))
@@ -640,7 +640,7 @@ def _envelope(cut: _Cut, seismic: Any) -> dict[str, np.ndarray]:
     """Per envelope part of the response spectrum run (RX, RY, AX, AY) the cut's peak
     resultant [N, N·m, ≥ 0]: each mode's own resultant combined over the modes (CQC/SRSS) and
     scaled; the torsion cases in absolute value."""
-    from saengine.fem.seismic_design import combine
+    from saengine.structural.seismic_design import combine
 
     sizes = {s.id: len(s.nodes) for s, _ in cut.terms}
 
@@ -675,7 +675,7 @@ def _combined(
     signs: str,
     notes: set[str],
 ) -> dict[str, dict[str, float]]:
-    from saengine.fem.combinations import variants
+    from saengine.structural.combinations import variants
 
     static = {case: cut.resultant(lambda i, f=forces: f.get(i)) for case, forces in cases.items()}
     envelope = None
@@ -716,10 +716,10 @@ def wall_forces(
     :class:`saengine.library.bim.BuildingModel` it was derived from, with the openings the
     analysis cut (06 BIM's and, where 07 MEP adds any, :func:`saengine.mep.loads.
     with_mep_openings`'s); ``results``: the results folder, or each static case's shell nodal
-    forces (:func:`case_shell_forces`); ``combinations``: :class:`saengine.fem.combinations.
-    DesignCombination` (e.g. :func:`saengine.fem.combinations.design_combinations`,
+    forces (:func:`case_shell_forces`); ``combinations``: :class:`saengine.structural.combinations.
+    DesignCombination` (e.g. :func:`saengine.structural.combinations.design_combinations`,
     :func:`design_combination_list`); ``seismic``: the response spectrum envelopes
-    (:func:`saengine.fem.seismic_design.load_seismic_forces`), needed by combinations with
+    (:func:`saengine.structural.seismic_design.load_seismic_forces`), needed by combinations with
     envelope parts; ``signs``: their sign patterns ("corners" or "plusMinus", the summary's
     ``signs``); ``min_opening``: the fraction of a storey band's height an opening must reach
     over to split the wall into piers (:data:`MIN_OPENING`; 0: every opening does);
@@ -752,7 +752,7 @@ def wall_forces(
     if seismic is None and any(c.has_envelope for c in combinations):
         notes.append(
             "the response spectrum combinations have no wall forces: the modal-force run "
-            "(saengine.fem.seismic_design) is missing"
+            "(saengine.structural.seismic_design) is missing"
         )
         combinations = [c for c in combinations if not c.has_envelope]
     parts = _parts(project, building, notes, min_opening, ignore)
@@ -864,11 +864,11 @@ def design_combination_list(
 ) -> tuple[list[Any], Any, str]:
     """``(combinations, seismic, signs)`` for :func:`wall_forces`: the project's combinations,
     with EX, EY replaced by the response spectrum combinations when the design uses them and
-    their modal-force run is there (:func:`saengine.fem.combinations.design_combinations`),
-    the run's envelopes (:func:`saengine.fem.seismic_design.load_seismic_forces`) and the
+    their modal-force run is there (:func:`saengine.structural.combinations.design_combinations`),
+    the run's envelopes (:func:`saengine.structural.seismic_design.load_seismic_forces`) and the
     summary's sign patterns."""
-    from saengine.fem import seismic_design
-    from saengine.fem.combinations import design_combinations
+    from saengine.structural import seismic_design
+    from saengine.structural.combinations import design_combinations
 
     summary = None
     seismic = None

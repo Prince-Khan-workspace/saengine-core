@@ -280,7 +280,7 @@
     },
     "TownMap": {
       "additionalProperties": false,
-      "description": "The towns of the code's zone and wind tables with their coordinates: the site map\nsuggests the nearest one's Z and V (D3: they were module constants of ``gis/towns.py``).",
+      "description": "The towns of the code's zone and wind tables with their coordinates: the site map\nsuggests the nearest one's Z and V (D3: they were module constants of ``geo/towns.py``).",
       "properties": {
         "source": {
           "anyOf": [

@@ -155,7 +155,7 @@ def not_covered(what: str) -> str:
 
 def _lump() -> Any:
     """The pack's ``concreteTime.prestress`` lump creep and shrinkage, or None."""
-    from saengine.fem import concrete_time
+    from saengine.structural import concrete_time
 
     found = concrete_time.table()
     return getattr(found, "prestress", None) if found is not None else None
@@ -165,7 +165,7 @@ def creep_coefficient(age: float, post_tensioned: bool = True) -> float:
     """Creep coefficient of the prestress losses for loading at ``age`` [days]: the pack's
     values at its ages of loading, linear on log(age) between them and the nearest outside,
     times the post-tensioned share."""
-    from saengine.fem import concrete_time
+    from saengine.structural import concrete_time
 
     lump = _lump()
     if lump is None:
@@ -178,7 +178,7 @@ def creep_coefficient(age: float, post_tensioned: bool = True) -> float:
 def shrinkage_strain(age: float, post_tensioned: bool = True) -> float:
     """Shrinkage strain of the prestress losses: post-tensioned the pack's value over
     log10(t + 2), t the age at transfer [days]; pretensioned the pack's value."""
-    from saengine.fem import concrete_time
+    from saengine.structural import concrete_time
 
     lump = _lump()
     if lump is None:
@@ -368,7 +368,7 @@ def time_step_long_term_losses(
     transformed factor ``1 + (Aps / Ac) (1 + e² / r²) (Ep / Ee)``.
     """
     from saengine.design.rc_detailing import concrete_modulus
-    from saengine.fem import concrete_time
+    from saengine.structural import concrete_time
 
     rule = getattr(limits(), "timeStep", None)
     if rule is None:
@@ -747,7 +747,7 @@ def modulus_at_stressing(tendon: Any, fc: float) -> float:
 
     if tendon.transferStrength:
         return concrete_modulus(float(tendon.transferStrength))[0]
-    from saengine.fem import concrete_time
+    from saengine.structural import concrete_time
 
     try:
         share = concrete_time.strength_share(float(getattr(tendon, "transferAge", 28.0)))

@@ -6,7 +6,7 @@ service's name and publisher, its ``https`` endpoint, the query it is sent (temp
 use only the site's coordinates and the code parameters of :data:`PLACEHOLDERS`), how the
 project's risk (occupancy) category and site class become the service's values, and where each
 value is in the service's JSON answer, with its unit. The engine
-(:mod:`saengine.gis.hazard_lookup`) has no service of its own; a pack without the table, or
+(:mod:`saengine.geo.hazard_lookup`) has no service of its own; a pack without the table, or
 without a provider, shows "Enter values by hand".
 
 The lookup is opt-in (the global setting "Allow online hazard lookups", default off) and asks

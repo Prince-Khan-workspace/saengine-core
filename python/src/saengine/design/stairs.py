@@ -1434,7 +1434,7 @@ def need_of(
 
 @dataclass
 class StairPick:
-    """A proposal, with the fields of ``saengine.design.proposal.Pick``."""
+    """A proposal, with the fields of ``saengine.fem.proposal.Pick``."""
 
     reinforcement: dict[str, Any] | None
     label: str
@@ -1688,14 +1688,14 @@ def proposal_entries(
     diameters: Sequence[float] | None = None,
     min_spacing: float | None = None,
 ) -> list[dict[str, Any]]:
-    """Design-mode entries (the shape of ``saengine.design.proposal._entry``) per staircase
+    """Design-mode entries (the shape of ``saengine.fem.proposal._entry``) per staircase
     type from ``collect["stairs"]`` of :func:`stair_report`."""
     if diameters is None:
         diameters = B.diameters("slab")
     if min_spacing is None:
         min_spacing = B.min_slab_spacing()
-    from saengine.design.proposal import _same
-    from saengine.design.proposal import bars_of as reported
+    from saengine.design.bar_entries import _same
+    from saengine.design.bar_entries import bars_of as reported
 
     entries = []
     for group in collected:

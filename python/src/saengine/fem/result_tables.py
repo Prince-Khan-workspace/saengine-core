@@ -10,7 +10,7 @@ elements and dozens of results: all of them at once took minutes and hundreds of
 The tables of a model SAEngine derived are in the units the engineer reads (kN, kN·m, mm) with a
 fixed number of decimals, its points named by grid and level (``B-3, Level 2``) and its members'
 forces given per member at the stations along it (the ends of its analysis pieces, ``C3#2``) in
-the member axes 1, 2, 3 (:func:`saengine.fem.derive.member_axes`: a beam's axis 2 up, so its
+the member axes 1, 2, 3 (:func:`saengine.structural.model_basics.member_axes`: a beam's axis 2 up, so its
 gravity bending is M3). Other results (modal periods, spectrum, time history, pushover) keep
 OpenSees Studio's tables in model units.
 
@@ -148,7 +148,8 @@ def table_index(out_dir: str | Path, project_path: str | Path) -> dict[str, Any]
     """``{"results": [{"key", "label", "group", "warnings", "tables": [{"id", "title"}]}]}``:
     every result with tables, in groups ``case``, ``combination``, ``spectrum`` (the response
     spectrum design combinations) and ``envelope``. Reads the manifest and the settings only."""
-    from saengine.fem.display import _code, _load, _manifest
+    from saengine.fem.display import _load
+    from saengine.structural.results import _code, _manifest
 
     manifest = _manifest(out_dir)
     if manifest is None:
@@ -173,7 +174,7 @@ def table_index(out_dir: str | Path, project_path: str | Path) -> dict[str, Any]
     pushover = any(a.get("type") == "PushoverCase" for a in project.get("analyses", []))
     if not saengine or pushover:
         return {"results": out}
-    from saengine.fem.combinations import (
+    from saengine.structural.combinations import (
         combination_factors,
         combination_label,
         settings_beside,
@@ -237,7 +238,7 @@ def table_index(out_dir: str | Path, project_path: str | Path) -> dict[str, Any]
 
 
 def _seismic(out_dir: str | Path, settings: Any) -> dict[str, Any] | None:
-    from saengine.fem import seismic_design as rs
+    from saengine.structural import seismic_design as rs
 
     if settings is None or not rs.design_uses_spectrum(settings):
         return None
@@ -293,9 +294,10 @@ def _model(project_path: str | Path) -> _Model:
 
 
 def _work_out_model(project_path: Path) -> _Model:
-    from saengine.fem.derive import member_axes
-    from saengine.fem.display import _elements, _load
+    from saengine.fem.display import _load
     from saengine.fem.member_detail import _chain
+    from saengine.structural.model_basics import member_axes
+    from saengine.structural.results import _elements
 
     project = _load(project_path)
     coords = {n["id"]: np.asarray(n["coords"], dtype=float) for n in project.get("nodes", [])}
@@ -444,8 +446,7 @@ def _last(group: dict[int, Any], key: int, width: int) -> np.ndarray:
 
 def _parts(out_dir: str | Path, project_path: str | Path, key: str) -> tuple[str, list[Any]]:
     """The label and the ``(factor, results, case code)`` a case or combination sums."""
-    from saengine.fem.display import _code, _manifest
-    from saengine.fem.story_response import load_cached
+    from saengine.structural.results import _code, _manifest, load_cached
 
     manifest = _manifest(out_dir)
     if manifest is None:
@@ -454,7 +455,7 @@ def _parts(out_dir: str | Path, project_path: str | Path, key: str) -> tuple[str
     if key in entries:
         entry = entries[key]
         return entry["case_name"], [(1.0, load_cached(entry, out_dir), _code(entry["case_name"]))]
-    from saengine.fem.combinations import combination_factors, settings_beside
+    from saengine.structural.combinations import combination_factors, settings_beside
 
     settings = settings_beside(project_path)
     number = int(key.split(":")[1])
@@ -464,7 +465,7 @@ def _parts(out_dir: str | Path, project_path: str | Path, key: str) -> tuple[str
     by_code = {
         _code(e["case_name"]): e for e in manifest["cases"] if e["result_type"] == "StaticResults"
     }
-    from saengine.fem.combinations import combination_label
+    from saengine.structural.combinations import combination_label
 
     label = combination_label(combination, set(by_code))
     parts = []
@@ -476,7 +477,7 @@ def _parts(out_dir: str | Path, project_path: str | Path, key: str) -> tuple[str
 
 
 def _summed(parts: list[Any], group: str, ids: list[int], width: int, thermal: Any = None):
-    from saengine.fem.thermal import end_force_corrections
+    from saengine.structural.thermal import end_force_corrections
 
     out = {}
     added = {code: end_force_corrections(thermal, code) for _, _, code in parts}
@@ -502,7 +503,7 @@ def result_table(
         return _envelope(out_dir, project_path)
     if key.startswith("spectrum:"):
         return _spectrum_table(out_dir, project_path, int(key.split(":")[1]), table)
-    from saengine.fem.thermal import load_corrections
+    from saengine.structural.thermal import load_corrections
 
     label, parts = _parts(out_dir, project_path, key)
     model = _model(project_path)
@@ -644,7 +645,7 @@ def _buckling(
     the table shown, on disk for the rest (#278: an export of every combination reruns none of
     those already worked out)."""
     from saengine.fem.buckling import linear_buckling
-    from saengine.fem.thermal import load_corrections
+    from saengine.structural.thermal import load_corrections
 
     stamp = _buckling_stamp(out_dir, project_path)
     cache_key = (stamp, key)
@@ -730,9 +731,8 @@ def _studio_table(
     history, and the tables of a model SAEngine did not derive), in model units."""
     from opensees_studio.services.persistence import load_project
 
-    from saengine.fem.display import _manifest
-    from saengine.fem.story_response import load_cached
     from saengine.rpc.handlers import _tables_for
+    from saengine.structural.results import _manifest, load_cached
 
     manifest = _manifest(out_dir)
     entry = next(
@@ -754,7 +754,7 @@ def unread_combinations(codes: Iterable[str]) -> list[str]:
     """The note on the combinations the design run forms itself (live load arrangements, wind
     from two directions or with torsion), which these tables do not have; none without them.
     ``codes``: the codes of the cases that ran."""
-    from saengine.fem import loads
+    from saengine.structural import loads
 
     ran = set(codes)
     left_out = []
@@ -775,10 +775,9 @@ def unread_combinations(codes: Iterable[str]) -> list[str]:
 def _envelope(out_dir: str | Path, project_path: str | Path) -> dict[str, Any]:
     """Each member station's least and largest forces over the combinations formed, those of
     the response spectrum design with both signs of the earthquake."""
-    from saengine.fem.combinations import combination_factors, settings_beside
-    from saengine.fem.display import _code, _manifest
-    from saengine.fem.story_response import load_cached
-    from saengine.fem.thermal import load_corrections
+    from saengine.structural.combinations import combination_factors, settings_beside
+    from saengine.structural.results import _code, _manifest, load_cached
+    from saengine.structural.thermal import load_corrections
 
     manifest = _manifest(out_dir) or {"cases": []}
     settings = settings_beside(project_path)
@@ -848,10 +847,9 @@ def _spectrum_table(
     out_dir: str | Path, project_path: str | Path, number: int, table: str
 ) -> dict[str, Any]:
     """A response spectrum design combination's member forces or reactions, S − E and S + E."""
-    from saengine.fem.combinations import DesignCombination, evaluate, settings_beside
-    from saengine.fem.display import _code, _manifest
-    from saengine.fem.seismic_design import load_seismic_forces
-    from saengine.fem.story_response import load_cached
+    from saengine.structural.combinations import DesignCombination, evaluate, settings_beside
+    from saengine.structural.results import _code, _manifest, load_cached
+    from saengine.structural.seismic_design import load_seismic_forces
 
     seismic = _seismic(out_dir, settings_beside(project_path))
     combos = (seismic or {}).get("combinations", [])
@@ -957,7 +955,7 @@ def export_xlsx(
     from openpyxl.cell import WriteOnlyCell
     from openpyxl.styles import Font
 
-    from saengine.fem.table_export import sheet_name
+    from saengine.structural.table_export import sheet_name
 
     target = Path(path)
     if target.suffix.lower() != ".xlsx":

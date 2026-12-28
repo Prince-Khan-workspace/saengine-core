@@ -10,7 +10,7 @@ import math
 
 import pytest
 
-from saengine.drawings.detailing import (
+from saengine.design.detailing import (
     assign_marks,
     beam_cutoffs,
     bend_diameter,
@@ -393,7 +393,7 @@ def test_column_laps_and_starter_bars_into_the_footing() -> None:
 
 
 def test_special_column_lap_in_the_centre_half() -> None:
-    from saengine.drawings import detailing as d
+    from saengine.design import detailing as d
 
     start, fits = d._lap_start(2700, 1325, True)
     assert start == pytest.approx(1350 - 662.5)
@@ -689,7 +689,7 @@ SPECIAL_LINE = {
 def test_an_18_m_special_beam_is_spliced_into_stock_bars() -> None:
     """Three spans of 6 m (the gate's grid along X) on 300 x 300 columns: 18.2 m of continuous
     bar is cut into two bars of at most 12 m, lapped class B outside the 2 h zones."""
-    from saengine.drawings.bbs import bar_schedule
+    from saengine.design.bbs import bar_schedule
 
     model = _model(
         bim=json.dumps(_beam_line((0, 6000, 12000, 18000), "B300")),

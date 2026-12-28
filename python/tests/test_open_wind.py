@@ -1,5 +1,5 @@
 """Wind on open structures by force coefficients (BNBC 2020 Part 6 Sec 2.4, other structures:
-Sec 2.4.14, Figures 6.2.22 and 6.2.23; saengine.fem.open_wind)."""
+Sec 2.4.14, Figures 6.2.22 and 6.2.23; saengine.structural.open_wind)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ import numpy as np
 import pytest
 
 from saengine.codes import context as code_context
-from saengine.fem import open_wind as ow
 from saengine.library.objects import CircleHollowProfile, IShapeProfile
+from saengine.structural import open_wind as ow
 
 
 def _table():

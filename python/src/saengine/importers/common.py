@@ -37,7 +37,6 @@ the items all importers share are worded once, in :data:`ITEMS`.
 from __future__ import annotations
 
 import itertools
-import json
 import math
 import re
 from collections import Counter, defaultdict
@@ -60,6 +59,9 @@ from saengine.library.bim import (
     generate,
 )
 from saengine.library.floorplan import FloorPlan
+from saengine.library.json_text import (
+    json_text,
+)
 from saengine.library.materials import MaterialLibrary
 from saengine.library.objects import ObjectLibrary
 from saengine.library.settings import (
@@ -495,27 +497,6 @@ def _letters(index: int) -> str:
         index, rest = divmod(index - 1, 26)
         text = chr(65 + rest) + text
     return text
-
-
-def _clean(value: Any) -> Any:
-    """JSON values with whole floats as integers and the rest to 6 decimals."""
-    if isinstance(value, float):
-        rounded = round(value, 6)
-        return int(rounded) if rounded.is_integer() else rounded
-    if isinstance(value, dict):
-        return {k: _clean(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_clean(v) for v in value]
-    return value
-
-
-def json_text(model: Any) -> str:
-    data = (
-        model
-        if isinstance(model, dict)
-        else model.model_dump(mode="json", by_alias=True, exclude_none=True)
-    )
-    return json.dumps(_clean(data), indent="\t", ensure_ascii=False) + "\n"
 
 
 # ─────────────────────────────────────── neutral model ───────────────────────────────────────

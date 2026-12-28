@@ -28,7 +28,7 @@ def member_type(type_id: str, objects: Any, materials: Any) -> MemberType:
     """The steel member of object type ``type_id`` (04 Objects) and its material."""
     from saengine.design.steel.members import Steel
     from saengine.design.steel.properties import shape_properties
-    from saengine.fem.open_wind import outer_width
+    from saengine.structural.open_wind import outer_width
 
     found = _entry(objects, "objects", type_id)
     if found is None or not hasattr(found, "profile"):
@@ -69,8 +69,8 @@ def wind_pressure(settings: Any) -> tuple[Any, list[str]]:
     """``qz(z)`` [kN/m²] at height z [m] above the ground by the pack in force and the
     project's site (its wind speed, exposure and importance), and notes; None when the site has
     no wind speed."""
-    from saengine.fem.loads import velocity_pressure
     from saengine.library.settings import derived
+    from saengine.structural.loads import velocity_pressure
 
     values = derived(settings)
     speed = values.get("windSpeed")
@@ -79,7 +79,7 @@ def wind_pressure(settings: Any) -> tuple[Any, list[str]]:
     importance = float(values.get("windImportance") or 1.0)
     exposure = settings.wind.exposure
 
-    from saengine.fem.loads import wind_overrides
+    from saengine.structural.loads import wind_overrides
 
     def qz(z: float) -> float:
         with wind_overrides(settings.wind):  # the project's own Kd, Kzt where it gives them

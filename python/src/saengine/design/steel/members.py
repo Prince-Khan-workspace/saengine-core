@@ -2600,7 +2600,7 @@ def deflection_checks(
     load (L + Lr), the wind (WX, WY, the larger) and the pack's dead + live service combination,
     where the use has that limit; [] when the pack has no deflection limits or the use is not
     in them."""
-    from saengine.fem.combinations import service_combinations
+    from saengine.structural.combinations import service_combinations
 
     if table is None:
         pack = code_context.current()

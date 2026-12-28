@@ -50,7 +50,7 @@ from typing import Any, Literal
 import numpy as np
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from shapely import affinity
-from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.base import BaseGeometry
 from shapely.ops import unary_union
 
@@ -73,14 +73,25 @@ from saengine.library.bim import (
 from saengine.library.labels import field_title
 from saengine.library.materials import Category, Id, Material, MaterialLibrary
 from saengine.library.objects import ObjectLibrary
+from saengine.library.quantity_rules import (
+    CFT,
+    GROUPS,
+    HOOK,
+    LAP,
+    SAND_DENSITY,
+    STONE_DENSITY,
+    bar_length,
+    bar_mass,
+    estimating,
+    transverse_length,
+    wall_pier_parts,
+    wall_spandrels,
+)
 from saengine.library.sections import profile_geometry
 from saengine.library.substructure import Substructure
 
 SCHEMA_ID = "saengine.boq/1"
 
-STOCK_LENGTH = 12_000.0  # mm: one lap for every full stock length of bar
-LAP = 40  # lap length [bar diameters]
-HOOK = 10  # extension of a 135° hook [bar diameters]
 STEEL_DENSITY = 7850.0  # kg/m³, for a steel material that gives none
 TOLERANCE = 1.0  # mm
 PROBE = 1.0  # mm: how far beside a face to look for the member cast against it
@@ -113,10 +124,7 @@ DRY_VOLUME_CONCRETE = 1.54
 DRY_VOLUME_MORTAR = 1.30
 BRICKWORK_WET_MORTAR = 0.23  # m³ of wet mortar per m³ of brickwork
 CEMENT_DENSITY = 1440.0  # kg/m³
-SAND_DENSITY = 1600.0  # kg/m³, loose
-STONE_DENSITY = 1450.0  # kg/m³, loose stone chips
 CEMENT_BAG = 50.0  # kg
-CFT = 35.3147  # cubic feet per m³
 
 #: The nominal mix assumed for a concrete with no mix in 03 Materials (cement : sand : stone by
 #: volume), by f'c [MPa]: the nominal mixes of IS 456:2000 Table 9 (M10 1:3:6, M15 1:2:4, M20
@@ -141,21 +149,6 @@ WORKING_SPACE = 300.0  # around a foundation or tie beam, each side, to the exca
 BLINDING = 75.0  # lean concrete under foundations and tie beams
 BLINDING_PROJECTION = 75.0  # of the blinding beyond the foundation's edges
 
-#: Groups in the order of the bill, with the letter of their item codes.
-GROUPS: dict[str, str] = {
-    "earthwork": "E",
-    "concrete": "C",
-    "masonry": "M",
-    "finishes": "A",
-    "furniture": "FF",
-    "reinforcement": "R",
-    "formwork": "F",
-    "steel": "S",
-    "composite": "SC",  # alpha 9 P8: shear studs and steel deck (not in the steel's kg)
-    "special": "SX",  # alpha 9 L7: structural glass, membrane fabric and cables
-    "mep": "P",
-    "materials": "MT",
-}
 
 #: The measurement of the materials take-off, added when there is any.
 MATERIALS_CONVENTIONS = [
@@ -332,45 +325,12 @@ EMBEDDED_WALL_CONVENTIONS = [
 ]
 
 
-def bar_mass(dia: float) -> float:
-    """Mass of a bar [kg/m] of size ``dia`` [mm]: the code pack's nominal mass of the size
-    (alpha 9 C26, :func:`saengine.codes.bars.bar_mass`), else d²/162 (7850 kg/m³)."""
-    from saengine.codes.bars import bar_mass as pack_bar_mass
-
-    return pack_bar_mass(dia)
-
-
-def bar_length(length: float, dia: float) -> float:
-    """A bar of ``length`` [mm] with a lap of 40 d at every joint between 12 m stock bars [mm]:
-    none up to 12 m, one up to 24 m, ..."""
-    joints = max(math.ceil(length / STOCK_LENGTH - 1e-9) - 1, 0)
-    return length + joints * LAP * dia
-
-
 def mesh_length(area: float, spacing: float, run: float, dia: float) -> float:
     """Total bar length [mm] of one mesh layer in one direction: ``area / spacing`` of bars that
     run ``run`` mm each, with their laps."""
     if area <= 0 or run <= 0:
         return 0.0
     return area / spacing * bar_length(run, dia) / run
-
-
-def transverse_length(section: Polygon, cover: float, bars: o.Transverse, length: float) -> float:
-    """Total length [mm] of the stirrups, ties or spiral of a section over ``length`` [mm]."""
-    inner = section.buffer(-(cover + bars.dia / 2), join_style="mitre")
-    if isinstance(inner, MultiPolygon):
-        inner = max(inner.geoms, key=lambda p: p.area)
-    if inner.is_empty or length <= 0:
-        return 0.0
-    loop = inner.exterior.length
-    if bars.type == "spiral":
-        return length / bars.spacing * math.hypot(loop, bars.spacing)
-    count = math.floor(length / bars.spacing + 1e-9) + 1
-    hooks = 2 * HOOK * bars.dia
-    _, ymin, _, ymax = inner.bounds
-    tie = ymax - ymin + hooks
-    one = (loop + hooks if bars.legs >= 2 else tie) + max(bars.legs - 2, 0) * tie
-    return count * one
 
 
 # ─────────────────────────────────── the document ───────────────────────────────────
@@ -474,7 +434,7 @@ class BillOfQuantities(_Model):
         exclude_if=lambda value: not value,
         title="Precast pieces",
         description="Alpha 9 L1: the precast piece schedule per mark (count, size, net "
-        "concrete, weight, bars, inserts, mould area; saengine.boq.precast). The slab items "
+        "concrete, weight, bars, inserts, mould area; saengine.design.precast_schedule). The slab items "
         "measure precast floor units as slabs of their thickness; this gives their net concrete.",
     )
     notMeasured: int = Field(
@@ -670,39 +630,6 @@ def wall_piers(length: float, height: float, openings: list[Any]) -> int:
     if length > at + 1e-6:
         piers += 1
     return max(piers, 1)
-
-
-def wall_spandrels(length: float, height: float, openings: list[Any]) -> list[tuple[float, float]]:
-    """(clear span, depth) [mm] of the spandrels over the openings of a wall ``length`` by
-    ``height`` that split it into piers (:func:`wall_piers`) with a pier on each side and the
-    wall above them: the coupling beams that a wall type's diagonal bars reinforce."""
-    from saengine.design.wall_forces import MIN_OPENING
-
-    out = []
-    for w in openings:
-        start, end = max(float(w.offset), 0.0), min(float(w.offset + w.width), length)
-        head = min(float(w.sill + w.height), height)
-        if head - max(float(w.sill), 0.0) < MIN_OPENING * height - 1e-6 or end <= start:
-            continue
-        if start <= 1e-6 or end >= length - 1e-6 or height - head <= 1e-6:
-            continue
-        out.append((end - start, height - head))
-    return out
-
-
-def wall_pier_parts(
-    length: float, height: float, thickness: float, openings: list[Any]
-) -> list[tuple[float, float]]:
-    """(lw, clear height) [mm] of the wall piers of a wall ``length`` by ``height`` and
-    ``thickness`` beside its openings (:func:`saengine.design.walls.pier_segments`, the pack's
-    proportions of :func:`saengine.design.walls.pier_kind`): where a wall type's pier hoops go."""
-    from saengine.design import walls as W
-
-    return [
-        (s["lw"], s["clear"])
-        for s in W.pier_segments(length, height, openings)
-        if s["bounded"] and W.pier_kind(s["lw"], thickness, s["clear"]) != "wall"
-    ]
 
 
 def _rectangle(start: list[float], end: list[float], width: float) -> Polygon:
@@ -1370,7 +1297,7 @@ class _Measure:
             except (ValueError, np.linalg.LinAlgError) as error:
                 self.notes.append(f"{t.id}: the membrane's form was not found ({error}).")
                 continue
-            from saengine.fem.form_finding import node_areas
+            from saengine.structural.form_finding import node_areas
 
             area, _, _ = node_areas(form, form.xyz)
             what = "Cable net" if t.system == "cableNet" else "Membrane fabric"
@@ -1691,7 +1618,7 @@ class _Measure:
             self.formwork(e.id, "solid", _perimeter(outline) * e.thickness, None, "sides")
 
     def stair(self, stair: Any, t: o.Staircase) -> None:
-        """A waist-slab flight, shaped as the IFC export shapes it (``saengine.library.ifc``)."""
+        """A waist-slab flight, shaped as the IFC export shapes it (``saengine.bim.ifc``)."""
         levels = {s.id: s.elevation for s in self.building.stories}
         if stair.base not in levels or stair.top not in levels:
             return  # reported by check_additions
@@ -2391,13 +2318,13 @@ class _Measure:
         """The plumbing's RC tanks (concrete, formwork, bars from their last design, the
         ground tanks' excavation), risers and stacks by system and diameter [m], and the
         fixtures by kind (the architecture's wet rooms' where they are used,
-        :func:`saengine.mep.rooms.with_rooms`). ``designs``: the cached tank designs
+        :func:`saengine.services.rooms.with_rooms`). ``designs``: the cached tank designs
         (:func:`saengine.plumbing.project.read_designs`)."""
         mep = self.mep
         plumbing = getattr(mep, "plumbing", None)
         if plumbing is None:
             return
-        from saengine.mep.rooms import room_inputs, with_rooms
+        from saengine.services.rooms import room_inputs, with_rooms
 
         rooms = room_inputs(architecture, self.building, plumbing)
         mep, _ = with_rooms(mep, rooms)
@@ -2554,7 +2481,7 @@ class _Measure:
         medical_gas = getattr(mep, "medicalGas", None)
         if hvac is None and electrical is None and gas is None and medical_gas is None:
             return
-        from saengine.mep.routing import path_length
+        from saengine.services.routing import path_length
 
         levels = {s.id: s.elevation for s in self.building.stories}
         self.services_measured = True
@@ -2994,19 +2921,6 @@ def materials_conventions() -> list[str]:
     ]
 
 
-def estimating() -> Any:
-    """Walk 4 (W4A-18): the estimating values of the code pack in force (its manifest's
-    ``estimating``: the US pack's 94 lb bag), else the defaults (50 kg bags, IS 456 mixes)."""
-    from saengine.codes import context as code_context
-    from saengine.codes.manifest import Estimating
-
-    try:
-        found = getattr(code_context.current().info, "estimating", None)
-    except Exception:  # noqa: BLE001 - no pack: the defaults
-        found = None
-    return found if found is not None else Estimating()
-
-
 def _bar_text(dia: float) -> str:
     """A bar size in a bill item: the pack's name ("#5") where it gives one, else "16 mm"."""
     from saengine.units import pack_bar_names
@@ -3047,7 +2961,7 @@ def bill_of_quantities(
 ) -> BillOfQuantities:
     """The bill of quantities of ``building``. With ``substructure`` (the project's
     ``substructure.json`` once it is no longer the placeholder, see
-    :func:`saengine.substructure.handover.authoritative_substructure`) the foundations are
+    :func:`saengine.project.foundation_handover.authoritative_substructure`) the foundations are
     measured from it, with their earthwork dug from ``ground_level`` [mm], and the footings of
     the building model are not; without it the building model's footings are measured.
     ``tank_designs``: the plumbing tanks' last designs (their bars,
@@ -3088,8 +3002,8 @@ def bill_of_quantities(
     bare = sum(len(v) for v in measure.unreinforced.values())
     precast: list[dict[str, Any]] = []
     if any(getattr(o, "precast", None) for o in objects.objects):  # Alpha 9 L1
-        from saengine.boq.precast import piece_schedule
         from saengine.design.precast import pieces_of
+        from saengine.design.precast_schedule import piece_schedule
 
         types = {o.id: o for o in objects.objects}
         precast = piece_schedule(pieces_of(building, objects), types, materials)["items"]
@@ -3110,7 +3024,7 @@ def _inputs(
     footings are) and the finished ground level."""
     from saengine.library.settings import ProjectSettings
     from saengine.library.substructure import needs_upgrade
-    from saengine.substructure.handover import authoritative_substructure
+    from saengine.project.foundation_handover import authoritative_substructure
 
     building = None
     if bim_text and substructure_text and needs_upgrade(json.loads(substructure_text)):

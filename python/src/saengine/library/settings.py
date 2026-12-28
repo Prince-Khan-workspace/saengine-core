@@ -303,7 +303,7 @@ class RainSite(_Model):
 
 class SpectralSite(_Model):
     """C1: the site's mapped spectral values (a pack whose ``seismic.designSpectrum`` method is
-    mappedSpectral, :mod:`saengine.fem.spectral_hazard`). Give SDS and SD1; or SMS and SM1
+    mappedSpectral, :mod:`saengine.structural.spectral_hazard`). Give SDS and SD1; or SMS and SM1
     (the design share of the pack makes SDS, SD1); or the multi-period MCER spectrum. S1 sets
     the lower bound of Cs near faults and the Seismic Design Category E/F; TL the long-period
     branch."""
@@ -390,7 +390,7 @@ class SpectralSite(_Model):
 
 class HazardSource(_Model):
     """Alpha 9 C22: where the site's hazard values came from when they were looked up online by
-    the site's coordinates (:mod:`saengine.gis.hazard_lookup`): the service, the date, the
+    the site's coordinates (:mod:`saengine.geo.hazard_lookup`): the service, the date, the
     query sent and the values it gave, kept in the project so that reopening it needs no
     network. The values applied are in their own fields (``site.spectral`` etc.) and stay
     editable; the report names this source beside each value that still equals the service's."""
@@ -446,7 +446,7 @@ class SnowDrift(_Model):
 
 class SnowSite(_Model):
     """The snow load on the ground and the roof's conditions, for the roof snow of the code
-    pack's ``snow`` table (:mod:`saengine.fem.snow_load`; C4 and C1). The roof's pitch is Wind >
+    pack's ``snow`` table (:mod:`saengine.structural.snow_load`; C4 and C1). The roof's pitch is Wind >
     Cladding: roof form (flat: 0°)."""
 
     groundLoad: float | None = Field(
@@ -755,7 +755,7 @@ class Seismic(_Model):
 
 class CladdingRoof(_Model):
     """The building's roof as the components-and-cladding figures see it (B14;
-    :func:`saengine.fem.loads.cladding_pressures`)."""
+    :func:`saengine.structural.loads.cladding_pressures`)."""
 
     form: Literal[
         "flat", "gable", "hip", "monoslope", "multispan", "sawtooth", "stepped", "arched", "dome"
@@ -1029,7 +1029,7 @@ class Wind(_Model):
 
 class WindTopography(_Model):
     """A hill, ridge or escarpment at the site (the code pack's topographic effects; read by
-    :func:`saengine.fem.loads.topographic_terms`)."""
+    :func:`saengine.structural.loads.topographic_terms`)."""
 
     feature: Literal["none", "ridge", "escarpment", "hill"] = Field(
         default="none",
@@ -1105,7 +1105,7 @@ class RooftopEquipment(_Model):
 class OpenStructureWind(_Model):
     """Wind on the members of a special structure by force coefficients (the default pack's Part 6 Sec
     2.4, design wind loads on other structures: open signs and lattice frameworks, trussed
-    towers; :mod:`saengine.fem.open_wind`)."""
+    towers; :mod:`saengine.structural.open_wind`)."""
 
     form: Literal["lattice", "squareTower", "triangularTower", "clad", "chimney", "none"] = Field(
         default="lattice",
@@ -1385,7 +1385,7 @@ class TimeHistory(_Model):
     damping: float = Field(
         default=0.05, ge=0, le=0.3, description="Damping ratio of the first mode [-]."
     )
-    # ── B19: suites, pairs and scaling to the code spectrum (saengine.fem.records) ──
+    # ── B19: suites, pairs and scaling to the code spectrum (saengine.structural.records) ──
     recordOrthogonal: str | None = Field(
         default=None,
         title="Orthogonal component",
@@ -1767,7 +1767,7 @@ class PDeltaFactors(_Model):
 
 def _preload(case: str) -> float:
     """The P-Delta preload factor of ``case`` of the code pack in force; 1.0 when it gives none."""
-    from saengine.fem.second_order import pdelta_factors
+    from saengine.structural.second_order import pdelta_factors
 
     return float(pdelta_factors().get(case, 1.0))
 
@@ -2147,7 +2147,7 @@ FORMER_PATTERN_LIVE = {"bnbc": "adjacent", "bnbcAlternateFloors": "adjacentAlter
 
 class FloorSpectra(_Model):
     """Alpha 9 L5: floor (in-structure) response spectra at chosen floors
-    (:mod:`saengine.fem.floor_spectra`), by the code pack's ``floorSpectra`` table."""
+    (:mod:`saengine.structural.floor_spectra`), by the code pack's ``floorSpectra`` table."""
 
     method: Literal["pack", "timeHistory", "spectrumToSpectrum"] = Field(
         default="pack",
@@ -3844,15 +3844,15 @@ def strength_combinations(
     creep_shrinkage: bool = False,
 ) -> list[LoadCombination]:
     """The code pack's strength combinations, with wind and earthquake in ±X and ±Y
-    (:func:`saengine.fem.combinations.expand_rows`); with ``thermal``, combination 2 also with
-    ±T (:func:`saengine.fem.thermal.strength_combinations_with_t`) right after it, the
+    (:func:`saengine.structural.combinations.expand_rows`); with ``thermal``, combination 2 also with
+    ±T (:func:`saengine.structural.thermal.strength_combinations_with_t`) right after it, the
     combination without T kept. A pack row without F or H gives them no factor.
 
     With ``settings``, the pack's permitted factor changes (``exceptions``) apply where their
     conditions hold: the reduced live load factor when ``analysis.reducedLiveFactor`` is on,
     and the wind factor of concrete frames when the wind is not reduced by directionality
-    (:func:`saengine.fem.combinations.exception_applies`)."""
-    from saengine.fem import combinations as fc
+    (:func:`saengine.structural.combinations.exception_applies`)."""
+    from saengine.structural import combinations as fc
 
     pack = pack or code_context.current()
     table = pack.table("combinations")
@@ -3880,12 +3880,12 @@ def strength_combinations(
         if row.name != first:
             continue
         if thermal:
-            from saengine.fem.thermal import strength_combinations_with_t
+            from saengine.structural.thermal import strength_combinations_with_t
 
             for t_name, t_factors in strength_combinations_with_t():
                 result.append(LoadCombination(name=t_name, **t_factors, **own(t_factors)))
         if settlement:
-            from saengine.fem.settlement import strength_combinations_with_st
+            from saengine.structural.settlement import strength_combinations_with_st
 
             for st_name, st_factors in strength_combinations_with_st(thermal):
                 result.append(LoadCombination(name=st_name, **st_factors, **own(st_factors)))
@@ -3900,7 +3900,7 @@ def strength_combinations(
     # B16: the pack's combinations of the project's flood or tidal surge zone (Fa with the
     # wind in its direction), with the same permitted factor changes.
     if settings is not None:
-        from saengine.fem.flood import zone_kind
+        from saengine.structural.flood import zone_kind
 
         group = (getattr(table, "flood", None) or {}).get(zone_kind(settings.site.flood.zone))
         flood_rows = list(group.strength) if group is not None else []
@@ -3983,7 +3983,7 @@ def area_loads_from_pack(
 def _exception_wanted(name: str, exception: Any, settings: ProjectSettings, pack: CodePack) -> bool:
     """Whether the project takes the pack's factor exception ``name``: one on the live load
     when ``analysis.reducedLiveFactor`` is chosen, one on the wind when its conditions hold."""
-    from saengine.fem.combinations import exception_applies
+    from saengine.structural.combinations import exception_applies
 
     if exception.case == "L":
         if not getattr(settings.analysis, "reducedLiveFactor", False):
@@ -4219,8 +4219,8 @@ def derived(settings: ProjectSettings) -> dict[str, Any]:
             zone_z = zones.get(zone)
     z: Any = settings.site.zoneCoefficient or zone_z
     # C1: a pack whose spectrum comes from mapped values: "Z" is the site's SpectralHazard
-    # (a float SDS with SD1, S1, TL; saengine.fem.spectral_hazard), "zone" its category band.
-    from saengine.fem import spectral_hazard as sh
+    # (a float SDS with SD1, S1, TL; saengine.structural.spectral_hazard), "zone" its category band.
+    from saengine.structural import spectral_hazard as sh
 
     if sh.uses_mapped(pack):
         # Alpha 9 C23: the town's mapped SS, S1, TL where the project enters none; C16: for
@@ -4398,7 +4398,7 @@ def design_category(settings: ProjectSettings, site_class: str | None = None) ->
     pack = code_pack(settings)
     seismic = pack.table("seismic")
     values = derived(settings)
-    from saengine.fem.spectral_hazard import SpectralHazard
+    from saengine.structural.spectral_hazard import SpectralHazard
 
     mapped = isinstance(values["Z"], SpectralHazard)  # C1: the band of the mapped values
     zone = values["zone"] if settings.site.zoneCoefficient is None or mapped else None
@@ -4525,7 +4525,7 @@ def site_input_text(pack: CodePack | None, what: str, with_table: bool = True) -
 def _uses_mapped(pack: CodePack) -> bool:
     """Whether the pack takes the site's mapped values instead of Z (alpha 9 C16: a ubc97
     pack takes Z)."""
-    from saengine.fem.spectral_hazard import takes_mapped_values
+    from saengine.structural.spectral_hazard import takes_mapped_values
 
     return takes_mapped_values(pack)
 
@@ -4614,7 +4614,7 @@ def _pack_problems(settings: ProjectSettings, pack: CodePack) -> list[tuple[str,
 
 def _mapped_problems(settings: ProjectSettings, pack: CodePack) -> list[tuple[str, str]]:
     """C1: a pack whose spectrum comes from mapped values needs the site's SDS and SD1."""
-    from saengine.fem import spectral_hazard as sh
+    from saengine.structural import spectral_hazard as sh
 
     if not sh.uses_mapped(pack):
         return []
@@ -4689,7 +4689,7 @@ def _ubc97_problems(settings: ProjectSettings, pack: CodePack) -> list[tuple[str
 
 def _exception_problems(settings: ProjectSettings, pack: CodePack) -> list[tuple[str, str]]:
     """The reduced live load factor chosen where the pack's conditions do not hold."""
-    from saengine.fem.combinations import exception_applies
+    from saengine.structural.combinations import exception_applies
 
     if not getattr(settings.analysis, "reducedLiveFactor", False):
         return []
@@ -4782,9 +4782,9 @@ def soil_site_class(
     over the top 30 m of the default pack's Table 6.2.13 that decides the class (N̄, or s̄u when the
     cohesive layers govern).
     """
-    from saengine.soil import site_class
-    from saengine.soil.profile import Profile
-    from saengine.soil.report import parse
+    from saengine.ground import site_class
+    from saengine.ground.profile import Profile
+    from saengine.ground.report import parse
 
     none: dict[str, Any] = {"class": None, "boreholes": 0, "label": "", "note": ""}
     if not soil_text or not soil_text.strip():
@@ -4797,8 +4797,8 @@ def soil_site_class(
     if settings is not None:
         # With the settings (Z for amax), the liquefaction screening is taken into account:
         # boreholes with liquefiable layers make the site S2 (the default pack's Table 6.2.13) and use
-        # SD for the design spectrum meanwhile (saengine.soil.report.classify).
-        from saengine.soil.report import classify
+        # SD for the design spectrum meanwhile (saengine.ground.report.classify).
+        from saengine.ground.report import classify
 
         classified = classify(report, settings)
         sites, project = classified["sites"], classified["project"]

@@ -14,7 +14,7 @@ applied where the stair bears on the building:
   members'), SD its floor finish, L its live load (the stairs area load of the settings, else
   the code pack's stairs row), their seismic weight as for any load of that case.
 
-Where a support line meets the floor (:func:`saengine.fem.architecture_loads.level_context`),
+Where a support line meets the floor (:func:`saengine.structural.architecture_loads.level_context`),
 it is placed as the architecture's walls are: on the beam it runs along (a line load, the beam
 split at its ends) or crosses (a point load), else on the slab (with shell slabs as a line on
 the shells, with slabs as loads to beams as a uniform load over the panel, its total exact).
@@ -39,8 +39,8 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from saengine.design import stairs as st
-from saengine.fem import architecture_loads as al
 from saengine.library import architecture as arch_lib
+from saengine.structural import architecture_loads as al
 
 #: The cases of a stair's loads: its self-weight, finish and live load.
 CASES = ("D", "SD", "L")

@@ -88,7 +88,7 @@ Stability and soil (ground tanks)
   projection beyond the walls (``toe``) and over a buried roof (submerged below the water
   table). The code sets no factor of safety for flotation (see the notes).
 - bearing: the net pressure under the base full (service), less the overburden removed, against
-  qa of the soil report at the founding depth (:func:`saengine.soil.bearing.allowable`) or
+  qa of the soil report at the founding depth (:func:`saengine.ground.bearing.allowable`) or
   ``allowableBearing``; settlement from the springs (less the rebound of the overburden) against
   Part 6 Table 6.3.8, water tank on a raft: 100 mm on sand and hard clay, 125 mm on plastic
   clay (p733, "a guide").
@@ -116,8 +116,6 @@ from saengine.design.bars import diameters as bar_diameters
 from saengine.design.rc import EPS_CU, PHI_SHEAR, STEEL_E, bar_area, beta1
 from saengine.design.rc import phi_strength as phi_axial_flexure  # alpha 9 C5b
 from saengine.design.slab import min_steel_ratio, one_way_shear, wood_armer
-from saengine.mep import code_pack
-from saengine.plumbing import tables as plumbing_tables
 from saengine.plumbing.tanks_model import (
     M11,
     M12,
@@ -139,6 +137,7 @@ from saengine.plumbing.tanks_model import (
     perimeter_shares,
     run_tank,
 )
+from saengine.services import code_pack, plumbing_tables
 from saengine.substructure.earth_pressure import Soil, soil_column
 
 GAMMA_W = 9.81  # kN/m³
@@ -258,7 +257,7 @@ class TankOptions:
 class TankContext:
     """What a tank's design needs besides the tank: the materials (id -> Material of
     :mod:`saengine.library.materials`), the soil report's boreholes
-    (:class:`saengine.soil.profile.Profile`), the options and a folder for the model."""
+    (:class:`saengine.ground.profile.Profile`), the options and a folder for the model."""
 
     materials: dict[str, Any] = field(default_factory=dict)
     profiles: list[Any] = field(default_factory=list)
@@ -1812,7 +1811,7 @@ def bearing(
     net = gross - soil.sigma_v(df)
     qa, source = options.allowableBearing, "Project Settings"
     if qa is None and soil.profile is not None:
-        from saengine.soil.bearing import allowable
+        from saengine.ground.bearing import allowable
 
         try:
             found = allowable(soil.profile, min(bo, lb), max(bo, lb), df)
@@ -2123,7 +2122,7 @@ def plain(value: Any) -> Any:
 def _settlement(
     spec: TankSpec, soil: Soil, results: Any, combos: list[dict[str, Any]], ks: float, df: float
 ) -> dict[str, Any]:
-    from saengine.soil.settlement import soil_column
+    from saengine.ground.settlement import soil_column
 
     worst, cname = 0.0, None
     base_nodes = {n for (i, j, k), n in results.grid.nodes.items() if k == 0}

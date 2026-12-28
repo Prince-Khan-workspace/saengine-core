@@ -364,7 +364,7 @@ class Underlay(_Model):
 class Tower(_Model):
     """One tower of a building with several towers on a common podium: the plan region whose
     floors above the podium move on their own (a rigid diaphragm per tower and storey) and whose
-    drift, period and base shear are checked on their own (``saengine.fem.towers``)."""
+    drift, period and base shear are checked on their own (``saengine.structural.towers``)."""
 
     id: Id
     name: str = Field(min_length=1)

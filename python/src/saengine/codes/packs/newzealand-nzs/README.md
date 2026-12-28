@@ -22,7 +22,7 @@ and the period T1.
 
 ## Methods by id
 
-Earthquake `designSpectrum.method: "shapeFactors"` (`fem/spectra.py`): C(T) = Ch(T) Z R N(T,D),
+Earthquake `designSpectrum.method: "shapeFactors"` (`structural/spectra.py`): C(T) = Ch(T) Z R N(T,D),
 Z R at most 0.7, Cd(T) = C(T) Sp/kμ with the system's R holding μ, Sp = 1.3 - 0.3 μ (0.7 from
 μ 2), kμ by 5.2.1.1 (class E its own), Cd at least (Z/20 + 0.02) R and 0.03 R; N(T,D) with the
 site's distance to a major fault (Code Values `seismic.designSpectrum.shapeFactors.faultDistance`,

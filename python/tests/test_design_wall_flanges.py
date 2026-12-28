@@ -16,9 +16,9 @@ from saengine.design import wall_design
 from saengine.design import wall_flanges as F
 from saengine.design import walls as W
 from saengine.design.rc import Bar, bar_area
-from saengine.fem.combinations import DesignCombination
 from saengine.library import ObjectLibrary, default_material_library
 from saengine.library.bim import BuildingModel
+from saengine.structural.combinations import DesignCombination
 
 BARS = W.WallBars(25, 12, 200, 10, 200, 2)
 

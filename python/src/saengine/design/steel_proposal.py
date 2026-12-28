@@ -1,6 +1,6 @@
 """Design mode for structural steel: the lightest table section that passes, per object type.
 
-Like the RC proposals (:mod:`saengine.design.proposal`), a proposal is made per object type of
+Like the RC proposals (:mod:`saengine.fem.proposal`), a proposal is made per object type of
 04 Objects, for all the members placed with it: every candidate section of the family (the
 type's own, by :func:`saengine.library.steel_sections.families_for`, or one the engineer
 picks) is checked, lightest first, against every station of every combination of every
@@ -587,7 +587,7 @@ def steel_design_proposal(
     and ``families`` an optional family per type id (default: the type's own). ``checkers``:
     a type's own member checker in place of ``checker`` (alpha 9 P8: composite types).
     ``limits``: per type id ``{"candidates": [section names], "minDepth", "maxDepth"}`` (mm),
-    the options of Size Steel Members (:mod:`saengine.design.steel_sizing`)."""
+    the options of Size Steel Members (:mod:`saengine.fem.steel_sizing`)."""
     families = families or {}
     limits = limits or {}
     entries, skipped = [], []
@@ -639,7 +639,7 @@ def apply_steel_proposal(objects_text: str, proposal: dict[str, Any]) -> dict[st
     """04 Objects with the proposed profiles: ``{"objectsText", "changes"}``; entries with
     ``"apply": false`` or no proposal are left out. Pure. Raises ``ValueError`` when the text
     is not valid JSON or a type is missing."""
-    from saengine.design.proposal import _change, _dump
+    from saengine.design.bar_entries import _change, _dump
 
     objects = json.loads(objects_text)
     by_id = {x["id"]: x for x in objects.get("objects", [])}

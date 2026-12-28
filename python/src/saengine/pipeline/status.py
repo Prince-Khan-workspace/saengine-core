@@ -19,9 +19,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from saengine.fem.derive import code_tables_of, mep_stamp, objects_stamp, settings_stamp
+from saengine.fem.derive import code_tables_of, mep_stamp, objects_stamp
 from saengine.library.bim import source_stamp
-from saengine.pipeline.project import (
+from saengine.project.folder import (
     ALL_PARTS,
     ARCHITECTURE_PART,
     LOADS_PART,
@@ -30,6 +30,7 @@ from saengine.pipeline.project import (
     read_text,
     write_text,
 )
+from saengine.structural.model_basics import settings_stamp
 
 #: The states of a part (``PartState``).
 STATES = ("notStarted", "defaults", "inProgress", "done", "stale", "failed", "error")

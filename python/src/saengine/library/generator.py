@@ -655,7 +655,7 @@ def floor_beam_stiffness(
     """ΣKb [mm³] of a floor's beams along x (or y): 0.35 Ib / l each (Sec 6.3.10.4.1), the
     rectangle without the slab flange; with no beams (a flat plate) each panel's slab strip
     across the whole plan at 0.25 Ig. ``rigid``: the rigid zone factor of the analysis model's
-    end offsets (:mod:`saengine.fem.end_zones`), the offset half the ``column_side`` at each
+    end offsets (:mod:`saengine.structural.end_zones`), the offset half the ``column_side`` at each
     end: a beam rigid over r a at both ends is (l / lc)³ times stiffer at its joints in
     antisymmetric bending, lc = l - r (a1 + a2) its flexible length."""
     total = 0.0
@@ -724,7 +724,7 @@ def wilbur_flexibility(
 
 #: The roof sway limit under the service wind (a share of the height) and the factor on W of the
 #: service wind combination come from the code pack's ``serviceability`` table (B9:
-#: :func:`saengine.fem.serviceability.sway_basis`).
+#: :func:`saengine.structural.serviceability.sway_basis`).
 #: Stiffness of the members for the lateral deflections under the SERVICE (wind) loads, as a
 #: factor on the cracked stiffness above: the default pack's Part 6 Sec 6.1.10.1 (p. 893; ACI 318-11
 #: 8.8.1): 1.4 times the flexural stiffness of Sec 6.1.10.2.
@@ -793,23 +793,23 @@ def stiffness_estimate(
       method's forces, against Cu Ta: Ta = Ct hn^m (Sec 2.5.7.2, eq. 6.2.38, p. 627; Ct, m of
       Table 6.2.20, p. 628) and Cu = 1.4 (Sec 2.5.7.2 (a), p. 627);
     - earthquake: δe of each storey under the equivalent static forces at Ta (Sec 2.5.7,
-      :mod:`saengine.fem.loads`), the design drift Cd δe / I (Sec 2.5.7.7, p. 631) against
+      :mod:`saengine.structural.loads`), the design drift Cd δe / I (Sec 2.5.7.7, p. 631) against
       Δa / ρ of Table 6.2.21 (p. 648, Sec 2.5.14.1, p. 647);
     - wind: the storey drift under the wind forces of the analysis model
-      (:func:`saengine.fem.loads.wind_level_forces`) times the code pack's factor on W in its
+      (:func:`saengine.structural.loads.wind_level_forces`) times the code pack's factor on W in its
       service wind combination (default pack: 0.7, Sec 2.7.5), the members at 1.4 times the cracked
       stiffness (Sec 6.1.10.1, :data:`SERVICE_STIFFNESS`): the roof's deflection against the
-      pack's sway limit (default pack: H / 500, Sec 1.5.6.2; :func:`saengine.fem.serviceability.
+      pack's sway limit (default pack: H / 500, Sec 1.5.6.2; :func:`saengine.structural.serviceability.
       sway_basis`); 0 when the pack has none.
 
     The rigid end zones are those of the analysis model (``analysis.endOffsets``,
     ``rigidZoneFactor``: beams offset half the column at each end, columns the deepest beam at
     their top); the slab flanges, accidental torsion and P-delta are left out.
     """
-    from saengine.fem import loads as fl
-    from saengine.fem import seismic_design as sd
-    from saengine.fem.serviceability import sway_basis
     from saengine.library.settings import derived
+    from saengine.structural import loads as fl
+    from saengine.structural import seismic_design as sd
+    from saengine.structural.serviceability import sway_basis
 
     sway = sway_basis()
     nx, ny, n = len(xs), len(ys), len(heights) - 1
@@ -939,14 +939,14 @@ def lateral_column_sizes(
     The method (stated in the notes it returns):
 
     - earthquake: the equivalent static force method of the analysis model itself
-      (:mod:`saengine.fem.loads`: T = Ct hn^m, Sa = (2/3)(Z I / R) Cs, V = Sa W, the forces
+      (:mod:`saengine.structural.loads`: T = Ct hn^m, Sa = (2/3)(Z I / R) Cs, V = Sa W, the forces
       by Fx = V wx hx^k / Σ wi hi^k), W the dead and superimposed dead load of every level and
       the code's share of the floor live load, the beams at their full depth
       (``seismicLevels``, as fem.derive counts it);
-      the strength combinations with E those of the design (:func:`saengine.fem.seismic_design.
+      the strength combinations with E those of the design (:func:`saengine.structural.seismic_design.
       seismic_combinations`: 1.2D + Ev, 0.9D - Ev, 100 % + 30 % in Category D); the share of
       the edge frames raised for the accidental eccentricity of 5 % of the plan dimension;
-    - wind: the analysis model's wind forces (:func:`saengine.fem.loads.wind_level_forces`)
+    - wind: the analysis model's wind forces (:func:`saengine.structural.loads.wind_level_forces`)
       with the settings' combinations that have WX or WY;
     - the portal method in every frame line: the storey shear shared equally among the frame
       lines of a direction (rigid floors, frames alike), within a line the interior columns
@@ -972,10 +972,10 @@ def lateral_column_sizes(
     from saengine.design import slender
     from saengine.design.bars import beam_flexure_need, beam_min_area, with_minimum
     from saengine.design.required import ColumnSearch, Options
-    from saengine.fem import loads as fl
-    from saengine.fem import seismic_design as sd
     from saengine.library.objects import Column
     from saengine.library.settings import derived
+    from saengine.structural import loads as fl
+    from saengine.structural import seismic_design as sd
 
     nx, ny, n = len(xs), len(ys), len(heights) - 1
     group_of = {k: g for g, members in enumerate(groups) for k in members}
@@ -999,7 +999,7 @@ def lateral_column_sizes(
         forces["EX"] = forces["EY"] = fl.vertical_distribution(levels, v, period)
         out.baseShear["E"] = round(v, 1)
         # Walk 4: with the site's mapped spectral values the coefficient is Cs (V = Cs W).
-        from saengine.fem.spectral_hazard import uses_mapped
+        from saengine.structural.spectral_hazard import uses_mapped
 
         symbol = "Cs" if uses_mapped() else "Sa"
         out.notes.append(
@@ -2415,7 +2415,7 @@ def _generate_rc(s: BuildingSpec, settings: Any) -> dict[str, Any]:
             max(period_ratio(t, estimate.periodLimit) for t in estimate.period.values()),
         ) <= 1.0 + 1e-6  # fmt: skip
         cracked = code_context.cracked_factors()
-        from saengine.fem.serviceability import sway_basis
+        from saengine.structural.serviceability import sway_basis
 
         sway = sway_basis()
         stiffness_note = (
@@ -3211,7 +3211,7 @@ PARTS = [
 
 
 def _json_text(data: Any) -> str:
-    from saengine.importers.common import json_text
+    from saengine.library.json_text import json_text
 
     return json_text(data)
 

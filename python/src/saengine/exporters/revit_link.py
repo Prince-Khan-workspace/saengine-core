@@ -299,7 +299,7 @@ def _write_json(path: Path, data: Any) -> None:
 
 
 def _project(project: str | Path) -> Any:
-    from saengine.pipeline.project import ProjectError, open_project
+    from saengine.project.folder import ProjectError, open_project
 
     try:
         return open_project(project)
@@ -1214,9 +1214,9 @@ def apply_import(project: str | Path, path: str | Path, change_ids: list[str]) -
     """Applies the picked changes of :func:`preview_import` to the floor plan: ``{"applied",
     "failed": [{"id", "reason"}], "backupPath", "planPath", "notes"}``. Levels and grid lines
     go first; members not changed keep where they are when a grid line moves."""
-    from saengine.importers.common import json_text
     from saengine.library.floorplan import FloorPlan
-    from saengine.pipeline.project import read_text
+    from saengine.library.json_text import json_text
+    from saengine.project.folder import read_text
 
     p = _project(project)
     preview = preview_import(p.root, path)

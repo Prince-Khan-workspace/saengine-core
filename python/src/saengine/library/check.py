@@ -309,8 +309,8 @@ def _check_report_template(data: Any) -> list[dict[str, Any]]:
 
 def _check_schedule(kind: str, data: Any) -> list[dict[str, Any]]:
     """Problems of the schedule of rates (``10 BOQ/rates.json``) or the carbon factors
-    (``carbon-factors.json``) of :mod:`saengine.boq.costing`: each with its item's index."""
-    from saengine.boq.costing import UNITS, CarbonFactors, RateSchedule
+    (``carbon-factors.json``) of :mod:`saengine.library.costing`: each with its item's index."""
+    from saengine.library.costing import UNITS, CarbonFactors, RateSchedule
 
     model = RateSchedule if kind == "rates" else CarbonFactors
     entries = "items" if kind == "rates" else "factors"
@@ -343,9 +343,9 @@ def _check_schedule(kind: str, data: Any) -> list[dict[str, Any]]:
 
 def _check_worksheet(data: Any) -> list[dict[str, Any]]:
     """Problems of a calculation worksheet: its schema, a known kind, and inputs the kind has
-    and accepts (:func:`saengine.report.worksheets.calculate` names them)."""
+    and accepts (:func:`saengine.design.worksheets.calculate` names them)."""
+    from saengine.design.worksheets import KINDS, calculate
     from saengine.library.worksheet import Worksheet
-    from saengine.report.worksheets import KINDS, calculate
 
     try:
         sheet = Worksheet.model_validate(data)

@@ -712,8 +712,8 @@ def spectrum_of(settings: Any, rule: Any) -> tuple[Callable[[float], float], dic
     """Sa(T) [g] of the project's site with the pack's R and I for the target displacement,
     and the site class's corner periods."""
     from saengine.codes import context as code_context
-    from saengine.fem.loads import design_acceleration
     from saengine.library.settings import derived
+    from saengine.structural.loads import design_acceleration
 
     values = derived(settings)
     z = values.get("Z")

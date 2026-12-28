@@ -1,6 +1,6 @@
 """Required reinforcement by closed-form strength design, and practical bar arrangements: the
 building blocks of the design mode (:mod:`saengine.design.required`,
-:mod:`saengine.design.proposal`).
+:mod:`saengine.fem.proposal`).
 
 Code basis ACI 318-19 (adopted by the default pack's BNBC 2020 Part 6 Chapter 6), the same factors as
 :mod:`saengine.design.rc`:

@@ -1,4 +1,4 @@
-"""Tension-only members released per combination (saengine.fem.tension_only).
+"""Tension-only members released per combination (saengine.structural.tension_only).
 
 The release is the mechanics of removing a member from a linear model (BNBC 2020 gives no
 procedure of its own; the released braces are then designed for tension alone, Part 6 Sec 10.4).
@@ -9,7 +9,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from saengine.fem import tension_only as to
+from saengine.structural import tension_only as to
 
 
 def test_x_pair_takes_the_whole_shear_in_the_tension_diagonal():

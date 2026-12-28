@@ -15,7 +15,7 @@ only what the older code gives differently:
 | `factors` | φ 0.90 flexure, 0.70 tied, 0.75 spiral, 0.85 shear, 0.70 bearing, 0.65 plain | Sec 6.2.3 |
 
 The generic methods it uses (open to any pack): the `reducedElastic` spectrum with this track's
-`shapePlateau`, `descendingExponent` and `leastCoefficient` (`fem/loads.py`), the lateral force
+`shapePlateau`, `descendingExponent` and `leastCoefficient` (`structural/loads.py`), the lateral force
 rule's `topForce`, and the wind `speedFactors` method with k2 = √(Cz CG) and k1 = √CI.
 
 Not covered: the working stress design of concrete, the 1993 drift limits (BNBC 2020's apply),

@@ -170,7 +170,7 @@ def test_sloped_beams_along_y_find_their_top_whichever_way_they_are_drawn() -> N
     import numpy as np
 
     from saengine.design.check import _Piece, _profile_forces
-    from saengine.fem.derive import local_axes
+    from saengine.structural.model_basics import local_axes
 
     def piece(a: tuple[float, ...], b: tuple[float, ...]) -> _Piece:
         axes = np.array(local_axes(np.array(a, dtype=float), np.array(b, dtype=float)))

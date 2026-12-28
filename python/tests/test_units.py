@@ -118,7 +118,7 @@ def test_report_section_in_us_units():
 
 
 def test_bbs_csv_si_unchanged_and_us():
-    from saengine.drawings import bbs
+    from saengine.design import bbs
     from tests.test_drawings_bbs import beam
 
     schedule = bbs.bar_schedule({"elements": [beam()]})

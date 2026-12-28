@@ -47,10 +47,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from saengine.mep import code_pack
-from saengine.plumbing import tables as T
-from saengine.plumbing.demand import hunter_flow, supply_units
 from saengine.plumbing.supply import size_pipe, velocity_limit
+from saengine.services import code_pack
+from saengine.services import plumbing_tables as T
+from saengine.services.plumbing_demand import hunter_flow, supply_units
 
 G = 9.80665  # m/s²
 RHO = 1000.0  # kg/m³, water
@@ -61,7 +61,7 @@ MEP_FILE = "07 MEP/mep.json"
 SETTINGS_FILE = "02 Project Settings/project-settings.json"
 
 # ─────────────────────────────────── the code pack's data ───────────────────────────────────
-# The tables of the plumbing sizing (saengine.plumbing.tables: the probable demand, the supply
+# The tables of the plumbing sizing (saengine.services.plumbing_tables: the probable demand, the supply
 # fixture units, the velocity limits, the flow pressures, the largest static head, the
 # Hazen-Williams C) are shared, so that the hydraulics and the sizing agree; the pack's
 # ``plumbing`` table also gives what only the network needs: the required flow of a single
@@ -147,8 +147,8 @@ def estimated_pump_motor(plumbing: Any, building: Any) -> tuple[float, str] | No
     :data:`FRICTION_ALLOWANCE`, at the default efficiency (P = ρgQH/η, the default pack's Sec 5.10.5); for
     the electrical load until the plumbing's hydraulics give the pump. None without demand or
     stories."""
-    from saengine.plumbing.demand import daily_demand
     from saengine.plumbing.supply import pump
+    from saengine.services.plumbing_demand import daily_demand
 
     if not building.known:
         return None
@@ -169,7 +169,7 @@ def estimated_pump_motor(plumbing: Any, building: Any) -> tuple[float, str] | No
 
 def probable_demand(units: float, flush_valves: bool = False, least: float = 0.0) -> float:
     """Probable simultaneous demand [L/min] of ``units`` supply fixture units, the pack's Table 8.5.5
-    (:func:`saengine.plumbing.demand.hunter_flow`), and at least ``least`` (the largest single
+    (:func:`saengine.services.plumbing_demand.hunter_flow`), and at least ``least`` (the largest single
     fixture's flow of Table 8.5.6) when there are any units."""
     if units <= 0:
         return 0.0
@@ -351,7 +351,7 @@ def floor_units(
     entry: dict[str, Any], flush_valves: bool = False, column: str = "total"
 ) -> tuple[float, float, bool, float]:
     """What a floor (a ``plumbing.stories[]`` entry) draws: its supply fixture units in
-    ``column`` (cold, hot or total) by :func:`saengine.plumbing.demand.supply_units` (Table
+    ``column`` (cold, hot or total) by :func:`saengine.services.plumbing_demand.supply_units` (Table
     8.O.1, Table 8.5.4 for the fixtures it does not list), the largest single fixture's flow
     [L/min] (Table 8.5.6), whether it has showers and the largest minimum supply pipe [mm]
     (Table 8.5.6)."""
@@ -1122,7 +1122,7 @@ def _zones(
 
 def _p1_building(building: Any) -> Any:
     """The plumbing sizing's Building of 06 BIM data (an empty one when it does not parse)."""
-    from saengine.plumbing.building import Building
+    from saengine.services.building import Building
 
     try:
         from saengine.library.bim import BuildingModel
@@ -1153,8 +1153,8 @@ def _pump_flow(
     the daily demand is taken as twice the overhead volume (Sec 5.9.1.2(c)(i): the roof tank
     holds half the daily demand + the 1-hour fire reserve of a tall building; a fire reserve
     in the tank is then counted as demand: conservative)."""
-    from saengine.plumbing.demand import daily_demand, peak_hourly
     from saengine.plumbing.supply import pump as delivery_pump
+    from saengine.services.plumbing_demand import daily_demand, peak_hourly
 
     if o.pumpFlow:
         return float(o.pumpFlow) / 60000, f"{o.pumpFlow:g} L/min as given", None

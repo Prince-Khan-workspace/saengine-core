@@ -537,7 +537,7 @@ def stair_dead(gamma: float, waist: float, riser: float, going: float) -> dict[s
 
 
 def _axes(coords: dict[int, np.ndarray], element: dict[str, Any]) -> np.ndarray | None:
-    from saengine.fem.derive import local_axes
+    from saengine.structural.model_basics import local_axes
 
     nodes = element.get("nodes") or []
     if len(nodes) < 2 or nodes[0] not in coords or nodes[1] not in coords:

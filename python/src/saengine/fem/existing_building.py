@@ -1698,7 +1698,7 @@ def _rounded(values: dict[str, Any]) -> dict[str, Any]:
 
 def _lengths(project: dict[str, Any]) -> dict[str, float]:
     """Each member's length [m] (the sum of its elements')."""
-    from saengine.fem.display import _elements
+    from saengine.structural.results import _elements
 
     out: dict[str, float] = {}
     for e in _elements(project):
@@ -2009,7 +2009,7 @@ def _state_path(root: Path, state: str) -> Path:
 
 
 def _summary(project: dict[str, Any], project_path: Any) -> dict[str, Any]:
-    from saengine.fem.story_response import _derivation_summary
+    from saengine.structural.storey_forces import _derivation_summary
 
     return _derivation_summary(project, project_path)
 
@@ -2018,7 +2018,7 @@ def assessment(out_dir: str | Path, project_path: str | Path) -> dict[str, Any]:
     """The assessment of the existing building of the run ``out_dir`` of the analysis model at
     ``project_path`` (``08 FEM/model.osmodel``), by its procedure, with the before and after
     comparison; kept as ``08 FEM/existing-<state>.json``."""
-    from saengine.fem.combinations import settings_beside
+    from saengine.structural.combinations import settings_beside
 
     settings = settings_beside(project_path)
     if settings is None:

@@ -9,7 +9,7 @@ import math
 import pytest
 
 from saengine.codes.tables import CladdingCurve
-from saengine.fem.loads import (
+from saengine.structural.loads import (
     cladding_coefficient,
     cladding_edge_width,
     cladding_pressures,

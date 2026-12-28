@@ -840,7 +840,7 @@ in the pack. The generic keys it adds, open to any pack (a pack without them beh
 
 | Key | What |
 | --- | --- |
-| `seismic.designSpectrum.method` `standardShearCoefficient` with `shearCoefficient` | C = Z Rt C0 I / R (Rt of T and the site class's TC: plateau, parabolic transition, longFactor TC/T), C0 of the primary design and of the ultimate check (`fem/shear_coefficient.py`) |
+| `seismic.designSpectrum.method` `standardShearCoefficient` with `shearCoefficient` | C = Z Rt C0 I / R (Rt of T and the site class's TC: plateau, parabolic transition, longFactor TC/T), C0 of the primary design and of the ultimate check (`structural/shear_coefficient.py`) |
 | `seismic.lateralForce.distribution` `shearCoefficientAi` | storey shears Qi = V Ai αi, Ai = 1 + (1/√αi - αi) k T / (1 + m T) |
 | `seismic.liveWeight` `byUse` with `areaLoads.uses[].seismicLive` | each use's live load counts in W as seismicLive / live |
 | `liveReduction.method` `frameValue` with `areaLoads.uses[].frameLive` | beams and columns take frameLive / live of the floor's use |
@@ -923,7 +923,7 @@ The C20b remainder adds these generic keys (a pack without them behaves as befor
 | `seismic.verticalComponent` `gravityShare` | Ev / G by zone, × combinationShare on D in the response spectrum combinations |
 | `steelLimitState.connections` `designShear`, `designTension`, `pretension`, `bearingStrength`, `slipFactor`, `welds.filletStrengths` | Bolt and weld strengths tabulated by grade and electrode in place of the partial-factor formulas |
 | `steelLimitState.seismic.gradeFrames` | The steel seismic frame kind by the building's seismic grade |
-| `foundations.shallow.widthDepthCorrection`, `layerwiseSettlement` | fa = fak + ηb γ (b - b0) + ηd γm (d - d0) of a qa given without a soil report; s = ψs Σ p0/Es (z ᾱ) (`soil/characteristic_bearing.py`) |
+| `foundations.shallow.widthDepthCorrection`, `layerwiseSettlement` | fa = fak + ηb γ (b - b0) + ηd γm (d - d0) of a qa given without a soil report; s = ψs Σ p0/Es (z ᾱ) (`ground/characteristic_bearing.py`) |
 
 ### Turkey, Nepal and Sri Lanka (alpha 9 C21)
 
@@ -940,7 +940,7 @@ The generic keys they add, open to any pack (a pack without them behaves as befo
 | `seismic.designSpectrum.shortPeriodReduction` (method `overstrengthRamp`) | Under `mappedSpectral`: Ra(T) = D + (R/I - D) T/TS below TS, R/I beyond, D the system's Omega0; the design spectrum Sa/Ra and the equivalent static Sa(T)/Ra(T) within `csLimits` |
 | `seismic.driftLimits[].concrete` | A drift row for concrete (true) or other (false) systems only |
 | `seismic.driftServiceRatio` (`value`, `label`) | The drift limits divided by λ (λ δ/h ≤ limit) |
-| `seismic.performanceBased` | Height classes by the building's height and the category's column, and the rules (classes or categories) that require a performance-based design with their objectives (hazard, level, procedure: linear, strength, pushover, nonlinearHistory), reported in the analysis notes (`fem/performance_requirements.py`) |
+| `seismic.performanceBased` | Height classes by the building's height and the category's column, and the rules (classes or categories) that require a performance-based design with their objectives (hazard, level, procedure: linear, strength, pushover, nonlinearHistory), reported in the analysis notes (`structural/performance_requirements.py`) |
 | `seismic.lateralForce.topForce.storeyFactor` | Ft = storeyFactor × N × V at the top, N the number of levels (periodFrom, factor, maxShare now optional) |
 | `seismic.siteClasses.*.shape[].c2`, `n2` | A second power term c2 (t0/T)^n2 of a spectral shape branch |
 

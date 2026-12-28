@@ -101,7 +101,7 @@ ShouldStop = Callable[[], bool]
 def _job_cancelled() -> bool:
     """The RPC request this batch runs for was cancelled (``actions/cancel``,
     ``saengine/cancelJobs``); False outside a request."""
-    from saengine.rpc import jobs
+    from saengine import jobs
 
     job = jobs.current()
     return bool(job is not None and job.cancelled)
@@ -159,7 +159,7 @@ def _one(
             view.reload()
     before = view.changes()
     with _pack(view):
-        from saengine.rpc.jobs import JobCancelled
+        from saengine.jobs import JobCancelled
 
         try:
             result = info.fn(view, params)

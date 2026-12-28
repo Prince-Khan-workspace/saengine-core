@@ -72,7 +72,7 @@ def combinations(case_forces: dict[str, Any], live_factor: float = 1.0) -> list[
     (rows whose wind or earthquake cases have no results are left out), the floor live load
     cases × ``live_factor``."""
     from saengine.design.live_reduction import is_live_case
-    from saengine.fem.combinations import allowable_combination_rows
+    from saengine.structural.combinations import allowable_combination_rows
 
     rule = table()
     if rule is None:

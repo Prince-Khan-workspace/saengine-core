@@ -253,7 +253,7 @@ def test_wall_shear_by_shear_span_ratio(cn):
 
 def test_grade_factors_and_gamma_re_on_the_forces(cn):
     from saengine.design import seismic_grades as sg
-    from saengine.fem.two_level_seismic import seismic_grade
+    from saengine.structural.two_level_seismic import seismic_grade
 
     grade = seismic_grade("rcFrame", 20.0, 4, "II")  # frame-2
     token = sg._GRADE.set(grade)
@@ -284,7 +284,7 @@ def test_grade_factors_and_gamma_re_on_the_forces(cn):
 def test_wall_forces_by_grade(cn):
     from saengine.design import seismic_grades as sg
     from saengine.design.walls import PierForces
-    from saengine.fem.two_level_seismic import seismic_grade
+    from saengine.structural.two_level_seismic import seismic_grade
 
     token = sg._GRADE.set(seismic_grade("rcWall", 60.0, 4, "II"))  # dual-2, ηvw 1.4
     try:
@@ -312,7 +312,7 @@ def test_default_pack_has_no_grade_design():
 
 
 def test_top_force_delta_n(cn):
-    from saengine.fem import loads as fl
+    from saengine.structural import loads as fl
 
     top = cn.table("seismic").lateralForce.topForce
     tc = cn.table("seismic").siteClasses["II"].TC
@@ -329,7 +329,7 @@ def test_top_force_delta_n(cn):
 
 def test_vertical_earthquake_by_gravity_share(cn, monkeypatch):
     import saengine.library.settings as library_settings
-    from saengine.fem.seismic_design import _gravity_share_terms
+    from saengine.structural.seismic_design import _gravity_share_terms
 
     rule = cn.table("seismic").verticalComponent
     settings = SimpleNamespace()
@@ -363,8 +363,8 @@ def test_gb50017_bolts_and_welds(cn):
 def test_steel_seismic_rules_by_grade(cn):
     from saengine.design import seismic_grades as sg
     from saengine.design.steel import limit_state as ls
-    from saengine.fem.two_level_seismic import seismic_grade
     from saengine.library.settings import default_project_settings
+    from saengine.structural.two_level_seismic import seismic_grade
 
     settings = default_project_settings("Project", code_pack=CN)
     settings = settings.model_copy(
@@ -383,7 +383,7 @@ def test_steel_seismic_rules_by_grade(cn):
 
 
 def test_gb50007_width_depth_correction(cn):
-    from saengine.soil import characteristic_bearing as cb
+    from saengine.ground import characteristic_bearing as cb
 
     # 5.2.4: fa = fak + ηb γ (b - 3) + ηd γm (d - 0.5), clay 0.3 / 1.6, γ 18.
     fa, _note = cb.corrected(150.0, 4.0, 2.0)
@@ -393,7 +393,7 @@ def test_gb50007_width_depth_correction(cn):
 
 
 def test_gb50007_layerwise_coefficients(cn):
-    from saengine.soil import characteristic_bearing as cb
+    from saengine.ground import characteristic_bearing as cb
 
     # Boussinesq corner of a square at z = 2 × its side: σz/p 0.0840 (Appendix K, l/b 1, z/b 2).
     assert cb.corner_coefficient(1.0, 1.0, 2.0) == pytest.approx(0.0840, abs=5e-4)
@@ -404,7 +404,7 @@ def test_gb50007_layerwise_coefficients(cn):
 
 
 def test_default_pack_keeps_its_foundations():
-    from saengine.soil import characteristic_bearing as cb
+    from saengine.ground import characteristic_bearing as cb
 
     with code_context.using(registry.load("bnbc2020")):
         assert cb.correction_rule() is None and cb.settlement_rule() is None

@@ -36,8 +36,8 @@ from typing import Any
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
-from saengine.electrical import tables as T
-from saengine.plumbing.building import Building
+from saengine.services import electrical_tables as T
+from saengine.services.building import Building
 
 #: A column is on the perimeter when its centre is this close to the footprint's edge [mm].
 EDGE = 1000.0

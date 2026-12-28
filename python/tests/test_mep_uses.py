@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import json
 
-from saengine.electrical import tables as E
-from saengine.hvac import tables as H
 from saengine.library.mep import parse
-from saengine.mep.uses import STORY_USES
-from saengine.plumbing import tables as P
+from saengine.services import electrical_tables as E
+from saengine.services import hvac_tables as H
+from saengine.services import plumbing_tables as P
+from saengine.services.uses import STORY_USES
 
 
 def _mep(**extra):

@@ -9,9 +9,9 @@ import pytest
 
 from saengine.codes.tables import builtin_table
 from saengine.design import live_reduction as lr
-from saengine.fem import architecture_loads as al
-from saengine.fem import combinations as fc
 from saengine.library.settings import LoadCombination, default_project_settings
+from saengine.structural import architecture_loads as al
+from saengine.structural import combinations as fc
 
 
 def test_table_6_2_3_corrected_values():

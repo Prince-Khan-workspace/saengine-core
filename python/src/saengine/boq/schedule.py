@@ -1,9 +1,9 @@
 """The bill's reinforcement from the bars the drawings detail.
 
 A quantity lives in one place: the bars of a member are those the drawings detail
-(:func:`saengine.drawings.detailing.detailing_model`, the code pack's detailing: laps at their
+(:func:`saengine.design.detailing.detailing_model`, the code pack's detailing: laps at their
 permitted places, hooks and bends, cut-off bars, the stirrups of each zone at its spacing) and
-schedule (:func:`saengine.drawings.bbs.bar_schedule`: number × cutting length per bar mark,
+schedule (:func:`saengine.design.bbs.bar_schedule`: number × cutting length per bar mark,
 by the code pack's schedule standard, BS 8666 in the default pack). The bill takes them for every element the drawings detail, so that the bill and the bar
 bending schedule agree per bar size (:func:`take_from_schedule`). The estimating rules of
 :mod:`saengine.boq.quantities` (full member lengths, 40 d per 12 m stock bar, links at their
@@ -49,7 +49,7 @@ TAKEN_NOTE = (
 
 def _standard(schedule: Any) -> Any:
     """The schedule standard the schedule follows (the pack in force's when it names none)."""
-    from saengine.drawings import bbs
+    from saengine.design import bbs
 
     std = getattr(schedule, "standard", None)
     return std if std is not None else bbs.standard()
@@ -87,8 +87,8 @@ def schedule_of(
     (:func:`saengine.pipeline.drawings.kept_detailing_inputs`): with the bar marks of the last
     drawing set and the kept design checks and required steel of the analysis run, so the
     bill's marks are those of the sheets and ``bbs.csv``."""
-    from saengine.drawings import bbs
-    from saengine.drawings.detailing import detailing_model
+    from saengine.design import bbs
+    from saengine.design.detailing import detailing_model
 
     options: dict[str, Any] = {}
     if texts.get("settings"):
@@ -131,7 +131,7 @@ def _shares(row: Any, measured: dict[str, float]) -> list[tuple[str, float]]:
     """The BIM elements a schedule row's mass is booked under, with their share: a beam line
     "B1+B2" over its beams in proportion to what the bill measured of them (equal shares when
     it measured none), a pile under its cap, anything else under its own id."""
-    from saengine.drawings.bbs import _boq_element
+    from saengine.design.bbs import _boq_element
 
     members = list(row.bim) if len(row.bim) > 1 else [row.bim[0] if row.bim else _boq_element(row)]
     if len(members) == 1:
@@ -144,7 +144,7 @@ def _shares(row: Any, measured: dict[str, float]) -> list[tuple[str, float]]:
 
 
 def _covered(schedule: Any) -> set[str]:
-    from saengine.drawings.bbs import _boq_element
+    from saengine.design.bbs import _boq_element
 
     covered: set[str] = set()
     for row in schedule.rows:
@@ -265,7 +265,7 @@ def reconcile_notes(document: Any, schedule: Any, kept: list[str] | None = None)
     (:func:`take_from_schedule`) and these elements kept the estimating rules: the notes say
     which elements were measured which way. None: the bill kept its own measure; the notes set
     it against the schedule per bar size."""
-    from saengine.drawings.bbs import reconcile
+    from saengine.design.bbs import reconcile
 
     if kept is not None:
         detailed = _detailed(schedule)

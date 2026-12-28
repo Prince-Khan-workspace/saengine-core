@@ -5,7 +5,7 @@ Part 6 Chapter 2 Sec 2.5 (pp. 617-625, 646).
 What this module decides, from the project settings, materials, object types and building:
 
 * the Seismic Design Category (Sec 2.5.5.2, Table 6.2.18, p. 617), with
-  :func:`saengine.fem.seismic_design.seismic_design_category`;
+  :func:`saengine.structural.seismic_design.seismic_design_category`;
 * the seismic force-resisting system, its R, Ω0, Cd and whether Table 6.2.19 (pp. 621-624)
   permits it in that category and at the building's height;
 * the detailing level the category requires (Sec 8.3.2(b)-(e), pp. 1088-1089: D special,
@@ -262,9 +262,9 @@ def seismic_design_category(settings: Any) -> tuple[str | None, int | None]:
     settings' zone (the location's, or the zone nearest the entered Z), site class and occupancy
     category. The settings should carry the site class the analysis uses
     (:func:`saengine.library.settings.resolve_site_class`)."""
-    from saengine.fem.seismic_design import seismic_design_category as table
-    from saengine.fem.seismic_design import zone_of
     from saengine.library.settings import derived
+    from saengine.structural.seismic_design import seismic_design_category as table
+    from saengine.structural.seismic_design import zone_of
 
     values = derived(settings)
     zone = values["zone"] if settings.site.zoneCoefficient is None else None
@@ -918,7 +918,7 @@ def _member_provisions(kind: str, role: str, row: SystemRow | None, sdc: str | N
 
 
 def _vertical_coefficient(settings: Any) -> float:
-    from saengine.fem.seismic_design import vertical_coefficient
+    from saengine.structural.seismic_design import vertical_coefficient
 
     return float(vertical_coefficient(settings))
 
@@ -962,7 +962,7 @@ def omega_combinations(settings: Any, omega: float | None = None) -> list[dict[s
 def omega_rs_combinations(
     rs_combinations: list[dict[str, Any]], settings: Any, omega: float | None = None
 ) -> list[dict[str, Any]]:
-    """The response spectrum design combinations (:func:`saengine.fem.seismic_design.
+    """The response spectrum design combinations (:func:`saengine.structural.seismic_design.
     seismic_design`'s ``combinations``: ``{"name", "loads", "envelope", "clause"}``) with
     Em of Sec 2.5.13.4: the envelope factors times Ω0 and D = 1.2 + 0.5·a_h or 0.9 − 0.5·a_h
     (Ev always: 2.5.13.4 has it in Em whatever the response spectrum option is)."""

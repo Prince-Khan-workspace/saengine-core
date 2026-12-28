@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from saengine.gis.crs import to_wgs84
+from saengine.geo.crs import to_wgs84
 from saengine.gis.geojson import Shape
 
 APPLICATION_ID = 0x47504B47

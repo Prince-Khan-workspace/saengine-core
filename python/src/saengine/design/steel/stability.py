@@ -6,8 +6,8 @@ Methods (default pack BNBC 2020 Part 6 Sec 10.3.2.2 and Sec 10.14, part 2 pp. 52
 
 - **Direct analysis method** (``"directAnalysis"``, the pack's ``directAnalysis``): the
   required strengths come from the second-order analysis on the reduced stiffness
-  (:func:`saengine.fem.second_order.apply_second_order`) with the notional loads
-  (:mod:`saengine.fem.notional_loads`), and every member's nominal strengths take K =
+  (:func:`saengine.structural.second_order.apply_second_order`) with the notional loads
+  (:mod:`saengine.structural.notional_loads`), and every member's nominal strengths take K =
   ``effectiveLengthFactor`` (1.0, Sec 10.14.1), free ends included. P-small-delta along the
   members is the B1 amplifier with Pe1 on the reduced stiffness EI* = 0.8 τb EI (Sec 10.14.3
   (1) permits the amplified first-order method with B1 and B2 on the reduced stiffness; the
@@ -30,7 +30,7 @@ Methods (default pack BNBC 2020 Part 6 Sec 10.3.2.2 and Sec 10.14, part 2 pp. 52
   :func:`saengine.design.steel.members.check_member`.
 
 Δ2nd / Δ1st is the largest storey ratio of the lateral cases' second-order drift over their
-first-order reference (:func:`saengine.fem.second_order.drift_amplification`), so it needs a
+first-order reference (:func:`saengine.structural.second_order.drift_amplification`), so it needs a
 P-Delta run with the first-order reference cases; without them it is reported as not known.
 α is the pack's ``alpha.lrfd``: the steel design runs on the strength (LRFD) combinations.
 """
@@ -108,13 +108,13 @@ def tau_b(alpha_pr_py: float, limit: float = 0.5, factor: float = 4.0) -> float:
 
 
 def _table() -> Any | None:
-    from saengine.fem.notional_loads import stability_table
+    from saengine.structural.notional_loads import stability_table
 
     return stability_table()
 
 
 def max_drift_ratio(drift: dict[str, Any] | None) -> tuple[float | None, str | None]:
-    """The largest storey Δ2nd / Δ1st of :func:`saengine.fem.second_order.
+    """The largest storey Δ2nd / Δ1st of :func:`saengine.structural.second_order.
     drift_amplification`'s cases, and its case."""
     best: tuple[float | None, str | None] = (None, None)
     for case in (drift or {}).get("cases", []):
@@ -131,7 +131,7 @@ def stability_of(
 ) -> Stability:
     """The stability method of a design run: ``settings.analysis.notionalLoads``, the direct
     analysis method when the analysis model was derived for it (``direct_model``,
-    :func:`saengine.fem.second_order.is_direct_analysis`: the design follows the model, with
+    :func:`saengine.structural.second_order.is_direct_analysis`: the design follows the model, with
     a note when the settings say otherwise), and ``drift`` the drift ratios of the run."""
     analysis = getattr(settings, "analysis", None)
     chosen = getattr(analysis, "notionalLoads", "none") or "none"
@@ -220,7 +220,7 @@ def stability_for_run(
     """:func:`stability_of` for a design run on the analysis ``project`` with its results in
     ``out_dir``: the drift ratios of its P-Delta run with the first-order reference cases (at
     the storeys of ``building``, when it is a building)."""
-    from saengine.fem import second_order
+    from saengine.structural import second_order
 
     drift = None
     if second_order.is_second_order(project):

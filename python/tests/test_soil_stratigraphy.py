@@ -1,4 +1,4 @@
-"""3D stratigraphy and fence diagrams from the boreholes (saengine.soil.stratigraphy)."""
+"""3D stratigraphy and fence diagrams from the boreholes (saengine.ground.stratigraphy)."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import itertools
 
 import pytest
 
+from saengine.ground import stratigraphy
 from saengine.library.soil import SoilReport
-from saengine.soil import stratigraphy
 
 
 def _hole(id_, x, y, layers, water=None, ground=None):

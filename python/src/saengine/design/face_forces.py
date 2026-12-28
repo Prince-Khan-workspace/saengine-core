@@ -13,7 +13,7 @@ commercial analysis program does), not that clause (:data:`COLUMN_PRACTICE`).
 
 What this module does:
 
-- The analysis (:mod:`saengine.fem.end_zones`) records per analysis frame element its face
+- The analysis (:mod:`saengine.structural.end_zones`) records per analysis frame element its face
   offsets ``{"i": mm, "j": mm}``: the distance from its i node to the face of the support at
   i, and from its j node back to the face at j; 0 (or absent) where nothing supports that end
   (a span split by the slab mesh, a beam framing into a girder). They come from the results'
@@ -26,10 +26,10 @@ What this module does:
 - **Rigid end zones.** The analysis makes the end of an element rigid over ``rigidZoneFactor``
   of its offset (OpenSees ``geomTransf -jntOffset``, the element's ``joint_offsets``): its
   ``localForce`` then acts at the ends of the flexible part, and the check's stations
-  (``saengine.fem.display.element_section_forces``) run from the flexible end i over the node to
+  (``saengine.structural.results.element_section_forces``) run from the flexible end i over the node to
   node length. :func:`at_faces` reads every force at its true place: the distance ``x`` from
   the node is ``x - ri`` along the stations (the convention of
-  :func:`saengine.fem.end_zones.section_at`), and the pieces it returns are re-stationed from the
+  :func:`saengine.structural.end_zones.section_at`), and the pieces it returns are re-stationed from the
   node (each station at its distance from the node, the rigid zones taking the forces at the
   flexible ends; those inside a support then take the face's).
 - :func:`at_faces` gives a member's pieces (``saengine.design.check._Piece``) with the stations
@@ -239,7 +239,7 @@ def offsets_of(
 def rigid_of(project: dict[str, Any], pieces: list[Any]) -> dict[int, tuple[float, float]]:
     """Each piece's rigid end zones (i, j) [m]: its own ``rigid_offsets`` attribute, else the
     length of its element's ``joint_offsets`` in the analysis model ``project`` (as
-    :func:`saengine.fem.end_zones.element_offsets` reads them); (0, 0) without."""
+    :func:`saengine.structural.end_zones.element_offsets` reads them); (0, 0) without."""
     by_id = {e.get("id"): e for e in project.get("elements", []) or []}
     found: dict[int, tuple[float, float]] = {}
     for p in pieces:
@@ -279,7 +279,7 @@ def _row(values: dict[str, Any]) -> np.ndarray:
 
 def read_face_forces(out_dir: Any) -> dict[str, Any] | None:
     """The analysis's face forces file in the results folder ``out_dir`` (``face-forces.json``
-    of :mod:`saengine.fem.end_zones`: ``{"faceOffsets": {element id: {"i"|"j": mm}},
+    of :mod:`saengine.structural.end_zones`: ``{"faceOffsets": {element id: {"i"|"j": mm}},
     "cases": {case code: {element id: {"i"|"j": {N, Vy, Vz, T, My, Mz}}}}}``), or None."""
     import json
     from pathlib import Path

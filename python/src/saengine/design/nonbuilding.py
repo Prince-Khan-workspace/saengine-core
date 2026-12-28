@@ -15,7 +15,7 @@ component forces), and this module says which governs:
   ``supportedShare`` (Ws the building's seismic weight from the analysis' derivation): a
   nonstructural component, its component force governs;
 - otherwise (on the ground, or heavier): V = Cs Wp with Cs = Sa(T) I / R of the project's
-  design spectrum (:func:`saengine.fem.loads.design_acceleration`, R the type's, I the
+  design spectrum (:func:`saengine.structural.loads.design_acceleration`, R the type's, I the
   occupancy's seismic importance), at least a SDS I and b (``minimumCoefficient``), SDS the
   design spectrum's short-period plateau (R = I = 1); a rigid structure (T below
   ``rigidPeriod``) V = ``rigidFactor`` SDS I Wp. Without a period, the plateau (on the safe
@@ -46,7 +46,7 @@ def table(pack: Any = None) -> Any | None:
 
 def plateau(site_class: str, z: Any) -> float:
     """SDS: the largest design spectral acceleration with R = I = 1 [g]."""
-    from saengine.fem.loads import design_acceleration
+    from saengine.structural.loads import design_acceleration
 
     return max(design_acceleration(t, site_class, z, 1.0, 1.0) for t in PLATEAU_PERIODS)
 
@@ -62,7 +62,7 @@ def coefficient(
     """Cs of a non-building structure of ``type_id`` and ``period`` [s] (None: the plateau):
     ``{"Cs", "SDS", "R", "omega0", "Cd", "rigid", "basis"}`` (the pack in force, or
     ``pack``)."""
-    from saengine.fem.loads import design_acceleration
+    from saengine.structural.loads import design_acceleration
 
     rules = table(pack)
     row = rules.types[type_id]
@@ -98,7 +98,7 @@ def coefficient(
 
 def building_weight(root: Path) -> float | None:
     """The building's seismic weight W [kN] of the analysis' last derivation, None without."""
-    from saengine.report.build import DERIVATION_FILE
+    from saengine.structural.derivation import DERIVATION_FILE
 
     try:
         data = json.loads((root / DERIVATION_FILE).read_text(encoding="utf-8"))

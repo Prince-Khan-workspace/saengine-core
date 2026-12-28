@@ -13,12 +13,12 @@ import numpy as np
 import pytest
 from pydantic import ValidationError
 
-from saengine.fem import member_loads as ml
-from saengine.fem.end_zones import element_offsets
 from saengine.library import FloorPlan, ObjectLibrary, default_floor_plan, default_material_library
 from saengine.library import line_loads as ll
 from saengine.library.bim import generate
 from saengine.library.settings import default_project_settings
+from saengine.structural import member_loads as ml
+from saengine.structural.end_zones import element_offsets
 
 OBJECTS = ObjectLibrary.model_validate(
     {
@@ -361,7 +361,7 @@ def _applied(project: dict, name: str) -> float:
     total = sum(n["forces"][2] for n in pattern["nodal_loads"])
     for load in pattern["element_loads"]:
         a, b = (coords[n] for n in elements[load["element_id"]]["nodes"])
-        # Element loads act on the flexible length (rigid end zones, saengine.fem.end_zones).
+        # Element loads act on the flexible length (rigid end zones, saengine.structural.end_zones).
         span = np.linalg.norm(b - a) - sum(element_offsets(elements[load["element_id"]]))
         x = (b - a) / np.linalg.norm(b - a)
         vecxz = np.array([1.0, 0, 0]) if abs(x[2]) > abs(x[0]) else np.array([0, 0, 1.0])

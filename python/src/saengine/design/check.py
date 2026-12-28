@@ -4,7 +4,7 @@ their shell element ids as ``members``).
 
 For each beam and column of the building model with a reinforced rectangular (beams) or
 rectangular/circular (columns) object type, the section forces of the analysis are combined
-with the project settings' load combinations (as :mod:`saengine.fem.combinations` forms them:
+with the project settings' load combinations (as :mod:`saengine.structural.combinations` forms them:
 the model is linear, so a combination is the factored sum of its static cases) and checked
 against the section capacities of :mod:`saengine.design.rc`, enveloping all combinations and
 all stations of all analysis elements of the member (``B1``, ``B1#2``, ...).
@@ -74,7 +74,6 @@ from saengine.design.rc import (
     with_joint_layers,
 )
 from saengine.design.steel import SteelDesignError
-from saengine.fem import irregularity
 from saengine.library.bim import (
     AreaElement,
     BeamElement,
@@ -100,6 +99,7 @@ from saengine.library.settings import (
     code_basis,
     partition_case,
 )
+from saengine.structural import irregularity
 
 #: Said in the notes instead of designing footings: they are Part 9's (saengine.substructure).
 DESIGNED_IN_PART_9 = (
@@ -304,14 +304,14 @@ def ensure_seismic_design(
     out_dir: str | Path, project_path: str | Path, settings: ProjectSettings
 ) -> dict[str, Any] | None:
     """Integrator glue: when the project designs for earthquake from the response spectrum
-    (``analysis.seismicDesign``, :func:`saengine.fem.seismic_design.design_uses_spectrum`) and
+    (``analysis.seismicDesign``, :func:`saengine.structural.seismic_design.design_uses_spectrum`) and
     the run has response spectrum results, the modal-force run and its summary
     (``<out_dir>/rs-design``) that :func:`design` reads; run here when missing or stale
-    (:func:`saengine.fem.seismic_design.seismic_design` keeps it while the model and the results
+    (:func:`saengine.structural.seismic_design.seismic_design` keeps it while the model and the results
     do not change), so every caller (the app, Run All, the report) designs with the scaled
     response spectrum rather than silently with the static EX, EY. None otherwise, or when the
     run fails (the design then uses the static cases, with a note)."""
-    from saengine.fem import seismic_design
+    from saengine.structural import seismic_design
 
     if not seismic_design.design_uses_spectrum(settings):
         return None
@@ -487,8 +487,8 @@ def _design_run(
 ) -> dict[str, Any]:
     """The body of :func:`design`."""
     from saengine.design import member_pool, seismic_detailing
-    from saengine.fem import second_order, seismic_design
-    from saengine.fem.combinations import set_flood_kind
+    from saengine.structural import second_order, seismic_design
+    from saengine.structural.combinations import set_flood_kind
 
     # Alpha 10: the workers that check a large model's concrete beams and columns started now,
     # while the forces are worked out (saengine.design.member_pool).
@@ -545,7 +545,7 @@ def _design_run(
         if omega_static
         else settings
     )
-    # B12: the building's irregularities (saengine.fem.irregularity); the soft storeys' columns
+    # B12: the building's irregularities (saengine.structural.irregularity); the soft storeys' columns
     # and beams take the pack's factor on E, their structural walls the wall factor, through
     # combinations kept for those members only (as the Ω0 ones below).
     irregular, soft, irregular_notes = _irregularities(
@@ -562,9 +562,9 @@ def _design_run(
             update={"combinations": with_omega.combinations + soft_static}
         )
     # Alpha 9 C5c: the pack's δ on the elements' earthquake effects where the analysis has no
-    # accidental eccentricity (saengine.fem.torsional_effects), as the soft storeys' factors.
-    from saengine.fem import torsional_effects
-    from saengine.fem.combinations import model_cases as _present_cases
+    # accidental eccentricity (saengine.structural.torsional_effects), as the soft storeys' factors.
+    from saengine.structural import torsional_effects
+    from saengine.structural.combinations import model_cases as _present_cases
 
     delta_groups = torsional_effects.delta_groups(building, _present_cases(project))
     delta_static = [
@@ -580,8 +580,8 @@ def _design_run(
         )
     # Integrator glue (0.0.45): the design wind load cases of the default pack's BNBC 2020 Part 6 Figure 6.2.9
     # (Sec 2.4.11.3) and the live load arrangements of Sec 6.1.12.2, from the cases the model
-    # has (saengine.fem.combinations).
-    from saengine.fem.combinations import (
+    # has (saengine.structural.combinations).
+    from saengine.structural.combinations import (
         CANTILEVER_PREFIX,
         alternate_combinations,
         cantilever_uplift,
@@ -641,7 +641,7 @@ def _design_run(
             + " (a Live-type load pattern has a factor other than L's there)"
         )
     # The moving crane load cases (saengine.fem.cranes), by the code pack's crane rule.
-    from saengine.fem.combinations import crane_combinations
+    from saengine.structural.combinations import crane_combinations
 
     by_crane = crane_combinations(formed, present)
     if by_crane is not None and len(by_crane) > len(formed):
@@ -651,8 +651,8 @@ def _design_run(
         )
         formed = by_crane
     # Notional loads of the steel stability design (default pack BNBC 2020 Part 6 Sec 10.3.2.2), when the
-    # model has their cases (saengine.fem.notional_loads).
-    from saengine.fem.notional_loads import notional_combinations
+    # model has their cases (saengine.structural.notional_loads).
+    from saengine.structural.notional_loads import notional_combinations
 
     stability_settings = getattr(settings, "analysis", None)
     stability_method = getattr(stability_settings, "notionalLoads", "none")
@@ -664,7 +664,7 @@ def _design_run(
         != "gravityOnly"
     )
     if stability_method == "secondOrder":  # alpha 9 C6: a pack's sway imperfection
-        from saengine.fem.notional_loads import every_combination
+        from saengine.structural.notional_loads import every_combination
 
         every = every or every_combination()
     by_notional = notional_combinations(formed, present, every)
@@ -761,7 +761,7 @@ def _design_run(
             # Integrator glue: with the eccentric static cases (analysis.accidentalEccentricity),
             # each E combination is checked with the masses shifted both ways (default pack BNBC 2020 Part 6
             # Sec 2.5.7.6.2): EX becomes EXP and EXN, EY becomes EYP and EYN.
-            from saengine.fem.combinations import eccentric_combinations, model_cases
+            from saengine.structural.combinations import eccentric_combinations, model_cases
 
             expanded = eccentric_combinations(with_omega.combinations, model_cases(project))
             if expanded is not None:
@@ -857,7 +857,7 @@ def _design_run(
     )
     if slenderness is None:
         # Integrator glue: the analysis model says whether it is second order (P-Delta from a
-        # preload, saengine.fem.second_order), whatever the settings say now: δs is applied
+        # preload, saengine.structural.second_order), whatever the settings say now: δs is applied
         # to a first-order model and taken as 1 in a second-order one.
         slender_options.second_order = "pDelta" if second_order.is_second_order(project) else "none"
     if collect is not None:
@@ -901,7 +901,7 @@ def _design_run(
     for addition in building.additions.members:
         members.append((addition.id, addition.type, addition))
     # Integrator glue: the forces at the support faces (saengine.design.face_forces) from the
-    # analysis's face offsets and face forces (saengine.fem.end_zones, face-forces.json).
+    # analysis's face offsets and face forces (saengine.structural.end_zones, face-forces.json).
     # Alpha 9 C20b (seismic_grades): the seismic grade's force factors and γRE on the
     # earthquake combinations (the pack's seismic.gradeDesign; nothing without it), before
     # every member check, so Design Reinforcement sizes from the same forces.
@@ -943,8 +943,8 @@ def _design_run(
     # Alpha 9 C5: a pack with partial-factor concrete methods adds its member rules
     # (saengine.design.bar_rules) and, for DCM / DCH systems, the curvature-ductility detailing
     # (saengine.design.curvature_ductility). Without them (the default pack) nothing changes.
+    from saengine import jobs as rpc_jobs
     from saengine.design import bar_rules
-    from saengine.rpc import jobs as rpc_jobs
 
     member_rules = bar_rules.covered()
     ductility = _ductility_class(settings) if member_rules else None
@@ -2304,7 +2304,7 @@ def _allowable_forces(
     factors, "")``; the combinations whose wind or earthquake cases have no results are left out
     (a note for ``what`` says so). With no combinations or forces the reason is the last item.
     Alpha 9 C3b: ``category`` "strength" forms the strength combinations instead."""
-    from saengine.fem.combinations import allowable_combinations, strength_combinations
+    from saengine.structural.combinations import allowable_combinations, strength_combinations
 
     case_forces = {**(service.get("forces") or {}), **(service.get("lateralForces") or {})}
     form = strength_combinations if category == "strength" else allowable_combinations
@@ -2808,11 +2808,11 @@ def design_counts(
 
 
 def _face_forces_file(out_dir: str | Path) -> dict[str, Any] | None:
-    """The results' face forces (``face-forces.json``, :mod:`saengine.fem.end_zones`), written
+    """The results' face forces (``face-forces.json``, :mod:`saengine.structural.end_zones`), written
     from the model's ``faces.json`` and the results when missing or older than the results;
     None when the model has no support face offsets."""
     from saengine.design.face_forces import read_face_forces
-    from saengine.fem import end_zones
+    from saengine.structural import end_zones
 
     out = Path(out_dir)
     model_path = out.with_suffix(".osmodel")
@@ -2822,7 +2822,7 @@ def _face_forces_file(out_dir: str | Path) -> dict[str, Any] | None:
         return None
     target = out / end_zones.FACE_FORCES_FILE
     # The temperature case's fixed-end forces (beside the model) are part of the face forces.
-    from saengine.fem.thermal import SIDE_FILE
+    from saengine.structural.thermal import SIDE_FILE
 
     thermal = model_path.with_name(SIDE_FILE)
     try:
@@ -2846,7 +2846,7 @@ def _with_mep_openings(building: BuildingModel, root: Path) -> BuildingModel:
         return building
     try:
         from saengine.library.mep import MepModel
-        from saengine.mep.loads import with_mep_openings
+        from saengine.services.openings import with_mep_openings
 
         mep = MepModel.model_validate_json(path.read_text(encoding="utf-8"))
         return with_mep_openings(building, mep)[0]
@@ -4267,9 +4267,9 @@ def _demands(
     from opensees_studio.services.results import StaticResults
 
     from saengine.design.live_reduction import is_live_case, is_roof_case
-    from saengine.fem import tension_only
-    from saengine.fem.combinations import combination_factors
-    from saengine.fem.display import (
+    from saengine.structural import tension_only
+    from saengine.structural.combinations import combination_factors
+    from saengine.structural.results import (
         _case_loads,
         _code,
         _elements,
@@ -4277,7 +4277,7 @@ def _demands(
         element_section_forces,
         element_section_forces_many,
     )
-    from saengine.fem.thermal import (
+    from saengine.structural.thermal import (
         end_force_corrections,
         load_corrections,
         shell_force_corrections,
@@ -4294,7 +4294,7 @@ def _demands(
     shell_ids = [e["id"] for e in project.get("elements", []) if e.get("type") == "Shell"]
     by_case: dict[str, dict[int, np.ndarray]] = {}
     shell_case: dict[str, dict[int, np.ndarray]] = {}
-    # The temperature case's fixed-end forces, added back to its members (saengine.fem.thermal).
+    # The temperature case's fixed-end forces, added back to its members (saengine.structural.thermal).
     thermal = load_corrections(Path(out_dir).with_suffix(".osmodel"))
     displacements: dict[str, dict[int, np.ndarray]] = {}
     # Tension-only members: the release cases and each case's axial forces in them.
@@ -4603,9 +4603,9 @@ def _irregularities(
     settings: Any,
 ) -> tuple[dict[str, Any] | None, dict[str, Any], list[str]]:
     """B12: (the irregularity assessment, the soft storey members of
-    :func:`saengine.fem.irregularity.soft_storey_members`, notes) of the design; the response
+    :func:`saengine.structural.irregularity.soft_storey_members`, notes) of the design; the response
     spectrum design's torsion rows when the design uses it."""
-    from saengine.fem import seismic_design
+    from saengine.structural import seismic_design
 
     none: dict[str, Any] = {"frames": set(), "walls": set(), "storeys": []}
     if irregularity.table() is None:
@@ -4761,7 +4761,7 @@ def _steel_braced(
     ``"composite"`` True when composite members were checked."""
     from saengine.design import seismic_detailing
     from saengine.design.steel import seismic_braced, seismic_composite
-    from saengine.fem import seismic_design
+    from saengine.structural import seismic_design
 
     drifts = None
     if out_dir is not None:
@@ -4861,7 +4861,7 @@ def _spectrum_shell_sway(
     static: dict[str, Any], names: list[str], shells: dict[int, list[np.ndarray]]
 ) -> dict[int, list[np.ndarray]]:
     """The shells' lateral parts (``extra["shellSway"]`` of :func:`_demands`) for the
-    combinations of :func:`saengine.fem.seismic_design.design_demands`: ``static`` holds what
+    combinations of :func:`saengine.structural.seismic_design.design_demands`: ``static`` holds what
     its static run gave (``names``, ``shells`` per combination, ``inner`` with its
     ``shellSway``). A combination kept as it was keeps its lateral part; a response spectrum
     pattern ``"<name> [<label>]"`` adds to its static lateral part the ± E it added to the
@@ -4990,9 +4990,9 @@ def _profile_blocks(
 
 def _turned(element: Any, exact: bool = False) -> bool:
     """Whether the analysis swapped a column's section axes (the rule of
-    :func:`saengine.fem.derive.analysed_turns`): ``exact`` when the model analyses columns at
+    :func:`saengine.structural.model_basics.analysed_turns`): ``exact`` when the model analyses columns at
     their own angle (its elements carry ``vecxz``, :func:`exact_rotation`)."""
-    from saengine.fem.derive import analysed_turns
+    from saengine.structural.model_basics import analysed_turns
 
     rotation = getattr(element, "rotation", 0.0) or 0.0
     return analysed_turns(rotation, exact) % 2 == 1

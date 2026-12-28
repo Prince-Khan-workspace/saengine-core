@@ -15,7 +15,7 @@ sizes and weights for the structure.
   typical) for 8 hours (SAEngine practice), editable.
 - UPS: the load entered at 0.9 power factor, its batteries for the autonomy (15 minutes).
 
-The dimensions and weights are typical catalogue values (:mod:`saengine.electrical.tables`),
+The dimensions and weights are typical catalogue values (:mod:`saengine.services.electrical_tables`),
 labelled so: replace them with the selected unit's data.
 """
 
@@ -24,7 +24,7 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from saengine.electrical import tables as T
+from saengine.services import electrical_tables as T
 
 
 def substation_required(connected_kw: float) -> bool:

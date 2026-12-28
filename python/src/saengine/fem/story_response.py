@@ -7,7 +7,7 @@ settings and response spectrum case:
 - per level the largest displacement in X and Y (the value with the largest magnitude, and the
   mean over the level's nodes);
 - per storey the largest inter-storey drift ratio in X and Y over the plan positions with a node
-  on both its levels (:func:`saengine.fem.second_order.storey_drifts`);
+  on both its levels (:func:`saengine.structural.second_order.storey_drifts`);
 - the storey forces, storey shears and overturning moments in X and Y: of a static case or a
   combination from its lateral nodal loads (SAEngine applies lateral loads at the storey levels
   only), each load given to the nearest level and scaled by the load factor the case reached; of
@@ -39,48 +39,26 @@ from typing import Any
 import numpy as np
 
 from saengine.codes import context as code_context
-
-#: Level tolerance [m]: a node within it of a level is on the level.
-LEVEL_TOLERANCE = 1e-3
-
-_cache_lock = threading.Lock()
-#: The results read of the last run: (results folder, manifest mtime) -> case id -> results.
-_cache: dict[tuple[str, float], dict[int, Any]] = {}
-
-
-def load_cached(entry: dict[str, Any], out_dir: str | Path) -> Any:
-    """``load_results`` of a case, kept while the run (its manifest) stays the same: the charts,
-    the tables and the member windows read the same cases one after the other."""
-    from opensees_studio.services.result_store import load_results
-
-    folder = Path(out_dir).resolve()
-    try:
-        stamp = (str(folder), (folder / "manifest.json").stat().st_mtime)
-    except OSError:
-        return load_results(entry, out_dir)
-    with _cache_lock:
-        cases = _cache.get(stamp)
-        if cases is None:
-            _cache.clear()  # one run at a time: the results are large
-            cases = _cache[stamp] = {}
-        found = cases.get(int(entry["case_id"]))
-    if found is None:
-        found = load_results(entry, out_dir)
-        with _cache_lock:
-            if stamp in _cache:
-                _cache[stamp][int(entry["case_id"])] = found
-    return found
-
-
-def _code(case_name: str) -> str:
-    return case_name.split(":")[0].strip()
+from saengine.structural.results import (
+    load_cached,
+)
+from saengine.structural.storey_forces import (
+    LEVEL_TOLERANCE,
+    _code,
+    _derivation_summary,
+    _displacements,
+    _level_nodes,
+    _pattern_loads,
+    _shears,
+    _storey_loads,
+)
 
 
 def storey_levels(project: dict[str, Any], project_path: str | Path) -> list[dict[str, Any]]:
     """The levels ``[{"z", "name"}]`` bottom up: the base (lowest support) and the building's
     storeys (``06 BIM/bim.json``) above it, else the levels the analysis model shows
-    (:func:`saengine.fem.second_order._levels`: diaphragm floors, base, roof)."""
-    from saengine.fem import second_order
+    (:func:`saengine.structural.second_order._levels`: diaphragm floors, base, roof)."""
+    from saengine.structural import second_order
 
     coords = [n["coords"] for n in project.get("nodes", []) if len(n.get("coords", [])) >= 3]
     supports = [
@@ -114,59 +92,6 @@ def _nearest(levels: list[float], z: float) -> int:
     return int(np.argmin([abs(z - level) for level in levels]))
 
 
-def _level_nodes(project: dict[str, Any], levels: list[float]) -> list[list[int]]:
-    """The nodes on each level."""
-    out: list[list[int]] = [[] for _ in levels]
-    for node in project.get("nodes", []):
-        c = node.get("coords", [])
-        if len(c) < 3:
-            continue
-        for k, z in enumerate(levels):
-            if abs(float(c[2]) - z) <= LEVEL_TOLERANCE:
-                out[k].append(node["id"])
-                break
-    return out
-
-
-def _pattern_loads(project: dict[str, Any], analysis: dict[str, Any] | None) -> list[tuple]:
-    """``(z, fx, fy)`` of every nodal load of a static analysis's patterns."""
-    from saengine.fem.display import case_pattern_ids
-
-    coords = {n["id"]: n["coords"] for n in project.get("nodes", [])}
-    patterns = {p["id"]: p for p in project.get("load_patterns", [])}
-    loads = []
-    for pid in case_pattern_ids(analysis):
-        for load in patterns.get(pid, {}).get("nodal_loads", []):
-            c = coords.get(load.get("node_id"))
-            forces = load.get("forces") or []
-            if c is None or len(c) < 3 or len(forces) < 2:
-                continue
-            if forces[0] or forces[1]:
-                loads.append((float(c[2]), float(forces[0]), float(forces[1])))
-    return loads
-
-
-def _storey_loads(
-    loads: list[tuple[float, float, float]], levels: list[float]
-) -> tuple[np.ndarray, np.ndarray]:
-    """Forces at each level in X and Y (each load at the nearest level)."""
-    fx, fy = np.zeros(len(levels)), np.zeros(len(levels))
-    if not loads or not levels:
-        return fx, fy
-    values = np.asarray(loads, dtype=float).reshape(-1, 3)
-    # The nearest level of each load (the first of two as near, as argmin gives).
-    k = np.abs(values[:, :1] - np.asarray(levels, dtype=float)[None, :]).argmin(axis=1)
-    np.add.at(fx, k, values[:, 1])
-    np.add.at(fy, k, values[:, 2])
-    return fx, fy
-
-
-def _shears(forces: np.ndarray) -> np.ndarray:
-    """Storey shear of each storey (above level k-1, below k) from the level forces: the sum of
-    the forces at and above its top level. Index k-1 for storey k."""
-    return np.cumsum(forces[::-1])[::-1][1:]
-
-
 def _overturning(forces: np.ndarray, levels: list[float]) -> np.ndarray:
     """Overturning moment at each level from the level forces above it."""
     z = np.asarray(levels)
@@ -193,34 +118,12 @@ class _Rows(Mapping[int, np.ndarray]):
         return len(self.index)
 
 
-def _displacements(
-    disp: dict[int, np.ndarray], level_nodes: list[list[int]]
-) -> list[dict[str, float | None]]:
-    """Per level the largest (by magnitude, signed) and mean displacement in X and Y."""
-    out = []
-    for nodes in level_nodes:
-        rows = np.array([disp[n][:2] for n in nodes if n in disp], dtype=float)
-        if not len(rows):
-            out.append({"maxX": None, "maxY": None, "avgX": None, "avgY": None})
-            continue
-        ix, iy = int(np.argmax(np.abs(rows[:, 0]))), int(np.argmax(np.abs(rows[:, 1])))
-        out.append(
-            {
-                "maxX": float(rows[ix, 0]),
-                "maxY": float(rows[iy, 1]),
-                "avgX": float(rows[:, 0].mean()),
-                "avgY": float(rows[:, 1].mean()),
-            }
-        )
-    return out
-
-
 def _drifts(
     project: dict[str, Any], disp: dict[int, np.ndarray], levels: list[float]
 ) -> tuple[list[float | None], list[float | None]]:
     """The largest drift ratio of each storey in X and Y (None where no plan position has a
     node on both its levels)."""
-    from saengine.fem.second_order import storey_drifts
+    from saengine.structural.second_order import storey_drifts
 
     out = []
     for axis in (0, 1):
@@ -236,10 +139,10 @@ def _spectrum_drifts(
     project: dict[str, Any], entry: dict[str, Any], results: Any, levels: list[float]
 ) -> tuple[list[float | None], list[float | None]] | None:
     """The drift ratios of a response spectrum case in X and Y as the spectrum design works
-    them out (:func:`saengine.fem.seismic_design.storey_drifts`): per storey the modal
+    them out (:func:`saengine.structural.seismic_design.storey_drifts`): per storey the modal
     combination of the modal drifts, unscaled (the default pack's Part 6 Sec 2.5.9.4, p. 635), the
     largest over the plan positions. None when the manifest has no modes (older runs)."""
-    from saengine.fem.seismic_design import storey_drifts
+    from saengine.structural.seismic_design import storey_drifts
 
     try:
         data = {
@@ -263,7 +166,7 @@ def _spectrum_drifts(
 def _spectrum_scale(out_dir: str | Path, project_path: str | Path) -> dict[str, Any] | None:
     """The spectrum design of these results (``seismic-design.json``), when it is of this run:
     ``{"scale": {"X", "Y"}, "drift": [rows], "clause"}``; None without one."""
-    from saengine.fem import seismic_design as rs
+    from saengine.structural import seismic_design as rs
 
     summary = rs.load_summary(out_dir)
     if not summary or not summary.get("available") or "run" not in summary:
@@ -281,7 +184,7 @@ def _spectrum_scale(out_dir: str | Path, project_path: str | Path) -> dict[str, 
             for d in summary.get("drift", [])
         ],
         "clause": summary["scale"].get("clause", rs.CLAUSES["scale"]),
-        # B19: the linear time-history design of the run (saengine.fem.linear_time_history).
+        # B19: the linear time-history design of the run (saengine.structural.linear_time_history).
         "timeHistory": _time_history_view(summary.get("timeHistory")),
     }
 
@@ -343,7 +246,7 @@ def _spectrum_forces(
     """Storey forces and shears of a response spectrum case in X and Y: per mode the inertia
     forces ``m ω² u`` (u: the mode's peak displacement), gathered to the levels, then each
     level's force and each storey's shear combined over the modes with the case's rule."""
-    from saengine.fem.seismic_design import combine
+    from saengine.structural.seismic_design import combine
 
     mass = {
         n["id"]: np.asarray((n.get("mass") or [0, 0, 0])[:2], dtype=float) for n in project["nodes"]
@@ -436,16 +339,16 @@ def _spectrum_curve(project: dict[str, Any]) -> dict[str, Any] | None:
 def _drift_limit(project_path: str | Path) -> dict[str, Any] | None:
     """The allowable design drift ratio with Cd and I (the pack's drift table: the row of the
     project's systems; its clause from the pack)."""
-    from saengine.fem.combinations import settings_beside
-    from saengine.fem.seismic_design import CLAUSES, settings_drift_limit
     from saengine.library.settings import derived
+    from saengine.structural.combinations import settings_beside
+    from saengine.structural.seismic_design import CLAUSES, settings_drift_limit
 
     settings = settings_beside(project_path)
     if settings is None:
         return None
     # Re-walk 4 R4B-2: an isolated building's drift is judged by the isolation rule (Cd = RI,
     # I of the isolation, the isolation limit), the one the response spectrum design uses.
-    from saengine.fem import isolation
+    from saengine.structural import isolation
 
     try:
         rule = isolation.drift_rule(isolation.load(Path(project_path).parent))
@@ -484,7 +387,7 @@ def _base_reactions(
     moments about ``centre`` (B10-23 of walk 3: the support moments alone hid the overturning
     and the torsion), r × F of each support's force plus its own moment; about the origin of
     the moments' own sum without ``coords``."""
-    from saengine.fem.display import _last
+    from saengine.structural.results import _last
 
     total = np.zeros(6)
     for factor, results in parts:
@@ -517,7 +420,7 @@ _responses_lock = threading.Lock()
 def _response_stamp(out_dir: str | Path, project_path: str | Path) -> tuple[Any, ...]:
     """What the storey response is worked out from: the run, the model, the settings, the
     building (its storey names) and the response spectrum design of the run."""
-    from saengine.fem.seismic_design import RS_FOLDER, SUMMARY_FILE
+    from saengine.structural.seismic_design import RS_FOLDER, SUMMARY_FILE
 
     model = Path(project_path).resolve()
     root = model.parent.parent
@@ -607,7 +510,7 @@ def work_out_story_response(out_dir: str | Path, project_path: str | Path) -> di
     "driftLimit", "spectrumDesign" (:func:`_spectrum_scale`), "pushover": [{"key", "label",
     "displacement", "shear"}], "histories": [{"key", "label", "node", "time", "displacement":
     [[ux, uy]]}], "serviceability" (:func:`_serviceability`), "irregularity" (storey rows and findings of
-    :func:`saengine.fem.irregularity.assess`), "floorVibration" and "windComfort" (P7:
+    :func:`saengine.structural.irregularity.assess`), "floorVibration" and "windComfort" (P7:
     :mod:`saengine.fem.floor_vibration`, :mod:`saengine.fem.wind_comfort`), "serviceSheets"
     (their tables), "notes"}``. Result keys are those of
     :func:`saengine.fem.display.result_list`."""
@@ -618,7 +521,7 @@ def work_out_story_response(out_dir: str | Path, project_path: str | Path) -> di
         TransientResults,
     )
 
-    from saengine.fem.display import _last, _manifest
+    from saengine.structural.results import _last, _manifest
 
     manifest = _manifest(out_dir)
     if manifest is None:
@@ -767,7 +670,7 @@ def work_out_story_response(out_dir: str | Path, project_path: str | Path) -> di
 
     # The load combinations of the project settings, factored sums of the static cases.
     if project.get("meta", {}).get("author") == "SAEngine":
-        from saengine.fem.combinations import (
+        from saengine.structural.combinations import (
             combination_factors,
             combination_label,
             settings_beside,
@@ -805,7 +708,7 @@ def work_out_story_response(out_dir: str | Path, project_path: str | Path) -> di
                 }
             )
     # B9: the code pack's service wind combinations, the wind drift and sway limits and the
-    # overturning stability of the whole building (saengine.fem.serviceability).
+    # overturning stability of the whole building (saengine.structural.serviceability).
     serviceability = None
     try:
         serviceability = _serviceability(
@@ -814,10 +717,10 @@ def work_out_story_response(out_dir: str | Path, project_path: str | Path) -> di
     except Exception as error:  # noqa: BLE001 - the charts show without the checks
         notes.append(f"the serviceability checks could not be worked out: {error}")
     # B12: the storey stiffness, weight and strength with the irregularities they show
-    # (saengine.fem.irregularity), when the model belongs to a SAEngine project.
+    # (saengine.structural.irregularity), when the model belongs to a SAEngine project.
     irregular = None
     if project.get("meta", {}).get("author") == "SAEngine":
-        from saengine.fem import irregularity
+        from saengine.structural import irregularity
 
         try:
             if irregularity.table() is not None:
@@ -832,13 +735,13 @@ def work_out_story_response(out_dir: str | Path, project_path: str | Path) -> di
     # settings ask for it.
     shortening = None
     if project.get("meta", {}).get("author") == "SAEngine":
-        from saengine.fem.combinations import settings_beside
+        from saengine.structural.combinations import settings_beside
 
         found = settings_beside(project_path)
         options = getattr(getattr(found, "analysis", None), "timeDependent", None)
         if options is not None and options.enabled:
             from saengine.fem import staged
-            from saengine.fem.thermal import load_corrections
+            from saengine.structural.thermal import load_corrections
 
             try:
                 shortening = staged.column_shortening(
@@ -878,11 +781,11 @@ def work_out_story_response(out_dir: str | Path, project_path: str | Path) -> di
                 comfort[key] = run()
             except Exception as error:  # noqa: BLE001 - the charts show without it
                 notes.append(f"{key}: could not be worked out ({error})")
-    # Alpha 9 L5: floor response spectra at the chosen floors (saengine.fem.floor_spectra),
+    # Alpha 9 L5: floor response spectra at the chosen floors (saengine.structural.floor_spectra),
     # when the settings ask for them.
     floor_spectra = None
     if project.get("meta", {}).get("author") == "SAEngine":
-        from saengine.fem import floor_spectra as fs
+        from saengine.structural import floor_spectra as fs
 
         try:
             floor_spectra = fs.evaluate(out_dir, project, project_path, loaded, level_rows)
@@ -922,12 +825,12 @@ def work_out_story_response(out_dir: str | Path, project_path: str | Path) -> di
 
 
 def _side_design(kind: str, project_path: str | Path, notes: list[str]) -> dict[str, Any] | None:
-    """Alpha 9 P6: the isolation (:mod:`saengine.fem.isolation`) or damper
+    """Alpha 9 P6: the isolation (:mod:`saengine.structural.isolation`) or damper
     (:mod:`saengine.fem.dampers`) design beside the analysis model, for the results view; None
     without it."""
     try:
         if kind == "isolation":
-            from saengine.fem import isolation
+            from saengine.structural import isolation
 
             return isolation.load(Path(project_path).parent)
         from saengine.fem import dampers
@@ -949,13 +852,13 @@ def _serviceability(
     static: dict[str, tuple[dict[str, Any], Any, list[tuple]]],
     results: list[dict[str, Any]],
 ) -> dict[str, Any] | None:
-    """B9: the serviceability checks of the code pack (:mod:`saengine.fem.serviceability`) on
+    """B9: the serviceability checks of the code pack (:mod:`saengine.structural.serviceability`) on
     this run, and the pack's service wind combinations added to ``results`` (kind "service",
     with the drift and sway limits of their direction). None when the pack has no
     serviceability table."""
-    from saengine.fem import serviceability as sv
-    from saengine.fem.combinations import service_combinations, settings_beside
-    from saengine.fem.display import _last
+    from saengine.structural import serviceability as sv
+    from saengine.structural.combinations import service_combinations, settings_beside
+    from saengine.structural.results import _last
 
     found = sv.table()
     if found is None:
@@ -1018,17 +921,6 @@ def _serviceability(
     supports = sv.dead_supports(project, reactions) if reactions else []
     overturning = sv.overturning_checks(level_forces, levels, supports)
     return {"wind": wind, "overturning": overturning, "periods": periods}
-
-
-def _derivation_summary(project: dict[str, Any], project_path: str | Path) -> dict[str, Any]:
-    """The kept derivation's code values of this model (the periods the base shear used)."""
-    try:
-        from saengine.report.build import kept_derivation
-
-        kept = kept_derivation(Path(project_path).resolve().parent.parent, project)
-    except Exception:  # noqa: BLE001 - no periods: the stricter drift limit
-        return {}
-    return dict(kept.summary) if kept is not None else {}
 
 
 def _roof_history(results: Any, roof: list[int]) -> dict[str, Any] | None:

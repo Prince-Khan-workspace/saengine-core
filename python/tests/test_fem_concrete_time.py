@@ -1,5 +1,5 @@
 """Creep and shrinkage of the code pack (B25): the concreteTime table of the default pack and
-the generic methods of saengine.fem.concrete_time.
+the generic methods of saengine.structural.concrete_time.
 
 The pinned values are those of BNBC 2020 Part 6 Sec 5.13.3-5.13.4 and Figures 6.5.1-6.5.2
 (pp. 856-858), as digitised into the bnbc2020 pack, and Sec 9.6.6-9.6.7 (pp. 1144-1145)."""
@@ -12,7 +12,7 @@ from types import SimpleNamespace
 import pytest
 
 from saengine.codes import tables
-from saengine.fem import concrete_time as ct
+from saengine.structural import concrete_time as ct
 
 
 @pytest.fixture(scope="module")

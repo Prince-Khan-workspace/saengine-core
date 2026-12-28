@@ -22,8 +22,8 @@ from __future__ import annotations
 import math
 from typing import Any
 
-from saengine.electrical import tables as T
-from saengine.plumbing.building import Building
+from saengine.services import electrical_tables as T
+from saengine.services.building import Building
 
 #: Coefficient of performance of the cooling plant when 07 MEP gives no electrical power
 #: (SAEngine estimates, to be replaced with the plant's data).

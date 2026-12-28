@@ -452,7 +452,7 @@
     }
   },
   "additionalProperties": false,
-  "description": "The bar bending schedule's standard (:mod:`saengine.drawings.bbs`): ``standard`` picks\none of ``standards`` (or of a built-in pack's); ``shapeKey`` draws the sketches of the shape\ncodes used on the schedule's sheets.",
+  "description": "The bar bending schedule's standard (:mod:`saengine.design.bbs`): ``standard`` picks\none of ``standards`` (or of a built-in pack's); ``shapeKey`` draws the sketches of the shape\ncodes used on the schedule's sheets.",
   "properties": {
     "source": {
       "default": "",

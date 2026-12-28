@@ -1015,7 +1015,7 @@ def unit_relief(q: float) -> Callable[[float, float, float, float], float]:
 
 
 class PunchingRow(dict):  # type: ignore[type-arg]
-    """Integrator glue (saengine.design.proposal): a punching check row, a plain ``dict`` to
+    """Integrator glue (saengine.fem.proposal): a punching check row, a plain ``dict`` to
     JSON and to the report, that also carries ``recheck(layout)``: the same column checked
     again with another layout (a ``punchingReinforcement`` dict: kind, dia, perLine, lines,
     firstLine, spacing, fyt?), giving its check row (None when no critical section is left).

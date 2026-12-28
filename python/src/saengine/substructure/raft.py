@@ -53,7 +53,7 @@ From the results (:func:`raft_design`):
 
 ks (kN/m³): ``design.springsFrom`` a value, or from the soil report: :func:`raft_ks` gives the
 secant ``q_net / s`` of the whole raft's settlement at its founding level under its average
-net service pressure (gross less the overburden) (:func:`saengine.soil.settlement.settlement`
+net service pressure (gross less the overburden) (:func:`saengine.ground.settlement.settlement`
 with the raft's plan size), which Part 1 recommends over the small-plate ks for a raft.
 
 Results for the editor (``raft`` in the report; every list in the order of ``nodes`` or
@@ -520,8 +520,8 @@ def _error(stdout: str) -> str | None:
 
 def raft_ks(profile: Any, b: float, l_: float, df: float, q: float) -> dict[str, Any]:
     """Secant ks [kN/m³] of a whole raft B × L [m] founded Df [m] below the borehole's ground
-    under a net pressure q [kPa]: q / s, s by :func:`saengine.soil.settlement.settlement`."""
-    from saengine.soil.settlement import rounded, settlement
+    under a net pressure q [kPa]: q / s, s by :func:`saengine.ground.settlement.settlement`."""
+    from saengine.ground.settlement import rounded, settlement
 
     result = rounded(settlement(profile, b, l_, df, q, foundation="raft"))
     total = result["total"]
@@ -895,8 +895,8 @@ def _needed_bars(spec: RaftSpec, checks: list[dict[str, Any]]) -> None:
     instead how much steel it needs: As from Mu = 0.9 As fy 0.9 d (d with 16 mm bars), at least
     As,min, and the lightest mesh that gives it (as a new foundation's,
     :func:`saengine.substructure.run.minimum_mesh`)."""
+    from saengine.design.footing_strength import min_steel_ratio
     from saengine.substructure.run import bar_dias
-    from saengine.substructure.shallow import min_steel_ratio
 
     cover = spec.reinforcement.cover if spec.reinforcement is not None else 75.0
     d = spec.thickness - cover - 1.5 * 16.0
@@ -1294,9 +1294,9 @@ def design_raft(ctx: Any, foundation: Any) -> tuple[dict[str, Any], list[str]]:
     :class:`~saengine.substructure.context.Skip` when it cannot be designed."""
     import tempfile
 
+    from saengine.ground.settlement import soil_column
     from saengine.library.bim import ColumnElement
     from saengine.library.substructure import polygon_area
-    from saengine.soil.settlement import soil_column
     from saengine.substructure.context import Skip, polygon_centroid
     from saengine.substructure.loads import column_action, combine
     from saengine.substructure.piles import nearest_profile, profiles_of
@@ -1499,7 +1499,7 @@ def design_raft(ctx: Any, foundation: Any) -> tuple[dict[str, Any], list[str]]:
 
 def piled_raft_rules() -> Any | None:
     """The pack's ``foundations.piles.piledRaft`` rules, or None when not covered."""
-    from saengine.soil import piles as soil_piles
+    from saengine.ground import piles as soil_piles
 
     found = soil_piles.pile_rules()
     return getattr(found, "piledRaft", None) if found is not None else None
@@ -1538,7 +1538,7 @@ def piled_raft_pdr(
     response up to pile-group yield ``Ppu`` and combined ultimate capacity ``Ppu + Pru``.
     """
     from saengine.design.check import _check
-    from saengine.soil import piles as soil_piles
+    from saengine.ground import piles as soil_piles
     from saengine.substructure import pile_settlement, shallow_rules
 
     pr_rules = piled_raft_rules()

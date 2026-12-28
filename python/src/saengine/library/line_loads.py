@@ -17,7 +17,7 @@ Every load names the member it is on (a floor-plan beam, or a column for a joint
 story it was entered on. Typical floors (``similarTo``): a load on any story of a family applies
 to the beam at the same place on every story of that family, as members follow the typical
 floor; ``thisStoryOnly`` keeps it to its own story. The analysis model applies loads through the
-building model (:mod:`saengine.fem.member_loads`), so the places are compared there.
+building model (:mod:`saengine.structural.member_loads`), so the places are compared there.
 
 Units: mm for heights and distances, kN/m for line loads, kN for point loads, kN/m³ for unit
 weights (the code's tables give kN/m² per thickness; see :func:`default_wall_types`).

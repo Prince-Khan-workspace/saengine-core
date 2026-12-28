@@ -22,10 +22,10 @@ in `covers` comes from the default pack and the report names it BNBC 2020. The N
 
 ## Methods by id (the generic SAEngine modules)
 
-- Wind `method: "speedFactors"` (`fem/wind_speed_factors.py`): VR / V500 as k1 (by the
+- Wind `method: "speedFactors"` (`structural/wind_speed_factors.py`): VR / V500 as k1 (by the
   importance level's row at the town's V500), Mz,cat as k2, Mt as k3 (Project Settings > Wind),
   Ms as k4, Md as Kd, Ka and Kc,e as Ka, Kc; 0.6 Vdes².
-- Earthquake `designSpectrum.method: "shapeFactors"` (`fem/spectra.py`, alpha 9 C18): the site
+- Earthquake `designSpectrum.method: "shapeFactors"` (`structural/spectra.py`, alpha 9 C18): the site
   class's Ch(T) branches; Cd(T) = kp Z Ch(T) Sp/μ with the system's R holding μ, kp Z at least
   0.08; the equivalent static method takes the plateau below 0.1 s (`staticPlateau`).
 - Concrete: the strength design with φ (the default path) with the pack's stress block

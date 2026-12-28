@@ -1000,7 +1000,7 @@ def _steel_phi(name: str) -> float:
 
 def _drift_ratio(settings: Any) -> float | None:
     try:
-        from saengine.fem import seismic_design
+        from saengine.structural import seismic_design
 
         return float(seismic_design.settings_drift_limit(settings)["ratio"])
     except Exception:  # noqa: BLE001 - no drift limit for these settings: no rotation check

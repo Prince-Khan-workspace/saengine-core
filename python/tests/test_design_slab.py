@@ -687,7 +687,7 @@ def test_the_gathered_checks_tell_the_report_of_slabs_without_bars(
 ) -> None:
     # Run All designs the members once: the checks gathered with assumed slab bars give the
     # report design_report makes alone, the slab without bars left out of it.
-    from saengine.design.required import gather
+    from saengine.fem.design_gathering import gather
 
     settings = shell_settings("No bars")
     settings = settings.model_copy(

@@ -1732,7 +1732,7 @@ class MasonryAnchorBolts(_Model):
     )
 
 
-# ─────────────────────────── seismic isolators (B37, saengine.fem.isolation) ───────────────────────────
+# ─────────────────────────── seismic isolators (B37, saengine.structural.isolation) ───────────────────────────
 
 
 class IsolatorPropertyModification(_Model):

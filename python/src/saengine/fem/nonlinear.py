@@ -418,7 +418,7 @@ def _steel(profile: Any, mat: int) -> _Section | None:
 #: Re-walk 4 R4B-4: the equation solver of the gravity and pushover cases. The rigid diaphragms
 #: tie each floor's node to all of that floor's nodes, so a banded solver's band spans the floor
 #: and every Newton iteration factors it: the sparse solver of the linear cases
-#: (``saengine.fem.derive.SOLVER``), with the same displacements.
+#: (``saengine.structural.model_basics.SOLVER``), with the same displacements.
 NONLINEAR_SOLVER = "UmfPack"
 
 #: Share of the live load on the structure while it is pushed (with D and SD), as in its
@@ -801,7 +801,7 @@ def history_model(
     analysis model ``linear``: its members nonlinear (:func:`nonlinear_copy`), its records,
     their time series and uniform excitations kept, with the time series' factors replaced by
     ``amplitudes`` (series id -> factor: the records scaled to the code pack's nonlinear
-    target, :func:`saengine.fem.records.suite_factors`).
+    target, :func:`saengine.structural.records.suite_factors`).
 
     Cases: the gravity loads G (D + SD + 0.25 L); a modal case (the fundamental periods of the
     suite check); per time history of ``linear`` a Transient case after G, damped on its first

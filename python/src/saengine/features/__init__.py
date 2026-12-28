@@ -14,7 +14,7 @@ fields from :func:`describe` (exported to scripts/ribbon/features.json at build 
 in the button's panel, and runs the function through the ``features/run`` engine method.
 
 A feature reads the project through :class:`FeatureContext` (the parts' files) and the code
-pack in force (``saengine.report.clauses.in_force``); it never names a design code itself.
+pack in force (``saengine.codes.report_clauses.in_force``); it never names a design code itself.
 """
 
 from __future__ import annotations
@@ -436,9 +436,9 @@ def run(
             except (TypeError, ValueError):
                 return result(problems=[f"{f.label}: a number is needed."])
     context = FeatureContext(project_root)
-    from saengine.features.fem_common import stale_results
+    from saengine.codes.report_clauses import in_force
     from saengine.features.part_files import Guard
-    from saengine.report.clauses import in_force
+    from saengine.features.stale import stale_results
 
     guard = Guard(context.root, context.PART_FILES)
     spoiled: list[str] = []

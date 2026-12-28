@@ -2,7 +2,7 @@
 
 All tables (ampacity ``It``, correction factors ``Ca``, ``Cg``, ``Ci``, resistance/reactance
 per km, ``mV/A/m``, voltage-drop limits and adiabatic ``k``) are read from the active code pack's
-``electrical`` table (:mod:`saengine.electrical.tables`).
+``electrical`` table (:mod:`saengine.services.electrical_tables`).
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import math
 from collections.abc import Sequence
 from typing import Any
 
-from saengine.electrical import tables as T
+from saengine.services import electrical_tables as T
 
 
 def size_key(size: float) -> str:

@@ -13,7 +13,7 @@ from types import SimpleNamespace as NS
 import numpy as np
 import pytest
 
-from saengine.fem import floor_spectra as fs
+from saengine.structural import floor_spectra as fs
 
 
 def test_broadening_widens_a_peak_by_15_percent() -> None:

@@ -53,7 +53,7 @@ def cite(key: str) -> str:
 
 
 def _soft(layer: Any) -> bool:
-    from saengine.soil.special_soils import soft_clay
+    from saengine.ground.special_soils import soft_clay
 
     try:
         return soft_clay(layer.behaviour, layer.n60, layer.cu) is not None
@@ -86,7 +86,7 @@ def expansive_depth(profile: Any, given: float | None) -> tuple[float | None, st
     """The bottom of the swelling zone [m] and why; None without expansive soil."""
     if given:
         return given / 1e3, f"swelling zone to {given:.0f} mm (design)"
-    from saengine.soil.special_soils import expansive
+    from saengine.ground.special_soils import expansive
 
     bottom = None
     found = []
@@ -114,7 +114,7 @@ def expansive_depth(profile: Any, given: float | None) -> tuple[float | None, st
 
 def _unit_skin(profile: Any, layer: Any, pile: Any, z: float, moving: bool) -> float:
     """Unit skin friction [kPa] of a slice; in moving soil fill and organic layers count."""
-    from saengine.soil import piles as soil_piles
+    from saengine.ground import piles as soil_piles
     from saengine.substructure import piles
 
     if layer.behaviour == "rock":

@@ -1102,7 +1102,7 @@ def piece_bars(obj: Any, length: float) -> list[dict[str, Any]]:
     across the joints), ``{"mark", "count", "dia", "length", "where"}``; the links of a
     rectangular piece (``where`` "links") spaced over the piece with the type's end zones (the
     zone's length given), the first the zone's first distance (else the cover) from each end,
-    with ``rows`` their spacing rows (:func:`saengine.drawings.detailing.space`) and ``from``
+    with ``rows`` their spacing rows (:func:`saengine.design.detailing.space`) and ``from``
     / ``to`` the part of the piece they cover."""
     reinforcement = getattr(obj, "reinforcement", None)
     cover = float(getattr(reinforcement, "cover", 0.0) or 0.0)
@@ -1124,8 +1124,8 @@ def piece_bars(obj: Any, length: float) -> list[dict[str, Any]]:
     if links is not None and getattr(getattr(obj, "profile", None), "shape", "") == "rectangle":
         from shapely.geometry import box
 
-        from saengine.boq.quantities import transverse_length
-        from saengine.drawings.detailing import space
+        from saengine.design.detailing import space
+        from saengine.library.quantity_rules import transverse_length
 
         pr = obj.profile
         zone = getattr(links, "zone", None)
@@ -1217,7 +1217,7 @@ def _read(root: Path, relative: str) -> str | None:
 
 def project_precast(root: str | Path, pack: Any = None) -> dict[str, Any]:
     """The precast pieces of a project and their checks: ``{"covered", "pack", "pieces":
-    [piece_checks], "schedule" (:func:`saengine.boq.precast.piece_schedule`), "notes",
+    [piece_checks], "schedule" (:func:`saengine.design.precast_schedule.piece_schedule`), "notes",
     "clause"}``; ``pieces`` empty when no object type is precast."""
     from saengine.library.bim import BuildingModel
     from saengine.library.materials import MaterialLibrary
@@ -1253,7 +1253,7 @@ def project_precast(root: str | Path, pack: Any = None) -> dict[str, Any]:
     with code_context.using(pack):
         pieces = pieces_of(building, objects)
         checked = [piece_checks(types[p.type], p, materials, types, settings, pack) for p in pieces]
-        from saengine.boq.precast import piece_schedule
+        from saengine.design.precast_schedule import piece_schedule
 
         schedule = piece_schedule(pieces, types, materials)
     notes = []

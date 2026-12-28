@@ -215,8 +215,8 @@ _PROPOSAL_OPTIONS = {"mode": "byType"}
 def proposed_types(ctx: FeatureContext) -> list[dict[str, Any]]:
     """The bars proposed for every designed object type (the Design Reinforcement window's
     proposal, kept while the run's inputs do not change)."""
-    from saengine.design import proposal
-    from saengine.report.clauses import in_force
+    from saengine.codes.report_clauses import in_force
+    from saengine.fem import proposal
 
     out_dir, model_path = require_results(ctx)
     with in_force(ctx.root):

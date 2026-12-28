@@ -21,7 +21,7 @@ import pytest
 from saengine.codes import registry
 from saengine.codes import tables as _tables  # noqa: F401 - the table models first
 from saengine.codes.hazard_tables import HazardLookupTable, HazardProvider
-from saengine.gis import hazard_lookup as hz
+from saengine.geo import hazard_lookup as hz
 
 US = "aci318-asce7-22"
 LA = (34.0522, -118.2437)

@@ -51,7 +51,6 @@ from typing import Any
 import numpy as np
 from shapely.geometry import LineString, Point
 
-from saengine.hvac import tables as T
 from saengine.hvac.air import (
     ASPECT_MAX,
     INSULATION,
@@ -61,7 +60,8 @@ from saengine.hvac.air import (
     outside,
     size_duct,
 )
-from saengine.mep.geometry import bounded_id
+from saengine.services import hvac_tables as T
+from saengine.services.geometry import bounded_id
 
 CLEARANCE = 50.0  # mm each side of a duct through a beam or slab (SAEngine practice)
 HANGER_GAP = 25.0  # mm, insulated top of a duct below the soffit by default
@@ -333,8 +333,8 @@ def _horizontal(
     saved: set[str],
     matched: set[str],
 ) -> dict[str, list[dict[str, Any]]]:
-    from saengine.mep.routing import path_beam_crossings
-    from saengine.mep.routing import profile_depth as _depth
+    from saengine.services.routing import path_beam_crossings
+    from saengine.services.routing import profile_depth as _depth
 
     system = duct.get("system", "supply")
     w_out, h_out, is_round = outside(duct, size)

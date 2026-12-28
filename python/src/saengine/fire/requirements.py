@@ -19,8 +19,8 @@ import math
 from dataclasses import dataclass, field
 from typing import Any
 
-from saengine.fire import tables as T
-from saengine.plumbing import tables as plumbing_tables
+from saengine.services import fire_tables as T
+from saengine.services import plumbing_tables
 
 SYSTEMS = {
     "extinguishers": "Portable fire extinguishers",

@@ -27,9 +27,9 @@ import itertools
 import math
 from typing import Any
 
-from saengine.plumbing import tables as T
-from saengine.plumbing.building import Building
-from saengine.plumbing.demand import hunter_flow, supply_units
+from saengine.services import plumbing_tables as T
+from saengine.services.building import Building
+from saengine.services.plumbing_demand import hunter_flow, supply_units
 
 SUPPLY = ("coldWater", "hotWater")
 
@@ -222,7 +222,7 @@ def supply_riser(riser: Any, plumbing: Any, building: Building) -> dict[str, Any
 
 def pump(plumbing: Any, daily: float) -> dict[str, Any]:
     """Delivery pump flow [l/min] (Sec 5.9.1.2(c)(ii)); the head is left to the hydraulics."""
-    from saengine.plumbing.demand import peak_hourly
+    from saengine.services.plumbing_demand import peak_hourly
 
     peak = peak_hourly(daily) / 60.0
     hours = plumbing.supply.pumpHours

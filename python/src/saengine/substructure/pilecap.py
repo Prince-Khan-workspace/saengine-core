@@ -91,6 +91,11 @@ import numpy as np
 
 from saengine.codes import context as code_context
 from saengine.design import rc, stm
+from saengine.design.footing_strength import (
+    min_steel_ratio,
+    one_way_shear_capacity,
+    plain_flexure,
+)
 from saengine.design.rc_detailing import concrete_modulus, material_modulus
 from saengine.design.slab import NO_DEMAND, critical_section, punching_capacity
 from saengine.library.objects import BarMesh
@@ -105,15 +110,7 @@ from saengine.substructure import (
 )
 from saengine.substructure.pilehead import METHOD as PILE_HEAD_METHOD
 from saengine.substructure.precast import PRECAST_METHOD
-from saengine.substructure.shallow import (
-    ColumnBase,
-    Loads,
-    mesh_area,
-    min_steel_ratio,
-    one_way_shear_capacity,
-    plain_flexure,
-    strip_flexure,
-)
+from saengine.substructure.shallow import ColumnBase, Loads, mesh_area, strip_flexure
 
 G = 9.80665
 #: Shear span over effective depth below which a cap is a deep member (strut-and-tie).
@@ -1271,7 +1268,7 @@ def _shaft_group(
         profile, pile["head"] / 1e3, pile["length"] / 1e3, bg / 1e3, lg / 1e3
     )
     governing = total if pier is None else min(total, pier)
-    from saengine.soil.piles import pile_clause
+    from saengine.ground.piles import pile_clause
 
     return {
         "zeta": round(z, 3),
@@ -1311,7 +1308,7 @@ def group_settlement(
     3.10.5), the block
     alone; the design uses :func:`saengine.substructure.pile_settlement.group_settlement`,
     which adds the short-term settlement of the piles."""
-    from saengine.soil.settlement import rounded, settlement
+    from saengine.ground.settlement import rounded, settlement
 
     df = head + 2 * length / 3
     q = load / (bg * lg)
@@ -1412,7 +1409,7 @@ def _apply_tests(pile: dict[str, Any], tests: dict[str, Any]) -> None:
 
 def _corrosive(report: Any) -> list[str]:
     """Why the soil report's chemistry makes the site corrosive (empty: it does not)."""
-    from saengine.soil.chemistry import corrosive_site
+    from saengine.ground.chemistry import corrosive_site
 
     reasons: list[str] = []
     if report is None:

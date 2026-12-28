@@ -24,8 +24,8 @@ from typing import Any
 import shapely
 from shapely.geometry import MultiPoint, Point
 
-from saengine.plumbing import tables as T
-from saengine.plumbing.building import Building
+from saengine.services import plumbing_tables as T
+from saengine.services.building import Building
 
 
 def intensity(plumbing: Any) -> tuple[float, str]:

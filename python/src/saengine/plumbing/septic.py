@@ -35,10 +35,10 @@ from typing import Any
 
 from shapely.geometry import Point, Polygon
 
-from saengine.plumbing import tables as T
-from saengine.plumbing.building import Building
-from saengine.plumbing.demand import story_population
 from saengine.plumbing.storage import ceil_to
+from saengine.services import plumbing_tables as T
+from saengine.services.building import Building
+from saengine.services.plumbing_demand import story_population
 
 INLET_DEPTH = 1000.0  # mm below ground, SAEngine
 WELL_DIAMETER = 1500.0  # mm, SAEngine default

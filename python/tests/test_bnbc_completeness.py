@@ -13,8 +13,8 @@ import pytest
 from saengine.design.fire_resistance import member_checks, required
 from saengine.design.live_reduction import LiveScope, is_live_case, reduced, reduction
 from saengine.design.takedown import takedown
-from saengine.fem.settlement import add_settlement_case, strength_combinations_with_st
 from saengine.library.settings import strength_combinations
+from saengine.structural.settlement import add_settlement_case, strength_combinations_with_st
 
 # ── live load reduction (Sec 2.3.13) ──
 

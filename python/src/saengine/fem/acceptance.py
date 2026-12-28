@@ -311,8 +311,7 @@ def pushover_results(out_dir: Any, project_path: Any) -> list[dict[str, Any]]:
 
     from opensees_studio.services.results import PushoverResults
 
-    from saengine.fem.display import _manifest
-    from saengine.fem.story_response import load_cached
+    from saengine.structural.results import _manifest, load_cached
 
     manifest = _manifest(out_dir)
     if manifest is None:
@@ -346,8 +345,8 @@ def analysis_settings(project_path: Any) -> Any:
     uses (from the soil report when the settings say so); None outside a project."""
     from pathlib import Path
 
-    from saengine.fem.combinations import settings_beside
     from saengine.library.settings import read_soil_text, resolve_site_class
+    from saengine.structural.combinations import settings_beside
 
     settings = settings_beside(project_path)
     if settings is None:
@@ -362,7 +361,7 @@ def isolated_fixed_base_note(project: dict[str, Any], project_path: Any) -> str 
     why; None otherwise."""
     from pathlib import Path
 
-    from saengine.fem import isolation
+    from saengine.structural import isolation
 
     if project_path is None:
         return None

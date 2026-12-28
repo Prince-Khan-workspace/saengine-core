@@ -6,7 +6,7 @@ partition walls of layered wall types, doors and windows hosted in them, and roo
 the walls around a picked point (with room separators where there is no wall). It is physical
 only: it never adds stiffness to the analysis. Its loads (the walls' weight, the rooms'
 finishes and occupancy live loads) are derived from it when the analysis model is derived
-(:mod:`saengine.fem.architecture_loads`), and the bill of quantities measures its brickwork,
+(:mod:`saengine.structural.architecture_loads`), and the bill of quantities measures its brickwork,
 plaster, finishes, doors, windows, roofs, ceilings and curtain walls
 (:mod:`saengine.boq.architecture`).
 

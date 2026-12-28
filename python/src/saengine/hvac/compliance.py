@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from saengine.hvac import tables as T
-from saengine.hvac.constructions import EnvelopeChoice
 from saengine.hvac.geometry import ThermalZone
+from saengine.services import hvac_tables as T
+from saengine.services.constructions import EnvelopeChoice
 
 
 def building_wwr(zones: list[ThermalZone]) -> dict[str, Any]:
@@ -49,7 +49,7 @@ def check_envelope_compliance(
     limits: Any = None,
 ) -> dict[str, Any]:
     """Check envelope U-values, WWR and SHGC against ``limits`` (defaults to
-    :func:`saengine.hvac.tables.envelope_limits`). Returns a structured pass/fail report."""
+    :func:`saengine.services.hvac_tables.envelope_limits`). Returns a structured pass/fail report."""
     lim = limits if limits is not None else T.envelope_limits()
     wwr_info = building_wwr(zones)
     wwr = float(wwr_info["wwr"])

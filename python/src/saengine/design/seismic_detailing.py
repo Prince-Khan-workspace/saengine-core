@@ -212,7 +212,7 @@ def scope_of(settings: Any, materials: Any, objects: Any, building: Any, root: A
 
 def earthquake_indices(extra: dict[str, Any], count: int) -> list[int]:
     """Indices of the combinations with earthquake: EX or EY among their factors (static), or a
-    response spectrum envelope (:func:`saengine.fem.seismic_design.design_demands`)."""
+    response spectrum envelope (:func:`saengine.structural.seismic_design.design_demands`)."""
     factors = extra.get("factors") or [{}] * count
     envelope = extra.get("envelope") or [{}] * count
     found = []
@@ -1002,7 +1002,7 @@ def _non_sfrs_beam(
     from saengine.library.settings import derived
 
     values = derived(settings)
-    from saengine.fem.seismic_design import displacement_factor
+    from saengine.structural.seismic_design import displacement_factor
 
     factor = (
         displacement_factor(values["Cd"], values["seismicImportance"])

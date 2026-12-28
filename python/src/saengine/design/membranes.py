@@ -1,6 +1,6 @@
 """Tensile membranes and cable nets (alpha 9 L7): each ``membrane`` object type of 04 Objects
 (:class:`saengine.library.objects.Membrane`) is form found from its prestress and analysed under
-the code pack's ``membranes`` cases (:mod:`saengine.fem.form_finding`), then checked:
+the code pack's ``membranes`` cases (:mod:`saengine.structural.form_finding`), then checked:
 
 - the fabric's warp and fill stress per unit width against its strip strength over the pack's
   factor of the case's duration (``fabricFactors``); a cable net's cables like the edge cables;
@@ -59,8 +59,8 @@ def _row(
 
 
 def found_form(membrane: Any) -> Any:
-    """The membrane's found form (:class:`saengine.fem.form_finding.Net`)."""
-    from saengine.fem import form_finding as ff
+    """The membrane's found form (:class:`saengine.structural.form_finding.Net`)."""
+    from saengine.structural import form_finding as ff
 
     corners = np.array([[c.x, c.y, c.z] for c in membrane.corners], dtype=float)
     net = ff.mesh(
@@ -104,7 +104,7 @@ def _stiffness(membrane: Any, form: Any) -> np.ndarray:
 
 def check_membrane(type_id: str, membrane: Any) -> dict[str, Any]:
     """The design entry of one membrane type."""
-    from saengine.fem import form_finding as ff
+    from saengine.structural import form_finding as ff
 
     t = table()
     form = found_form(membrane)
