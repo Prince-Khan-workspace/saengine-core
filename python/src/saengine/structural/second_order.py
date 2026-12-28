@@ -28,7 +28,7 @@ How each element takes it in OpenSees Studio:
 A section shared by members of two kinds (a column type used as a brace) is split so each kind
 gets its factor. ``crackedFor = "all"``: the model's sections are the cracked ones (as ETABS
 property modifiers), except the temperature case T, which keeps the gross sections as
-``section_overrides`` (its equivalent loads and add-backs, fem/thermal.py, are computed from
+``section_overrides`` (its equivalent loads and add-backs, structural/thermal.py, are computed from
 the gross E I and plate thickness). ``"lateral"``: the model keeps the gross sections for the gravity cases,
 and the lateral cases (wind and earthquake static cases, modal, response spectrum, time
 histories) carry the cracked sections as ``section_overrides``.
@@ -397,7 +397,7 @@ def apply_second_order(
             else:
                 overrides.append(cracked)
         summary["crackedSections"] = counts
-        # The temperature case's equivalent loads and add-backs (fem/thermal.py, thermal.json)
+        # The temperature case's equivalent loads and add-backs (structural/thermal.py, thermal.json)
         # were built from the gross E, I and plate thickness: it keeps the gross sections, or
         # its thermal curvatures would come out Ig/Ieff times the free value.
         if gross_copies:

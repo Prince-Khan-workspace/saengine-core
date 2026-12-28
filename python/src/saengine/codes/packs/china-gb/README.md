@@ -22,7 +22,7 @@ Code pack `china-gb`, built in (alpha 9 tracks C20, C20b). It `extends` BNBC 202
 
 ## Methods by id (the generic SAEngine modules)
 
-- Earthquake `designSpectrum.method: "influenceCoefficient"` (`fem/spectra.py`, alpha 9 C20):
+- Earthquake `designSpectrum.method: "influenceCoefficient"` (`structural/spectra.py`, alpha 9 C20):
   Z = αmax, α(T)/αmax = 0.45 + (η2 - 0.45) T/0.1 to 0.1 s, η2 to Tg, η2 (Tg/T)^γ to 5 Tg,
   η2 0.2^γ - η1 (T - 5 Tg) to 6 s; γ, η1, η2 from the damping ratio (Project Settings >
   Seismic > damping). R = 1 (elastic design for the frequent earthquake). The city's design
@@ -30,13 +30,13 @@ Code pack `china-gb`, built in (alpha 9 tracks C20, C20b). It `extends` BNBC 202
   project override, so the Code values list shows it); a project's own override wins.
 - The base shear method: `lateralForce` Geq = 0.85 GE (`correction`), Fi ∝ Gi Hi (`linear`), λ
   by zone (`minimumShare`); the modal method by the response spectrum with CQC.
-- Two-level design (`fem/two_level_seismic.py`): `seismic.rareDrift` checks the elasto-plastic
+- Two-level design (`structural/two_level_seismic.py`): `seismic.rareDrift` checks the elasto-plastic
   storey drift under the rare earthquake, Δup = ηp Δue with Δue the response spectrum drift ×
   α_rare(T1)/α(T1), against [θp] (1/50 frame, 1/100 frame-wall, 1/120 wall);
   `seismic.seismicGrades` gives the grade 一-四 of Table 6.1.2 (乙 buildings one degree higher)
   with ηc, ηvc, ηvb, ηvw, μN and λv, in the seismic design summary and its notes. A pushover
   (P3) or nonlinear time histories (P5) under the rare earthquake are the detailed check.
-- Wind `method: "speedFactors"` (`fem/wind_speed_factors.py`): 0.625 v0² with k2 = √μz.
+- Wind `method: "speedFactors"` (`structural/wind_speed_factors.py`): 0.625 v0² with k2 = √μz.
 - Concrete: `concreteMethods.ultimate` `partialFactors` (`design/design_strength.py`) with the GB
   strength classes and relations, and `shear` `tabulatedStress` with τc = 0.7 ft by grade.
 - Steel `steelLimitState` (`design/steel/limit_state.py`) with `compression.perry` (the Perry

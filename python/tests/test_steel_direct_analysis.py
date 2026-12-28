@@ -53,7 +53,7 @@ def test_pack_values():
     assert t.limits.directAnalysisRequiredAbove == 1.5  # Sec 10.3.2.2
     assert t.limits.secondOrderUnitKMax == 1.1  # Sec 10.3.2.2.1(d)
     assert t.limits.firstOrderAxialMax == 0.5  # Eq 6.10.9
-    # moved from fem/notional_loads.py constants, checked against the text
+    # moved from structural/notional_loads.py constants, checked against the text
     assert t.notional.secondOrder == 0.002  # Sec 10.3.2.2.1(c)
     assert (t.notional.firstOrderDriftFactor, t.notional.firstOrderMinimum) == (2.1, 0.0042)
 

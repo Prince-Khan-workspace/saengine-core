@@ -145,7 +145,7 @@ class Town(_Row):
 
 class TownMap(_Row):
     """The towns of the code's zone and wind tables with their coordinates: the site map
-    suggests the nearest one's Z and V (D3: they were module constants of ``gis/towns.py``)."""
+    suggests the nearest one's Z and V (D3: they were module constants of ``geo/towns.py``)."""
 
     area: str = Field(description="Where the code applies (for the outside-the-area note).")
     bounds: tuple[float, float, float, float] = Field(
@@ -9749,7 +9749,7 @@ class NonstructuralTable(TableModel):
         return self
 
 
-# ── design of steel frames for stability (fem/notional_loads.py, fem/second_order.py,
+# ── design of steel frames for stability (structural/notional_loads.py, structural/second_order.py,
 # design/steel/stability.py) ──
 
 

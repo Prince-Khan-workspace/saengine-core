@@ -19,7 +19,7 @@ default pack and the report names it BNBC 2020.
 
 ## Methods by id (the generic SAEngine modules)
 
-Wind `method: "speedFactors"` (`fem/wind_speed_factors.py`: Sb as k2, Sp as k1, Ss as k4, Sa as
+Wind `method: "speedFactors"` (`structural/wind_speed_factors.py`: Sb as k2, Sp as k1, Ss as k4, Sa as
 the topographic factor, Ca as Ka, the 0.85 of 2.1.3.6 as Kc). Concrete, the C8 family of
 tabulated methods with the BS values: `ultimate: partialFactors` (γm 1.5 / 1.05, 0.45 fcu over
 0.9 x, x <= 0.5 d, emin 0.05 h <= 20 mm, 0.4 fcu Ac + 0.8 fy Asc, Ec = 20 + 0.2 fcu),
