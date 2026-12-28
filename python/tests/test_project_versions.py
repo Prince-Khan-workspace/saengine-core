@@ -10,6 +10,7 @@ import time
 from pathlib import Path
 
 import pytest
+from dulwich.file import FileLocked
 from dulwich.index import commit_tree
 from dulwich.object_store import iter_tree_contents
 from dulwich.objects import Blob, Commit, Tag
@@ -780,3 +781,101 @@ def test_engineer_names_the_versions_and_the_restore_names_the_parts_and_issue(p
     result = versions.restore(project, first["id"])
     assert result["after"]["message"] == "Restored Floor Plan from version 1 (Rev A)"
     assert result["after"]["authorName"] == "A. Engineer"
+
+
+# --- Two programs with one project ---------------------------------------------------------------
+
+_SAVER = """
+import json, sys
+from pathlib import Path
+from saengine.project import versions
+root, file, me = Path(sys.argv[1]), Path(sys.argv[1]) / sys.argv[2], sys.argv[3]
+out = {"saved": [], "conflict": 0, "other": []}
+print("ready", flush=True)
+sys.stdin.readline()
+for n in range(12):
+    file.write_text(json.dumps({"n": n}), encoding="utf-8")
+    for _ in range(100):
+        try:
+            out["saved"].append(versions.save(root, f"{me} {n}")["version"]["sha"])
+            break
+        except versions.VersionsError as error:
+            if error.code == "nothingToSave":
+                break  # it is in a version of the other
+            if error.code == "conflict" and "try again" in str(error):
+                out["conflict"] += 1
+                continue
+            out["other"].append(f"{error.code} {error}")
+        except Exception as error:
+            out["other"].append(repr(error))
+print(json.dumps(out), flush=True)
+"""
+
+
+def test_two_programs_save_versions_at_once(tmp_path: Path):
+    """Also the first version, which makes the repository: nothing is lost, and nothing but
+    "try again" is said."""
+    root = tmp_path / "Shared"
+    root.mkdir()
+    (root / "Shared.saengine").write_text('{"schema": 1}', encoding="utf-8")
+    files = ["a.json", "b.json"]
+    savers = [
+        subprocess.Popen(
+            [sys.executable, "-c", _SAVER, str(root), file, file[0]],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+        )
+        for file in files
+    ]
+    for saver in savers:
+        assert saver.stdout and saver.stdout.readline().strip() == "ready"
+    for saver in savers:
+        assert saver.stdin
+        saver.stdin.write("\n")
+        saver.stdin.flush()
+    results = [json.loads(saver.communicate(timeout=120)[0]) for saver in savers]
+    assert [r["other"] for r in results] == [[], []]
+    listed = {v["sha"] for v in versions.list_versions(root)["versions"]}
+    assert {sha for r in results for sha in r["saved"]} == listed
+    assert versions.status(root)["clean"]
+    assert [read_json(root, file) for file in files] == [{"n": 11}, {"n": 11}]
+
+
+def test_a_file_that_another_program_holds_for_a_moment(project: Path, monkeypatch):
+    """The save waits for it instead of failing."""
+    commit, failures = versions._commit, [PermissionError(13, "in use"), FileLocked("a", "a.lock")]
+
+    def busy(*args, **kwargs):
+        if failures:
+            raise failures.pop()
+        return commit(*args, **kwargs)
+
+    monkeypatch.setattr(versions, "_commit", busy)
+    assert versions.save(project, "First")["created"]
+    assert not failures and versions.list_versions(project)["count"] == 1
+
+
+def test_a_lock_that_stays_is_said_in_plain_words(project: Path, monkeypatch):
+    versions.save(project, "First")
+    monkeypatch.setattr(versions, "BUSY_WAIT", 0.1)
+    lock = project / ".git" / "refs" / "heads" / "main.lock"
+    lock.write_bytes(b"")
+    edit(project, FLOOR, set_beam("B2"))
+    with pytest.raises(VersionsError, match=r"try again.*main\.lock") as caught:
+        versions.save(project, "Second")
+    assert caught.value.code == "conflict"
+    lock.unlink()
+    assert versions.save(project, "Second")["version"]["number"] == 2
+
+
+def test_a_version_is_saved_although_the_index_is_in_use(project: Path, monkeypatch):
+    versions.save(project, "First")
+    monkeypatch.setattr(versions, "BUSY_WAIT", 0.1)
+    lock = project / ".git" / "index.lock"
+    lock.write_bytes(b"")
+    edit(project, FLOOR, set_beam("B2"))
+    assert versions.save(project, "Second")["created"]
+    lock.unlink()
+    assert versions.list_versions(project)["count"] == 2
+    assert versions.status(project)["clean"]

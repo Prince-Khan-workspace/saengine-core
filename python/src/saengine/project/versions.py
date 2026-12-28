@@ -43,18 +43,20 @@ import fnmatch
 import json
 import logging
 import os
+import random
 import re
 import stat
 import sys
 import tempfile
 import time
-from collections.abc import Iterable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
 from dulwich.errors import NotGitRepository
+from dulwich.file import FileLocked
 from dulwich.ignore import IgnoreFilterManager
 from dulwich.index import Index, IndexEntry, commit_tree, index_entry_from_stat
 from dulwich.object_store import iter_tree_contents
@@ -193,6 +195,44 @@ def _iso(seconds: int, offset: int) -> str:
     return datetime.fromtimestamp(seconds, timezone(timedelta(seconds=offset))).isoformat()
 
 
+# --- Several programs at once ------------------------------------------------------------------
+
+#: How long to wait for a file of the history that another program is writing [s].
+BUSY_WAIT = 5.0
+
+
+def _when_free[T](action: Callable[[], T]) -> T:
+    """``action``, again while another program has a file of the history (its lock file, or on
+    Windows a file it is just replacing), for at most :data:`BUSY_WAIT`."""
+    end = time.monotonic() + BUSY_WAIT
+    pause = 0.02
+    while True:
+        try:
+            return action()
+        except (FileLocked, FileExistsError, PermissionError) as error:
+            if time.monotonic() >= end:
+                raise _busy(error) from error
+        time.sleep(pause * random.uniform(0.5, 1.5))
+        pause = min(pause * 2, 0.25)
+
+
+def _busy(error: Exception) -> VersionsError:
+    if isinstance(error, FileLocked):
+        return VersionsError(
+            "Another version is being saved; try again. If no other program has the project "
+            f"open, delete the file {os.fsdecode(error.lockfilename)}.",
+            "conflict",
+        )
+    if isinstance(error, FileExistsError):
+        return VersionsError("Another program is starting the history; try again.", "conflict")
+    reason = getattr(error, "strerror", None) or error
+    return VersionsError(
+        f"The version history (.git) cannot be used: {reason}. Close programs that use it or "
+        "check its permissions, then try again.",
+        "io",
+    )
+
+
 # --- The repository ----------------------------------------------------------------------------
 
 
@@ -208,9 +248,20 @@ def _open(root: Path) -> Repo | None:
     if not (root / ".git").exists():
         return None
     try:
-        return Repo(str(root))
+        return _when_free(lambda: Repo(str(root)))
     except NotGitRepository:
         return None
+
+
+def _open_or_init(root: Path) -> tuple[Repo, bool]:
+    """The project's repository, and whether it was made now."""
+    repo = _open(root)
+    if repo is None:
+        return _init(root), True
+    if not (root / ".git").is_file() and not (root / ".git" / "HEAD").exists():
+        repo.close()
+        raise FileExistsError("another program is making the repository")
+    return repo, False
 
 
 def _enclosing(root: Path) -> Path | None:
@@ -243,7 +294,7 @@ def _init(root: Path) -> Repo:
 
 def _head(repo: Repo) -> tuple[bytes, bytes | None]:
     """(the ref HEAD points to, its commit or None when no version is saved yet)."""
-    names, sha = repo.refs.follow(b"HEAD")
+    names, sha = _when_free(lambda: repo.refs.follow(b"HEAD"))
     return names[-1], sha
 
 
@@ -818,6 +869,23 @@ def _save(
     repo: Repo, root: Path, message: str, author: bytes, allow_empty: bool = False
 ) -> bytes | None:
     """Commit the working files; None when nothing changed (and not ``allow_empty``)."""
+    saved = _when_free(lambda: _save_version(repo, root, message, author, allow_empty))
+    if saved is None:
+        return None
+    sha, tree, files = saved
+    # The version is saved: what follows only keeps git's view of it and the speed.
+    try:
+        _when_free(lambda: _write_index(repo, root, tree, files))
+    except (VersionsError, OSError):
+        _log.warning("The git index could not be written", exc_info=True)
+    _maintain(repo, len(_history(repo, sha)))
+    return sha
+
+
+def _save_version(
+    repo: Repo, root: Path, message: str, author: bytes, allow_empty: bool
+) -> tuple[bytes, bytes, dict[str, _File]] | None:
+    """(the new commit, its tree, the working files), or None when nothing changed."""
     ref, head = _head(repo)
     head_tree = _commit_tree(repo, head)
     entries = _tree_files(repo, head_tree, regular=False)
@@ -836,10 +904,7 @@ def _save(
     )
     if tree == head_tree and not allow_empty:
         return None
-    sha = _commit(repo, tree, head, ref, message, author)
-    _write_index(repo, root, tree, files)
-    _maintain(repo, len(_history(repo, sha)))
-    return sha
+    return _commit(repo, tree, head, ref, message, author), tree, files
 
 
 #: Every this many versions, the loose objects are packed (as ``git gc --auto`` would) ...
@@ -891,10 +956,7 @@ def save(
     if not text:
         text = f"Issued: {label.strip()}" if issued and label and label.strip() else "Saved"
     who = _author(author or _engineer(path))
-    repo = _open(path)
-    initialized = repo is None
-    if repo is None:
-        repo = _init(path)
+    repo, initialized = _when_free(lambda: _open_or_init(path))
     try:
         sha = _save(repo, path, text, who)
         created = sha is not None
@@ -1326,6 +1388,10 @@ def restore(
 
 
 def _tag(repo: Repo, sha: bytes, label: str, tagger: bytes) -> str:
+    return _when_free(lambda: _add_tag(repo, sha, label, tagger))
+
+
+def _add_tag(repo: Repo, sha: bytes, label: str, tagger: bytes) -> str:
     text = (label or "").strip() or "Issued"
     base = f"{ISSUED_PREFIX}{_slug(text)}"
     for issued in _issued_tags(repo).get(sha, []):
