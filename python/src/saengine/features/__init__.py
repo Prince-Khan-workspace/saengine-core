@@ -154,16 +154,18 @@ class FeatureContext:
             return None
 
     def settings(self) -> Any:
-        """The project settings (the defaults when the file is missing)."""
+        """The project settings (the defaults when the file is missing). A file with values
+        that do not fit is refused: the defaults are another site and another code."""
+        from saengine.features.part_files import split
         from saengine.library.settings import ProjectSettings, default_project_settings
 
         raw = self.raw("settings")
         if raw is None:
             return default_project_settings()
         try:
-            return ProjectSettings.model_validate(raw)
-        except ValueError:
-            return default_project_settings()
+            return ProjectSettings.model_validate(split("settings", raw)[0])
+        except ValueError as error:
+            raise FeatureInputError(f"The project settings cannot be read. {error}") from error
 
 
 @dataclass(frozen=True)
@@ -349,7 +351,10 @@ def result(
 
 def _clean(value: Any) -> Any:
     if isinstance(value, float):
-        return round(value, 4) if math.isfinite(value) else None
+        if not math.isfinite(value):
+            return None
+        # Four decimals, or four figures of a small number: a drift ratio of 0.002634 is not 0.0026.
+        return round(value, 4) if abs(value) >= 0.1 or abs(value) < 1e-9 else float(f"{value:.4g}")
     if isinstance(value, dict):
         return {str(k): _clean(v) for k, v in value.items()}
     if isinstance(value, (list, tuple)):
@@ -431,8 +436,12 @@ def run(
             except (TypeError, ValueError):
                 return result(problems=[f"{f.label}: a number is needed."])
     context = FeatureContext(project_root)
+    from saengine.features.fem_common import stale_results
+    from saengine.features.part_files import Guard
     from saengine.report.clauses import in_force
 
+    guard = Guard(context.root, context.PART_FILES)
+    spoiled: list[str] = []
     try:
         # The project's code pack is in force (the default pack without a project): code
         # values come from it, never from the feature.
@@ -453,6 +462,14 @@ def run(
                 )
             ]
         )
+    finally:
+        spoiled = guard.restore()
+    if spoiled:
+        files = ", ".join(context.PART_FILES[p] for p in spoiled)
+        return result(
+            problems=[f"Nothing was saved: these inputs do not fit the project's {files}."]
+        )
+    out["problems"] = [*stale_results(context), *out.get("problems", [])]
     if pack_problems:
         out.setdefault("notes", []).extend(pack_problems)
     return _clean(out)

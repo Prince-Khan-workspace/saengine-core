@@ -24,6 +24,7 @@ from __future__ import annotations
 import math
 import os
 import threading
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -749,8 +750,31 @@ def _studio_table(
     return tables[index]
 
 
+def unread_combinations(codes: Iterable[str]) -> list[str]:
+    """The note on the combinations the design run forms itself (live load arrangements, wind
+    from two directions or with torsion), which these tables do not have; none without them.
+    ``codes``: the codes of the cases that ran."""
+    from saengine.fem import loads
+
+    ran = set(codes)
+    left_out = []
+    if any(c.startswith("LP") and c[2:].isdigit() for c in ran):
+        left_out.append("the live load arrangements")
+    if {"WX", "WY"} & ran and loads.wind_design_cases() is not None:
+        left_out.append("the wind cases with torsion or from two directions")
+    if not left_out:
+        return []
+    return [
+        (
+            f"Not read: {' and '.join(left_out)}. The design run forms these combinations "
+            "itself, so its forces can be larger, and the least reactions smaller, than here."
+        )
+    ]
+
+
 def _envelope(out_dir: str | Path, project_path: str | Path) -> dict[str, Any]:
-    """Each member station's least and largest forces over the combinations formed."""
+    """Each member station's least and largest forces over the combinations formed, those of
+    the response spectrum design with both signs of the earthquake."""
     from saengine.fem.combinations import combination_factors, settings_beside
     from saengine.fem.display import _code, _manifest
     from saengine.fem.story_response import load_cached
@@ -787,6 +811,18 @@ def _envelope(out_dir: str | Path, project_path: str | Path) -> dict[str, Any]:
         low = value if low is None else np.minimum(low, value)
         high = value if high is None else np.maximum(high, value)
         used.append(combination.name)
+    seismic = _seismic(out_dir, settings) if low is not None else None
+    spectrum = 0
+    for number in range(1, len((seismic or {}).get("combinations", [])) + 1):
+        try:
+            table = _spectrum_table(out_dir, project_path, number, MEMBER_FORCES[0])
+        except ValueError:
+            continue
+        value = np.array([r[2:] for r in table["rows"]], dtype=float)
+        half = value.shape[1] // 2
+        low = np.minimum(low, value[:, :half])
+        high = np.maximum(high, value[:, half:])
+        spectrum += 1
     rows = []
     if low is not None and labels is not None:
         for k, label in enumerate(labels):
@@ -799,7 +835,12 @@ def _envelope(out_dir: str | Path, project_path: str | Path) -> dict[str, Any]:
         ENVELOPE[1],
         ["Member", "Station [m]", *(f"{c} min" for c in forces), *(f"{c} max" for c in forces)],
         rows,
-        [f"Over {len(used)} combinations of the project settings.", _MEMBER_NOTE],
+        [
+            f"Over {len(used)} combinations of the project settings"
+            + (f" and {spectrum} of the response spectrum design." if spectrum else "."),
+            *unread_combinations(by_code),
+            _MEMBER_NOTE,
+        ],
     )
 
 
