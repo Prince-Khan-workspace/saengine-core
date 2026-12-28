@@ -35,6 +35,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from saengine.project.saving import StoreError, like_file, save_part
+
 SCHEMA_ID = "saengine.structuralExchange/1"
 LINK_SCHEMA_ID = "saengine.revitLink/1"
 #: Where the exchange files go, inside ``11 Exports``.
@@ -1216,7 +1218,7 @@ def apply_import(project: str | Path, path: str | Path, change_ids: list[str]) -
     go first; members not changed keep where they are when a grid line moves."""
     from saengine.library.floorplan import FloorPlan
     from saengine.library.json_text import json_text
-    from saengine.project.folder import read_text
+    from saengine.project.folder import base_of, read_text
 
     p = _project(project)
     preview = preview_import(p.root, path)
@@ -1281,7 +1283,11 @@ def apply_import(project: str | Path, path: str | Path, change_ids: list[str]) -
         backup = link_folder / BACKUP_FILE
         backup.parent.mkdir(parents=True, exist_ok=True)
         backup.write_bytes(original.encode("utf-8"))
-        plan_path.write_text(json_text(plan.data), encoding="utf-8")
+        text = like_file(plan_path, json_text(plan.data))
+        try:
+            save_part(plan_path, text, base_of(plan_path, original), "Revit")
+        except StoreError as error:
+            raise RevitLinkError(str(error)) from error
         link["schema"] = LINK_SCHEMA_ID
         link["lastImport"] = _now()
         _write_json(link_folder / LINK_FILE, link)

@@ -13,13 +13,41 @@ from __future__ import annotations
 
 import copy
 import json
+import os
+from contextvars import ContextVar
 from importlib import import_module
 from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
+from saengine.project.saving import (
+    ABSENT,
+    ANY,
+    SAVED,
+    StoreError,
+    like_file,
+    revision_of,
+    save_parts,
+)
+
 REGISTER = "register.json"
+
+#: The part files and registers as they were when the feature that is running began, by path in the project:
+#: what its saves are made from.
+_BEGAN: ContextVar[tuple[Path, dict[str, str]] | None] = ContextVar("began", default=None)
+
+
+def write(root: Path, texts: dict[str, str]) -> None:
+    """Saves part files (path in the project -> new text) together or not at all, in the line
+    endings they have. StoreError, with nothing written, when another program has changed one
+    since the running feature began."""
+    began = _BEGAN.get()
+    known = began[1] if began is not None and began[0] == root else {}
+    texts = {path: like_file(root / path, text) for path, text in texts.items()}
+    save_parts(root, texts, {path: known.get(path, ANY) for path in texts})
+    known.update({path: revision_of(text) for path, text in texts.items() if path in known})
+
 
 _MODELS = {
     "soil": ("soil", "SoilReport"),
@@ -111,10 +139,16 @@ def save(root: Path, relative: str, part: str, data: dict[str, Any]) -> None:
     """Writes the part's own fields to its file and the others to its register. ValueError,
     with nothing written, when a value does not fit the part."""
     known, rest = split(part, data)
-    for path, content in ((root / relative, known), (_register(root, relative), rest)):
-        if content or path.is_file():
-            text = json.dumps(content, indent=2, ensure_ascii=False) + "\n"
-            path.write_text(text, encoding="utf-8")
+    register = _register(root, relative)
+    write(
+        root,
+        {
+            path.relative_to(root).as_posix(): json.dumps(content, indent=2, ensure_ascii=False)
+            + "\n"
+            for path, content in ((root / relative, known), (register, rest))
+            if content or path.is_file()
+        },
+    )
 
 
 def _is_valid(part: str, content: bytes) -> bool:
@@ -137,15 +171,35 @@ class Guard:
             path = root / relative
             if path.is_file():
                 self._before[part] = (path, path.read_bytes())
+        self._root = root
+        if root is not None:
+            began = {path: ABSENT for path in files.values()}
+            for path, data in self._before.values():
+                began[path.relative_to(root).as_posix()] = revision_of(data)
+            for relative in files.values():
+                register = _register(root, relative)
+                data = register.read_bytes() if register.is_file() else None
+                began[register.relative_to(root).as_posix()] = revision_of(data)
+            _BEGAN.set((root, began))
+            SAVED.set({})
 
     def restore(self) -> list[str]:
-        """The parts put back."""
+        """The parts put back. A file another program saved in the meantime is left alone."""
+        _BEGAN.set(None)
+        saved = SAVED.get() or {}
+        SAVED.set(None)
         spoiled = []
         for part, (path, before) in self._before.items():
             now = path.read_bytes() if path.is_file() else None
             if now == before or (now is not None and _is_valid(part, now)):
                 continue
-            if _is_valid(part, before):
-                path.write_bytes(before)
+            if revision_of(now) not in saved.get(Path(os.path.realpath(path)), ()):
+                continue
+            if self._root is not None and _is_valid(part, before):
+                relative = path.relative_to(self._root).as_posix()
+                try:
+                    save_parts(self._root, {relative: before}, {relative: revision_of(now)})
+                except StoreError:
+                    continue  # another program's work by now, or a newer format: not ours
                 spoiled.append(part)
         return spoiled

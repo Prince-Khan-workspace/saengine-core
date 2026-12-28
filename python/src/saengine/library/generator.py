@@ -3257,13 +3257,10 @@ def write_building(
         title = name or result["settings"]["project"]["name"]
         file, manifest = project_manifest(title)
         texts[file] = json.dumps(manifest, indent="\t") + "\n"
-    written = []
-    for relative, text in texts.items():
-        path = root / relative
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(text, encoding="utf-8")
-        written.append(path)
-    return written
+    from saengine.project.saving import like_file, save_parts
+
+    save_parts(root, {p: like_file(root / p, text) for p, text in texts.items()})
+    return [root / p for p in texts]
 
 
 __all__ = [

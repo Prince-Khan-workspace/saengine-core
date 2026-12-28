@@ -22,8 +22,6 @@ from __future__ import annotations
 
 import contextlib
 import json
-import os
-import tempfile
 import threading
 from collections.abc import Callable, Iterator
 from pathlib import Path
@@ -36,7 +34,8 @@ from saengine.actions.paths import SETTINGS
 from saengine.actions.registry import UnknownAction, get
 from saengine.actions.result import ActionResult, BatchResult, Problem
 from saengine.actions.validate import check_changes
-from saengine.actions.view import ProjectView, normal_path
+from saengine.actions.view import ProjectView
+from saengine.project.saving import StoreError, save_parts
 
 
 def _params_problems(error: ValidationError) -> list[Problem]:
@@ -67,31 +66,29 @@ def _pack(view: ProjectView) -> Iterator[None]:
         yield
 
 
-def write_atomic(path: Path, text: str) -> None:
-    """Writes ``text`` (UTF-8, as given) to ``path`` through a temporary file and a rename."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    handle, temp = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
-    try:
-        with os.fdopen(handle, "wb") as stream:
-            stream.write(text.encode("utf-8"))
-        os.replace(temp, path)
-    except BaseException:
-        with contextlib.suppress(OSError):
-            os.unlink(temp)
-        raise
-
-
 #: What a batch wrote, for undo (:mod:`saengine.actions.journal`): path -> text before, after.
 Log = tuple[dict[str, str | None], dict[str, str]]
 
 
 def _write(view: ProjectView, texts: dict[str, str], log: Log | None = None) -> list[str]:
-    for path, text in texts.items():
-        if log is not None:
-            log[0].setdefault(path, view.saved_text(path))
+    """Saves ``texts`` together or not at all; StoreError, with nothing written, when another
+    program has changed one of the files since the batch read it."""
+    before = {path: view.saved_text(path) for path in texts}
+    save_parts(view.root, texts, {path: view.base(path) for path in texts}, "Actions")
+    if log is not None:
+        for path, text in texts.items():
+            log[0].setdefault(path, before[path])
             log[1][path] = text
-        write_atomic(view.root / normal_path(path), text)
     return sorted(texts)
+
+
+def _not_saved(name: str, error: StoreError) -> ActionResult:
+    return ActionResult(
+        ok=False,
+        action=name,
+        message=str(error),
+        problems=[Problem(field=p, reason=str(error)) for p in error.paths or [""]],
+    )
 
 
 #: Whether to stop the batch before its next step (and a Run All at its next step boundary).
@@ -154,7 +151,10 @@ def _one(
                     f"{', '.join(pending)}. Save them first (or run the batch with write).",
                     problems=[Problem(field="", value=pending, reason="unsaved changes")],
                 )
-            wrote = _write(view, view.change_texts(), log)
+            try:
+                wrote = _write(view, view.change_texts(), log)
+            except StoreError as error:
+                return _not_saved(name, error)
             written += wrote
             view.reload()
     before = view.changes()
@@ -274,6 +274,13 @@ def run_actions(
                 failed = index
                 if stop_on_error or cancelled:
                     break
+        texts = view.change_texts() if failed is None else {}
+        if write and texts:
+            try:
+                written += _write(view, texts, log)
+            except StoreError as error:
+                failed = len(results) - 1
+                results[failed] = _not_saved(results[failed].action, error)
         if failed is not None:
             _journal(root, steps, log)
             kept = sorted(set(written))
@@ -285,10 +292,7 @@ def run_actions(
             return BatchResult(
                 ok=False, results=results, failed_step=failed, written=kept, cancelled=cancelled
             )
-        texts = view.change_texts()
         version = None
-        if write and texts:
-            written += _write(view, texts, log)
         _journal(root, steps, log)
         if write and written:
             version = _save_version(root, [str(s.get("action")) for s in steps])

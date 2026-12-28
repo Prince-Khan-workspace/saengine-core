@@ -55,6 +55,8 @@ from dulwich.repo import Repo
 from saengine.project import diff as semantic
 from saengine.project import versions as v
 from saengine.project.archive import is_computed
+from saengine.project.saving import StoreError, is_part_file, revision_of, save_parts
+from saengine.store import Conflict
 
 __all__ = [
     "PRESENCE_TIMEOUT",
@@ -277,11 +279,36 @@ def _blobs(repo: Repo, commit: bytes | None) -> dict[str, tuple[bytes, int]]:
     return v._tree_files(repo, v._commit_tree(repo, commit), regular=False) if commit else {}
 
 
+def _receive_parts(
+    repo: Repo, root: Path, before: dict[str, tuple[bytes, int]], tree: bytes
+) -> None:
+    """Brings the part files from ``before`` to ``tree``, all or none, before the history moves:
+    were it to move first and a file then be refused, the next version would undo what was
+    received. ShareError when one was changed since it was saved in ``before``."""
+    after = v._tree_files(repo, tree, regular=False)
+    changes: dict[str, bytes | None] = {}
+    for file in {**before, **after}:
+        blob, mode = after.get(file, (None, 0o100000))
+        if not is_part_file(file) or before.get(file, (None, None))[0] == blob:
+            continue
+        if not v._unsafe(file) and (mode & 0o170000) == 0o100000:
+            changes[file] = v._blob(repo, blob) if blob else None
+    bases = {f: revision_of(v._blob(repo, before[f][0]) if f in before else None) for f in changes}
+    try:
+        if changes:
+            save_parts(root, changes, bases, "Shared project")
+    except Conflict as error:
+        raise ShareError(f"{error} Sync again.", "conflict") from error
+    except StoreError as error:
+        raise ShareError(str(error), "io") from error
+
+
 def _checkout(
     repo: Repo, root: Path, before: dict[str, tuple[bytes, int]], tree: bytes
 ) -> list[str]:
     """Write the files that differ between the commit the folder holds (``before``, saved, so no
-    work is lost) and ``tree``; delete the files ``tree`` no longer has. Returns the paths."""
+    work is lost) and ``tree``; delete the files ``tree`` no longer has. The part files are in
+    place already (:func:`_receive_parts`). Returns the paths."""
     after = v._tree_files(repo, tree, regular=False)
     touched: list[str] = []
     for file, (blob, mode) in after.items():
@@ -290,10 +317,14 @@ def _checkout(
         # Regular files only: a link or submodule of a developer's repository is left as it is.
         if v._unsafe(file) or (mode & 0o170000) != 0o100000:
             continue
-        v._write_atomic(root / file, v._blob(repo, blob))
+        if not is_part_file(file):
+            v._write_atomic(root / file, v._blob(repo, blob))
         touched.append(file)
     for file in before:
         if file not in after and not is_computed(file) and not v._unsafe(file):
+            if is_part_file(file):
+                touched.append(file)
+                continue
             try:
                 (root / file).unlink()
                 touched.append(file)
@@ -543,6 +574,7 @@ def join(location: str, target: str | os.PathLike[str]) -> dict[str, Any]:
         if sha is None:
             raise ShareError("The office copy has no versions yet.", "empty")
         repo.refs[ref] = sha
+        _receive_parts(repo, dest, {}, v._commit_tree(repo, sha))
         _checkout(repo, dest, {}, v._commit_tree(repo, sha))
     finally:
         repo.close()
@@ -632,6 +664,7 @@ def sync(
         elif _is_ancestor(repo, head, remote):
             # Fast-forward to the office copy.
             current = _blobs(repo, head)
+            _receive_parts(repo, path, current, v._commit_tree(repo, remote))
             if not repo.refs.set_if_equals(ref, head, remote):
                 raise ShareError(
                     "Another version was saved at the same time; sync again.", "conflict"
@@ -691,6 +724,7 @@ def sync(
                 if conflicts
                 else ""
             )
+            _receive_parts(repo, path, mine, tree)
             new = _merge_commit(repo, tree, head, remote, ref, message, who_bytes)
             received = _checkout(repo, path, mine, tree)
             state = "merged"

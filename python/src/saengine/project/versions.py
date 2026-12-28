@@ -70,6 +70,8 @@ from saengine.project.archive import (
     is_editor_settings,
     path_problem,
 )
+from saengine.project.saving import StoreError, is_part_file, revision_of, save_parts
+from saengine.store import Conflict
 
 __all__ = [
     "DEFAULT_AUTHOR",
@@ -1062,6 +1064,33 @@ def _write_atomic(target: Path, data: bytes) -> None:
         raise
 
 
+def _restore_parts(
+    root: Path, files: dict[str, tuple[bytes | None, bytes | None]], note: str
+) -> set[str]:
+    """Puts the part files back together or not at all: path -> its content in the version (None
+    deletes it) and the blob it was just saved as (None: there was no file). Returns the paths
+    changed."""
+    changes, bases, moved = {}, {}, []
+    for file, (data, saved) in files.items():
+        full = root / file
+        now = full.read_bytes() if full.is_file() else None
+        if now == data or not full.resolve().is_relative_to(root):
+            continue
+        if (Blob.from_string(now).id if now is not None else None) != saved:
+            moved.append(file)
+        changes[file], bases[file] = data, revision_of(now)
+    try:
+        if moved:
+            raise Conflict(f"{', '.join(moved)} was changed while restoring.", moved)
+        if changes:
+            save_parts(root, changes, bases, note)
+    except Conflict as error:
+        raise VersionsError(f"{error} Restore again.", "conflict") from error
+    except StoreError as error:
+        raise VersionsError(str(error), "io") from error
+    return set(changes)
+
+
 def _part_names(parts: list[str]) -> str:
     names = [semantic.part_by_id(p).title for p in _ordered_parts(parts)]
     return ", ".join(names)
@@ -1192,8 +1221,25 @@ def restore(
         # 2. Replace the files.
         written: list[str] = []
         deleted: list[str] = []
+        stored = _restore_parts(
+            path,
+            {
+                p: (_blob(repo, blob), old.sha if (old := current.get(key(p))) else None)
+                for p, blob in target.items()
+                if is_part_file(p) and (key(p) not in current or current[key(p)].path == p)
+            }
+            | {
+                old.path: (None, old.sha)
+                for folded, old in current.items()
+                if folded not in wanted and is_part_file(old.path)
+            },
+            f"Restored {name}",
+        )
         for file, blob in target.items():
             existing = current.get(key(file))
+            if file in stored:
+                written.append(file)
+                continue
             full = path / file
             try:
                 if not full.resolve().is_relative_to(path):  # through a link or junction
@@ -1212,6 +1258,9 @@ def restore(
                 problems.append(f"Cannot write {file}: {error.strerror or error}.")
         for folded, existing in sorted(current.items()):
             if folded in wanted:
+                continue
+            if existing.path in stored:
+                deleted.append(existing.path)
                 continue
             try:
                 (path / existing.path).unlink()

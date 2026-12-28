@@ -72,6 +72,7 @@ from saengine.library.settings import (
     strength_combinations,
 )
 from saengine.library.settings import check as check_settings
+from saengine.project.saving import like_file, save_parts
 
 G = 9.80665  # m/s²
 
@@ -596,7 +597,6 @@ class ImportedProject:
         """Writes the parts (and, with ``manifest``, the project manifest when the folder has
         none) into ``folder``; returns the files written. Existing part files are replaced."""
         root = Path(folder)
-        written = []
         texts = dict(self.texts)
         if manifest and not any(root.glob("*.saengine")):
             safe = re.sub(r'[<>:"/\\|?*]+', "-", self.name).strip() or "Imported"
@@ -621,12 +621,8 @@ class ImportedProject:
                     ],
                 }
             )
-        for relative, text in texts.items():
-            path = root / relative
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-            written.append(path)
-        return written
+        save_parts(root, {p: like_file(root / p, text) for p, text in texts.items()})
+        return [root / p for p in texts]
 
 
 #: Where the parts and the report are written, relative to the project folder.

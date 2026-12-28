@@ -206,11 +206,13 @@ def upgrade_project(project_root: str | Path) -> dict[str, Any]:
     ``"problems"`` when it cannot be done. An invalid file is left as it is."""
     from saengine.library.substructure import column_positions, needs_upgrade, upgrade_pile_caps
     from saengine.project.foundation_handover import substructure_text
+    from saengine.project.saving import StoreError, read_part, save_part
 
     root = Path(project_root)
     path = root / SUBSTRUCTURE_FILE
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        text, base = read_part(path)
+        data = json.loads(text or "")
     except (OSError, ValueError):
         return {"upgraded": False, "piles": 0}
     if not needs_upgrade(data):
@@ -225,9 +227,9 @@ def upgrade_project(project_root: str | Path) -> dict[str, Any]:
     try:
         upgraded = upgrade_pile_caps(data, positions)
         Substructure.model_validate(upgraded)
-    except ValueError as error:
+        save_part(path, substructure_text(upgraded), base)
+    except (StoreError, ValueError) as error:
         return {"upgraded": False, "piles": 0, "problems": [str(error)]}
-    path.write_text(substructure_text(upgraded), encoding="utf-8", newline="\n")
     return {"upgraded": True, "piles": len(upgraded["piles"]) - len(data.get("piles") or [])}
 
 

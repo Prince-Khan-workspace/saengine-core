@@ -28,7 +28,8 @@ from saengine.actions.catalogue._util import Params
 from saengine.actions.errors import refuse
 from saengine.actions.registry import action
 from saengine.actions.result import ActionResult
-from saengine.actions.view import ProjectView, normal_path
+from saengine.actions.view import ProjectView
+from saengine.project.saving import ANY, StoreError, revision_of, save_parts, write_atomic
 
 JOURNAL = "actions-undo.saengine-tmp"
 #: Batches kept to undo.
@@ -51,8 +52,6 @@ def load(root: str | Path) -> dict[str, list[dict[str, Any]]]:
 
 
 def _save(root: Path, journal: dict[str, list[dict[str, Any]]]) -> None:
-    from saengine.actions.run import write_atomic
-
     if not journal["undo"] and not journal["redo"]:
         with contextlib.suppress(OSError):
             os.unlink(_path(root))
@@ -77,8 +76,6 @@ def record(
 
 def _apply(view: ProjectView, entry: dict[str, Any], to: str, force: bool) -> list[str]:
     """Writes each file's ``to`` text ("before" or "after"); refused when one was changed since."""
-    from saengine.actions.run import write_atomic
-
     other = "after" if to == "before" else "before"
     files: dict[str, dict[str, str | None]] = entry.get("files") or {}
     changed = [p for p, f in files.items() if view.saved_text(p) != f.get(other)]
@@ -89,14 +86,15 @@ def _apply(view: ProjectView, entry: dict[str, Any], to: str, force: bool) -> li
             "force",
             False,
         )
-    for path, f in files.items():
-        target = view.root / normal_path(path)
-        text = f.get(to)
-        if text is None:
-            with contextlib.suppress(FileNotFoundError):
-                target.unlink()
-        else:
-            write_atomic(target, text)
+    try:
+        save_parts(
+            view.root,
+            {p: f.get(to) for p, f in files.items()},
+            {p: ANY if force else revision_of(f.get(other)) for p, f in files.items()},
+            f"{'Undo' if to == 'before' else 'Redo'}: {entry.get('label')}",
+        )
+    except StoreError as error:
+        refuse(str(error), "force", False)
     return sorted(files)
 
 
