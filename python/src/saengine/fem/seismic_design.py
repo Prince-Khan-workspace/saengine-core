@@ -1141,7 +1141,24 @@ class SeismicForces:
         return self._envelope("disp", node_id, lambda r: _last(r.node_disp, node_id, 6))
 
 
+#: The last envelopes read and the files they are from: the tables read them once a combination.
+_forces_read: tuple[Any, SeismicForces | None] = (None, None)
+
+
 def load_seismic_forces(out_dir: str | Path) -> SeismicForces | None:
+    """:func:`_read_seismic_forces`, kept while its files and the run's stay the same."""
+    global _forces_read
+    out = Path(out_dir).resolve()
+    folder = out / RS_FOLDER
+    files = (folder / SUMMARY_FILE, folder / "results" / "manifest.json", out / "manifest.json")
+    stamp = tuple((str(f), f.stat().st_mtime_ns if f.is_file() else None) for f in files)
+    kept = _forces_read
+    if kept[0] != stamp:
+        kept = _forces_read = (stamp, _read_seismic_forces(out_dir))
+    return kept[1]
+
+
+def _read_seismic_forces(out_dir: str | Path) -> SeismicForces | None:
     """The envelopes of the last :func:`seismic_design` run of these results, or None when it
     has not run. No stamp check here: :func:`seismic_design` (run) re-runs a stale folder and
     removes it before it does, so after a failed re-run nothing stale is left to load."""

@@ -14,6 +14,8 @@ from saengine.codes import context as code_context
 from saengine.features import FeatureContext, FeatureInputError
 from saengine.report.clauses import in_force
 
+STALE = "The model changed after this run: these are the old model's results. Run the analysis."
+
 
 def require_root(ctx: FeatureContext, purpose: str = "this feature") -> Path:
     """Return the open project root Path or raise FeatureInputError."""
@@ -116,7 +118,29 @@ def require_results(ctx: FeatureContext) -> tuple[Path, Path]:
         raise FeatureInputError("Run the analysis first.")
     if model_path is None:
         model_path = out_dir.parent / "model.osmodel"
+    ctx._cache["results"] = (out_dir, model_path)
     return out_dir, model_path
+
+
+#: The last answer of :func:`stale_results` and the files it was for: it reads the whole model.
+_judged: tuple[Any, bool] = (None, False)
+
+
+def stale_results(ctx: FeatureContext) -> list[str]:
+    """The warning when the model changed after the run whose results the feature has read."""
+    global _judged
+    used = ctx._cache.get("results")
+    if used is None:
+        return []
+    out_dir, model_path = used
+    files = (model_path, out_dir / "manifest.json", out_dir / "case-stamps.json")
+    stamp = tuple((str(f), f.stat().st_mtime_ns if f.is_file() else None) for f in files)
+    judged = _judged
+    if judged[0] != stamp:
+        from saengine.fem import display
+
+        judged = _judged = (stamp, display.results_stale(out_dir, model_path))
+    return [STALE] if judged[1] else []
 
 
 def load_manifest(out_dir: Path) -> dict[str, Any]:
@@ -234,43 +258,41 @@ def building_plan_dims_m(
     return fallback
 
 
-def site_params(settings: Any) -> tuple[str, float, float, float, float, str]:
-    """Return (site_class, z_val, wind_speed_ms, r_factor, importance, exposure)."""
-    from saengine.fem import seismic_design
+def _site_value(settings: Any, key: str, what: str) -> float:
+    from saengine.library.settings import derived
 
-    site = getattr(settings, "site", None)
-    occ = getattr(settings, "occupancy", None)
-    seis = getattr(settings, "seismic", None)
-    wind = getattr(settings, "wind", None)
+    value = derived(settings)[key]
+    if value is None:
+        raise FeatureInputError(f"The site has no {what}: choose its location in Project Settings.")
+    return value
 
-    site_class = str(getattr(site, "siteClass", None) or "SD")
-    z_coeff = getattr(site, "zoneCoefficient", None)
-    if z_coeff is None:
-        try:
-            z_coeff = seismic_design.peak_ground_acceleration(settings)
-        except Exception:  # noqa: BLE001
-            z_coeff = 0.2
-    try:
-        z_val = float(z_coeff) if z_coeff is not None else 0.2
-    except (TypeError, ValueError):
-        z_val = 0.2
 
-    wind_speed = getattr(site, "windSpeed", None)
-    try:
-        vb = float(wind_speed) if wind_speed is not None else 44.0
-    except (TypeError, ValueError):
-        vb = 44.0
+def seismic_site(settings: Any) -> tuple[str, float, float, float]:
+    """(site class, zone coefficient Z, R, importance) as the analysis takes them."""
+    return (
+        settings.site.siteClass,
+        _site_value(settings, "Z", "seismic zone"),
+        float(_site_value(settings, "R", "response modification factor")),
+        float(_site_value(settings, "seismicImportance", "importance factor")),
+    )
 
-    r_val = getattr(seis, "r", None)
-    try:
-        r_fac = float(r_val) if r_val is not None else 8.0
-    except (TypeError, ValueError):
-        r_fac = 8.0
 
-    cat = str(getattr(occ, "category", None) or "II")
-    imp = {"I": 0.85, "II": 1.0, "III": 1.15, "IV": 1.25}.get(cat, 1.0)
-    exp = str(getattr(wind, "exposure", None) or "B")
-    return site_class, z_val, vb, r_fac, imp, exp
+def elastic_spectrum(period: float, site_class: str, z: Any, damping: float | None = None) -> float:
+    """The site's elastic spectral acceleration [g] at the design level: the design spectrum
+    with neither reduction nor importance, as the analysis forms it. Call it in the project's
+    code pack (``in_force``)."""
+    from saengine.fem import loads
+
+    return loads.design_acceleration(period, site_class, z, 1.0, 1.0, damping=damping)
+
+
+def wind_site(settings: Any) -> tuple[float, float, str]:
+    """(basic wind speed [m/s], importance, exposure) as the analysis takes them."""
+    return (
+        float(_site_value(settings, "windSpeed", "basic wind speed")),
+        float(_site_value(settings, "windImportance", "importance factor")),
+        settings.wind.exposure,
+    )
 
 
 def concrete_rebar_defaults(ctx: FeatureContext) -> tuple[float, float]:
@@ -303,7 +325,10 @@ def steel_defaults(ctx: FeatureContext) -> tuple[float, float]:
 def export_fem_file(ctx: FeatureContext, filename: str, content: str | bytes) -> Path:
     """Write an export file into ``08 FEM/exports/<filename>`` and return its path."""
     root = require_root(ctx, "exporting FEM outputs")
-    target = root / "08 FEM" / "exports" / filename
+    folder = (root / "08 FEM" / "exports").resolve()
+    target = (folder / filename).resolve()
+    if target == folder or not target.is_relative_to(folder):
+        raise FeatureInputError(f"'{filename}' is not a file name for the project's exports.")
     target.parent.mkdir(parents=True, exist_ok=True)
     if isinstance(content, bytes):
         target.write_bytes(content)

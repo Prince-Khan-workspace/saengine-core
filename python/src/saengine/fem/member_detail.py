@@ -141,7 +141,8 @@ def _section_name(project: dict[str, Any], element_id: int) -> str | None:
 
 def member_forces(out_dir: str | Path, project_path: str | Path, member: str) -> dict[str, Any]:
     """``{"member", "kind" ("column", "beam", "brace"), "length", "elements", "section", "axes":
-    {"x", "y", "z"}, "stations": [x], "results": [{"key", "label", "kind", "forces": [[N, Vy, Vz, T, My,
+    {"x", "y", "z"}, "stations": [x], "shares": [each station's place, 0 to 1, along the flexible
+    length of its element], "results": [{"key", "label", "kind", "forces": [[N, Vy, Vz, T, My,
     Mz]], "deflection": [[u1, u2, u3]], "displacement": [[ux, uy, uz]]}], "notes"}``: stations in
     m from the member's start (the end with the lower node, the bottom of a column); forces as
     at a cut, of the part beyond it on the part before (the first element's member axes,
@@ -158,7 +159,8 @@ def member_forces(out_dir: str | Path, project_path: str | Path, member: str) ->
         _load,
         _manifest,
         element_displacements,
-        element_section_forces,
+        flexible_stations,
+        node_section_forces,
     )
     from saengine.fem.thermal import end_force_corrections, load_corrections
 
@@ -244,6 +246,7 @@ def member_forces(out_dir: str | Path, project_path: str | Path, member: str) ->
                 corrections[aid] = {k: v for k, v in found.items() if k in wanted}
 
     stations: list[float] = []
+    shares: list[float] = []
     offset = 0.0
     for element, backwards in chain:
         count = 11
@@ -251,7 +254,14 @@ def member_forces(out_dir: str | Path, project_path: str | Path, member: str) ->
         if backwards:
             xs = xs[::-1]
         stations += [offset + float(x if not backwards else element.length - x) for x in xs]
+        share = flexible_stations(element, xs) / (element.length - sum(element.rigid))
+        shares += (1.0 - share if backwards else share).tolist()
         offset += element.length
+    if any(sum(element.rigid) > 0 for element, _ in chain):
+        notes.append(
+            "Inside the rigid zone of a joint the forces are those at its face, where the solver "
+            "gives them."
+        )
 
     out = []
     for key, label, kind_of, parts in keys:
@@ -272,7 +282,7 @@ def member_forces(out_dir: str | Path, project_path: str | Path, member: str) ->
                 for n in (element.i, element.j)
             }
             load = loads.get(element.id, np.zeros(3))
-            forces = element_section_forces(element, end, load)
+            forces = node_section_forces(element, end, load)
             moved = element_displacements(element, disp[element.i], disp[element.j], load)
             if backwards:
                 forces, moved = forces[::-1], moved[::-1]
@@ -306,6 +316,7 @@ def member_forces(out_dir: str | Path, project_path: str | Path, member: str) ->
             "section": _section_name(project, chain[0][0].id),
             "axes": {"x": axes[0].tolist(), "y": axes[1].tolist(), "z": axes[2].tolist()},
             "stations": stations,
+            "shares": shares,
             "results": out,
             "notes": notes,
         }

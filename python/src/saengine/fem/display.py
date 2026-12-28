@@ -27,6 +27,7 @@ from typing import Any
 import numpy as np
 
 from saengine.fem.derive import local_axes, member_axes, to_member_axes
+from saengine.fem.end_zones import element_offsets, section_at
 
 STATIONS = 11
 """Points along each element (ends included)."""
@@ -44,6 +45,7 @@ class _Element:
     axes: np.ndarray  # rows x, y, z
     ei_y: float | None  # bending stiffness for deflection in local y (E·Iz)
     ei_z: float | None  # for deflection in local z (E·Iy)
+    rigid: tuple[float, float] = (0.0, 0.0)  # lengths of the rigid zones at i and j
 
 
 def _elements(project: dict[str, Any]) -> list[_Element]:
@@ -69,6 +71,7 @@ def _elements(project: dict[str, Any]) -> list[_Element]:
                 axes=np.array(local_axes(a, b, e.get("vecxz"))),
                 ei_y=modulus * section["Iz"] if modulus and section.get("Iz") else None,
                 ei_z=modulus * section["Iy"] if modulus and section.get("Iy") else None,
+                rigid=element_offsets(e),
             )
         )
     return result
@@ -96,19 +99,48 @@ def element_displacements(
     r = element.axes
     di, dj = r @ u_i[:3], r @ u_j[:3]
     ri, rj = r @ u_i[3:6], r @ u_j[3:6]
-    xi = np.linspace(0.0, 1.0, STATIONS)
-    x = xi * element.length
-    shape = _hermite(xi, element.length)
+    # Between the rigid zones the element bends; the zones turn with their nodes.
+    zone_i, zone_j = element.rigid
+    free = element.length - zone_i - zone_j
+    along = np.linspace(0.0, element.length, STATIONS)
+    x = flexible_stations(element, along)
+    xi = x / free
+    di = di + zone_i * np.array([0.0, ri[2], -ri[1]])
+    dj = dj - zone_j * np.array([0.0, rj[2], -rj[1]])
+    shape = _hermite(xi, free)
     axial = di[0] + (dj[0] - di[0]) * xi
     # Deflection in local y turns about local z (dv/dx = θz); in local z about -y (dw/dx = -θy).
     v = shape.T @ np.array([di[1], ri[2], dj[1], rj[2]])
     w = shape.T @ np.array([di[2], -ri[1], dj[2], -rj[1]])
-    fixed_end = x**2 * (element.length - x) ** 2 / 24.0
+    fixed_end = x**2 * (free - x) ** 2 / 24.0
     if element.ei_y:
         v = v + load[1] * fixed_end / element.ei_y
     if element.ei_z:
         w = w + load[2] * fixed_end / element.ei_z
+    before = np.minimum(along - zone_i, 0.0)
+    after = np.maximum(along - (element.length - zone_j), 0.0)
+    v = v + before * ri[2] + after * rj[2]
+    w = w - before * ri[1] - after * rj[1]
     return np.column_stack([axial, v, w]) @ r
+
+
+def flexible_stations(element: _Element, along: np.ndarray) -> np.ndarray:
+    """Distances from the node turned to distances along the flexible length, those inside a
+    rigid zone taken at its face."""
+    zone_i, zone_j = element.rigid
+    return np.clip(along - zone_i, 0.0, element.length - zone_i - zone_j)
+
+
+def node_section_forces(element: _Element, end_forces: np.ndarray, load: np.ndarray) -> np.ndarray:
+    """:func:`element_section_forces` at stations measured from the element's nodes, for showing.
+
+    With rigid end zones the solver's end forces act at the faces of the zones: the curve runs
+    between the faces, and a station inside a zone has the forces at its face. The design checks
+    keep the other convention and place the forces themselves (saengine.design.face_forces)."""
+    along = np.linspace(0.0, element.length, STATIONS)
+    return np.array(
+        [section_at(end_forces, load, float(x)) for x in flexible_stations(element, along)]
+    )
 
 
 def element_section_forces(
@@ -635,7 +667,7 @@ def result_view(
             "displacements": _round(element_displacements(e, disp[e.i], disp[e.j], load), 9),
         }
         if e.id in forces:
-            section = element_section_forces(e, forces[e.id], load)
+            section = node_section_forces(e, forces[e.id], load)
             item["forces"] = _round(to_member_axes(section, e.axes), 3)
         view_elements.append(item)
     # Solids: stresses from the corner displacements (constant in a linear tetrahedron); mode
