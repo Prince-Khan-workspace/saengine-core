@@ -856,6 +856,19 @@ def test_a_file_that_another_program_holds_for_a_moment(project: Path, monkeypat
     assert not failures and versions.list_versions(project)["count"] == 1
 
 
+def test_a_history_that_another_program_is_making_is_told_to_try_again(project: Path, monkeypatch):
+    """A half-made repository (FileNotFoundError inside dulwich) is the same busy case."""
+    monkeypatch.setattr(versions, "BUSY_WAIT", 0.1)
+
+    def half_made(*args, **kwargs):
+        raise FileNotFoundError(2, "No such file or directory")
+
+    monkeypatch.setattr(versions, "_open_or_init", half_made)
+    with pytest.raises(versions.VersionsError, match="try again") as caught:
+        versions.save(project, "First")
+    assert caught.value.code == "conflict"
+
+
 def test_a_lock_that_stays_is_said_in_plain_words(project: Path, monkeypatch):
     versions.save(project, "First")
     monkeypatch.setattr(versions, "BUSY_WAIT", 0.1)

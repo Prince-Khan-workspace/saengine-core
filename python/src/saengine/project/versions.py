@@ -209,7 +209,7 @@ def _when_free[T](action: Callable[[], T]) -> T:
     while True:
         try:
             return action()
-        except (FileLocked, FileExistsError, PermissionError) as error:
+        except (FileLocked, FileExistsError, FileNotFoundError, PermissionError) as error:
             if time.monotonic() >= end:
                 raise _busy(error) from error
         time.sleep(pause * random.uniform(0.5, 1.5))
@@ -225,6 +225,8 @@ def _busy(error: Exception) -> VersionsError:
         )
     if isinstance(error, FileExistsError):
         return VersionsError("Another program is starting the history; try again.", "conflict")
+    if isinstance(error, FileNotFoundError):
+        return VersionsError("Another program is saving a version; try again.", "conflict")
     reason = getattr(error, "strerror", None) or error
     return VersionsError(
         f"The version history (.git) cannot be used: {reason}. Close programs that use it or "
