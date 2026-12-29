@@ -2,9 +2,7 @@
 
 The shared Python library that the Hub and the 14 programs build with. It gives them the project file models, units, code packs, section properties, project archive and versions, and is planned to hold the project store and the structural calculations that more than one program needs. It has no window of its own, and each program names the exact released version it uses.
 
-> **Status: template, no code here yet.** The working app is still the single program in
-> [saengine](https://github.com/Prince-Khan-workspace/saengine) (alpha). It is being split into separate programs, and this repository is
-> where this one will live. It moves in stage 1 to 3 of the [plan](https://github.com/Prince-Khan-workspace/saengine/blob/f75a99410f8332e6855b68352e86024010f46715/docs/app-split-plan.md).
+> **Status: first export, 0.1.0.** This repository holds the shared Python of the suite: units, project files, code packs, structural calculations, the project store and the JSON-RPC host; the history of its files comes from [saengine](https://github.com/Prince-Khan-workspace/saengine), at commit `ccb5a3b5a750`. Exported files are edited there and arrive here with the next export; this repository's own files are described in [AGENTS.md](AGENTS.md).
 
 ## What the code already does
 
