@@ -1,0 +1,3390 @@
+{
+  "$defs": {
+    "FastenerSpacing": {
+      "additionalProperties": false,
+      "description": "The least spacings and distances of one fastener kind: a1 (along the grain), a2 (across\nit), a3t / a3c (loaded / unloaded end), a4t / a4c (loaded / unloaded edge); ``large``\nreplaces rules from ``largeFrom`` [mm] diameter up.",
+      "properties": {
+        "a1": {
+          "$ref": "#/$defs/SpacingRule"
+        },
+        "a2": {
+          "$ref": "#/$defs/SpacingRule"
+        },
+        "a3t": {
+          "$ref": "#/$defs/SpacingRule"
+        },
+        "a3c": {
+          "$ref": "#/$defs/SpacingRule"
+        },
+        "a4t": {
+          "$ref": "#/$defs/SpacingRule"
+        },
+        "a4c": {
+          "$ref": "#/$defs/SpacingRule"
+        },
+        "largeFrom": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[mm]",
+          "title": "Largefrom"
+        },
+        "large": {
+          "additionalProperties": {
+            "$ref": "#/$defs/SpacingRule"
+          },
+          "title": "Large",
+          "type": "object"
+        }
+      },
+      "required": [
+        "a1",
+        "a2",
+        "a3t",
+        "a3c",
+        "a4t",
+        "a4c"
+      ],
+      "title": "FastenerSpacing",
+      "type": "object"
+    },
+    "SpacingRule": {
+      "additionalProperties": false,
+      "description": "A least spacing or end/edge distance of a fastener [mm], at the angle α between the\nforce and the grain: max((A + B |cos α| + C |sin α|) d, sinMm |sin α|, minD d, minMm).",
+      "properties": {
+        "terms": {
+          "description": "[A, B, C] of (A + B |cos α| + C |sin α|) d.",
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Terms",
+          "type": "array"
+        },
+        "sinMm": {
+          "default": 0.0,
+          "description": "A distance [mm] × |sin α| (or 0).",
+          "minimum": 0,
+          "title": "Sinmm",
+          "type": "number"
+        },
+        "minD": {
+          "default": 0.0,
+          "description": "At least this × d.",
+          "minimum": 0,
+          "title": "Mind",
+          "type": "number"
+        },
+        "minMm": {
+          "default": 0.0,
+          "description": "At least this [mm].",
+          "minimum": 0,
+          "title": "Minmm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "terms"
+      ],
+      "title": "SpacingRule",
+      "type": "object"
+    },
+    "TimberBeamStability": {
+      "additionalProperties": false,
+      "description": "CL: le from lu (the generic rule for any load), RB = √(le d / b²) <= rbMax, FbE = fbe\nEmin' / RB², CL = (1 + α)/a - √(((1 + α)/a)² - α/b), α = FbE / Fb*.",
+      "properties": {
+        "shortRatio": {
+          "description": "lu/d below this: le = shortFactor lu.",
+          "exclusiveMinimum": 0,
+          "title": "Shortratio",
+          "type": "number"
+        },
+        "shortFactor": {
+          "exclusiveMinimum": 0,
+          "title": "Shortfactor",
+          "type": "number"
+        },
+        "longRatio": {
+          "description": "lu/d up to this: le = midFactor lu + midDepth d.",
+          "exclusiveMinimum": 0,
+          "title": "Longratio",
+          "type": "number"
+        },
+        "midFactor": {
+          "exclusiveMinimum": 0,
+          "title": "Midfactor",
+          "type": "number"
+        },
+        "midDepth": {
+          "exclusiveMinimum": 0,
+          "title": "Middepth",
+          "type": "number"
+        },
+        "longFactor": {
+          "description": "Above longRatio: le = longFactor lu.",
+          "exclusiveMinimum": 0,
+          "title": "Longfactor",
+          "type": "number"
+        },
+        "rbMax": {
+          "exclusiveMinimum": 0,
+          "title": "Rbmax",
+          "type": "number"
+        },
+        "fbe": {
+          "exclusiveMinimum": 0,
+          "title": "Fbe",
+          "type": "number"
+        },
+        "a": {
+          "exclusiveMinimum": 0,
+          "title": "A",
+          "type": "number"
+        },
+        "b": {
+          "exclusiveMinimum": 0,
+          "title": "B",
+          "type": "number"
+        }
+      },
+      "required": [
+        "shortRatio",
+        "shortFactor",
+        "longRatio",
+        "midFactor",
+        "midDepth",
+        "longFactor",
+        "rbMax",
+        "fbe",
+        "a",
+        "b"
+      ],
+      "title": "TimberBeamStability",
+      "type": "object"
+    },
+    "TimberBearing": {
+      "additionalProperties": false,
+      "properties": {
+        "fullLength": {
+          "description": "Bearings this long or more: K7 = 1 [mm].",
+          "exclusiveMinimum": 0,
+          "title": "Fulllength",
+          "type": "number"
+        },
+        "fromEnd": {
+          "description": "K7 only for bearings this far from the end [mm].",
+          "exclusiveMinimum": 0,
+          "title": "Fromend",
+          "type": "number"
+        },
+        "k7": {
+          "items": {
+            "$ref": "#/$defs/TimberK7"
+          },
+          "minItems": 1,
+          "title": "K7",
+          "type": "array"
+        }
+      },
+      "required": [
+        "fullLength",
+        "fromEnd",
+        "k7"
+      ],
+      "title": "TimberBearing",
+      "type": "object"
+    },
+    "TimberBoltBearing": {
+      "additionalProperties": false,
+      "properties": {
+        "ratio": {
+          "description": "t'/d3.",
+          "exclusiveMinimum": 0,
+          "title": "Ratio",
+          "type": "number"
+        },
+        "parallel": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "λ1 [%].",
+          "title": "Parallel"
+        },
+        "perpendicular": {
+          "description": "λ2 [%].",
+          "exclusiveMinimum": 0,
+          "title": "Perpendicular",
+          "type": "number"
+        }
+      },
+      "required": [
+        "ratio",
+        "perpendicular"
+      ],
+      "title": "TimberBoltBearing",
+      "type": "object"
+    },
+    "TimberBoltSpacing": {
+      "additionalProperties": false,
+      "properties": {
+        "inRow": {
+          "exclusiveMinimum": 0,
+          "title": "Inrow",
+          "type": "number"
+        },
+        "rowsPerpendicularLow": {
+          "exclusiveMinimum": 0,
+          "title": "Rowsperpendicularlow",
+          "type": "number"
+        },
+        "rowsPerpendicularHigh": {
+          "exclusiveMinimum": 0,
+          "title": "Rowsperpendicularhigh",
+          "type": "number"
+        },
+        "ratioLow": {
+          "exclusiveMinimum": 0,
+          "title": "Ratiolow",
+          "type": "number"
+        },
+        "ratioHigh": {
+          "exclusiveMinimum": 0,
+          "title": "Ratiohigh",
+          "type": "number"
+        },
+        "rowsParallel": {
+          "exclusiveMinimum": 0,
+          "title": "Rowsparallel",
+          "type": "number"
+        },
+        "endTensionSoftwood": {
+          "exclusiveMinimum": 0,
+          "title": "Endtensionsoftwood",
+          "type": "number"
+        },
+        "endTensionHardwood": {
+          "exclusiveMinimum": 0,
+          "title": "Endtensionhardwood",
+          "type": "number"
+        },
+        "endCompression": {
+          "exclusiveMinimum": 0,
+          "title": "Endcompression",
+          "type": "number"
+        },
+        "edgeParallel": {
+          "exclusiveMinimum": 0,
+          "title": "Edgeparallel",
+          "type": "number"
+        },
+        "edgePerpendicular": {
+          "exclusiveMinimum": 0,
+          "title": "Edgeperpendicular",
+          "type": "number"
+        }
+      },
+      "required": [
+        "inRow",
+        "rowsPerpendicularLow",
+        "rowsPerpendicularHigh",
+        "ratioLow",
+        "ratioHigh",
+        "rowsParallel",
+        "endTensionSoftwood",
+        "endTensionHardwood",
+        "endCompression",
+        "edgeParallel",
+        "edgePerpendicular"
+      ],
+      "title": "TimberBoltSpacing",
+      "type": "object"
+    },
+    "TimberBolts": {
+      "additionalProperties": false,
+      "properties": {
+        "singleShear": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Singleshear",
+          "type": "number"
+        },
+        "minNode": {
+          "exclusiveMinimum": 0,
+          "title": "Minnode",
+          "type": "integer"
+        },
+        "minLengthening": {
+          "exclusiveMinimum": 0,
+          "title": "Minlengthening",
+          "type": "integer"
+        },
+        "minMain": {
+          "description": "[mm]",
+          "exclusiveMinimum": 0,
+          "title": "Minmain",
+          "type": "number"
+        },
+        "minSide": {
+          "description": "[mm]",
+          "exclusiveMinimum": 0,
+          "title": "Minside",
+          "type": "number"
+        },
+        "sideShare": {
+          "description": "Side members at least this × the main member.",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Sideshare",
+          "type": "number"
+        },
+        "bearing": {
+          "items": {
+            "$ref": "#/$defs/TimberBoltBearing"
+          },
+          "minItems": 1,
+          "title": "Bearing",
+          "type": "array"
+        },
+        "diameterFactor": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "description": "Bolt diameter [mm] -> df.",
+          "title": "Diameterfactor",
+          "type": "object"
+        },
+        "spacing": {
+          "$ref": "#/$defs/TimberBoltSpacing"
+        },
+        "steelSideParallel": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Steel side plates: the permissible load along the grain × this; none: steel side plates not covered.",
+          "title": "Steelsideparallel"
+        },
+        "steelSidePerpendicular": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Steel side plates: the load across the grain × this.",
+          "title": "Steelsideperpendicular"
+        }
+      },
+      "required": [
+        "singleShear",
+        "minNode",
+        "minLengthening",
+        "minMain",
+        "minSide",
+        "sideShare",
+        "bearing",
+        "diameterFactor",
+        "spacing"
+      ],
+      "title": "TimberBolts",
+      "type": "object"
+    },
+    "TimberBoxColumn": {
+      "additionalProperties": false,
+      "properties": {
+        "short": {
+          "description": "S/√(d1² + d2²) below which a box column is short.",
+          "exclusiveMinimum": 0,
+          "title": "Short",
+          "type": "number"
+        },
+        "k9": {
+          "description": "K9 = k9 √(U E/(q fcp)).",
+          "exclusiveMinimum": 0,
+          "title": "K9",
+          "type": "number"
+        },
+        "planks": {
+          "items": {
+            "$ref": "#/$defs/TimberPlank"
+          },
+          "minItems": 1,
+          "title": "Planks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "short",
+        "k9",
+        "planks"
+      ],
+      "title": "TimberBoxColumn",
+      "type": "object"
+    },
+    "TimberColumn": {
+      "additionalProperties": false,
+      "properties": {
+        "short": {
+          "description": "S/d up to which a column is short.",
+          "exclusiveMinimum": 0,
+          "title": "Short",
+          "type": "number"
+        },
+        "k8": {
+          "description": "K8 = k8 √(E/fcp), where long columns start.",
+          "exclusiveMinimum": 0,
+          "title": "K8",
+          "type": "number"
+        },
+        "intermediate": {
+          "description": "fcp [1 - (S/(K8 d))⁴ / intermediate].",
+          "exclusiveMinimum": 0,
+          "title": "Intermediate",
+          "type": "number"
+        },
+        "long": {
+          "description": "Long columns: long · E / (S/d)².",
+          "exclusiveMinimum": 0,
+          "title": "Long",
+          "type": "number"
+        },
+        "maxSlenderness": {
+          "description": "Largest S/d.",
+          "exclusiveMinimum": 0,
+          "title": "Maxslenderness",
+          "type": "number"
+        }
+      },
+      "required": [
+        "short",
+        "k8",
+        "intermediate",
+        "long",
+        "maxSlenderness"
+      ],
+      "title": "TimberColumn",
+      "type": "object"
+    },
+    "TimberColumnStability": {
+      "additionalProperties": false,
+      "description": "CP = (1 + α)/(2c) - √(((1 + α)/(2c))² - α/c), α = FcE / Fc*, FcE = fce Emin' /\n(le/d)²; c by product; le/d at most maxSlenderness.",
+      "properties": {
+        "fce": {
+          "exclusiveMinimum": 0,
+          "title": "Fce",
+          "type": "number"
+        },
+        "c": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "sawn",
+              "glulam"
+            ]
+          },
+          "title": "C",
+          "type": "object"
+        },
+        "maxSlenderness": {
+          "exclusiveMinimum": 0,
+          "title": "Maxslenderness",
+          "type": "number"
+        }
+      },
+      "required": [
+        "fce",
+        "c",
+        "maxSlenderness"
+      ],
+      "title": "TimberColumnStability",
+      "type": "object"
+    },
+    "TimberConnectors": {
+      "additionalProperties": false,
+      "properties": {
+        "ringMinMain": {
+          "exclusiveMinimum": 0,
+          "title": "Ringminmain",
+          "type": "number"
+        },
+        "ringMinSide": {
+          "exclusiveMinimum": 0,
+          "title": "Ringminside",
+          "type": "number"
+        },
+        "ringEdge": {
+          "description": "Loaded edge × the ring diameter.",
+          "exclusiveMinimum": 0,
+          "title": "Ringedge",
+          "type": "number"
+        },
+        "ringEnd": {
+          "description": "End distance × the ring diameter.",
+          "exclusiveMinimum": 0,
+          "title": "Ringend",
+          "type": "number"
+        },
+        "dowelThickness": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Dowelthickness",
+          "type": "array"
+        },
+        "dowelDiameter": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Doweldiameter",
+          "type": "array"
+        },
+        "dowelRatio": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Dowelratio",
+          "type": "array"
+        },
+        "dowelEdge": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Doweledge",
+          "type": "array"
+        },
+        "dowelEndTension": {
+          "exclusiveMinimum": 0,
+          "title": "Dowelendtension",
+          "type": "number"
+        },
+        "dowelEndCompression": {
+          "exclusiveMinimum": 0,
+          "title": "Dowelendcompression",
+          "type": "number"
+        }
+      },
+      "required": [
+        "ringMinMain",
+        "ringMinSide",
+        "ringEdge",
+        "ringEnd",
+        "dowelThickness",
+        "dowelDiameter",
+        "dowelRatio",
+        "dowelEdge",
+        "dowelEndTension",
+        "dowelEndCompression"
+      ],
+      "title": "TimberConnectors",
+      "type": "object"
+    },
+    "TimberDeflection": {
+      "additionalProperties": false,
+      "properties": {
+        "brittle": {
+          "description": "Span / this, supporting brittle finishes.",
+          "exclusiveMinimum": 0,
+          "title": "Brittle",
+          "type": "number"
+        },
+        "span": {
+          "exclusiveMinimum": 0,
+          "title": "Span",
+          "type": "number"
+        },
+        "cantilever": {
+          "exclusiveMinimum": 0,
+          "title": "Cantilever",
+          "type": "number"
+        },
+        "deadLoadFactor": {
+          "description": "Dead load × this for the long term.",
+          "exclusiveMinimum": 0,
+          "title": "Deadloadfactor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "brittle",
+        "span",
+        "cantilever",
+        "deadLoadFactor"
+      ],
+      "title": "TimberDeflection",
+      "type": "object"
+    },
+    "TimberDepthFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "above": {
+          "description": "Depth [mm] above which K3 applies.",
+          "exclusiveMinimum": 0,
+          "title": "Above",
+          "type": "number"
+        },
+        "factor": {
+          "exclusiveMinimum": 0,
+          "title": "Factor",
+          "type": "number"
+        },
+        "a": {
+          "exclusiveMinimum": 0,
+          "title": "A",
+          "type": "number"
+        },
+        "b": {
+          "exclusiveMinimum": 0,
+          "title": "B",
+          "type": "number"
+        }
+      },
+      "required": [
+        "above",
+        "factor",
+        "a",
+        "b"
+      ],
+      "title": "TimberDepthFactor",
+      "type": "object"
+    },
+    "TimberDowelJoints": {
+      "additionalProperties": false,
+      "description": "Batch Y: joints with dowel-type fasteners, per shear plane. The embedment strength\nfh,0,k = a (1 - b d) ρk (bolts, dowels, pre-drilled nails) or a ρk d^c (nails without\npre-drilling), at an angle α to the grain fh,0,k / (k90 sin²α + cos²α) with k90 = e + f d by\nwood kind; the yield moment My,Rk = m fu,k d^n; the yield limit modes of timber-to-timber\nand steel-to-timber joints in single or double shear with the rope effect at most a share\nof the Johansen part; a row of bolts along the grain counts as nef = min(n, n^p (a1 /\n(q d))^r); the slip modulus Kser = ρm^1.5 d^s / u (per shear plane), × steelFactor for steel\nside plates, Ku = ultimateShare Kser.",
+      "properties": {
+        "gammaM": {
+          "description": "γM of connections.",
+          "exclusiveMinimum": 0,
+          "title": "Gammam",
+          "type": "number"
+        },
+        "embedment": {
+          "description": "fh,0,k = a (1 - b d) ρk [MPa, d mm, ρk kg/m³]: [a, b].",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Embedment",
+          "type": "array"
+        },
+        "nailEmbedment": {
+          "description": "Nails without pre-drilling: fh,k = a ρk d^c: [a, c].",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Nailembedment",
+          "type": "array"
+        },
+        "k90": {
+          "additionalProperties": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "description": "k90 = e + f d by wood kind (softwood, lvl, hardwood): [e, f].",
+          "title": "K90",
+          "type": "object"
+        },
+        "yieldMoment": {
+          "description": "My,Rk = m fu,k d^n [N·mm]: [m, n] (bolts, dowels, round nails).",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Yieldmoment",
+          "type": "array"
+        },
+        "modeFactors": {
+          "description": "The coefficients of the mixed modes (one hinge, two hinges): [1.05, 1.15].",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Modefactors",
+          "type": "array"
+        },
+        "ropeShare": {
+          "additionalProperties": {
+            "maximum": 1,
+            "minimum": 0,
+            "type": "number"
+          },
+          "description": "The rope effect at most this share of the Johansen part, by fastener (bolt, dowel, nail, screw).",
+          "title": "Ropeshare",
+          "type": "object"
+        },
+        "groupFactor": {
+          "description": "nef = min(n, n^p (a1 / (q d))^r) of bolts and dowels in a row along the grain: [p, q, r].",
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Groupfactor",
+          "type": "array"
+        },
+        "slip": {
+          "additionalProperties": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "description": "Kser = ρm^1.5 d^s / u [N/mm] by fastener (dowel, bolt, nailPredrilled, nail): [s, u].",
+          "title": "Slip",
+          "type": "object"
+        },
+        "thinPlateShare": {
+          "description": "Thin steel plate in single shear: the embedment mode this fh t1 d.",
+          "exclusiveMinimum": 0,
+          "title": "Thinplateshare",
+          "type": "number"
+        },
+        "steelFactor": {
+          "description": "Kser × this for steel-to-timber joints.",
+          "exclusiveMinimum": 0,
+          "title": "Steelfactor",
+          "type": "number"
+        },
+        "ultimateShare": {
+          "description": "Ku = this Kser (ultimate limit state analysis).",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Ultimateshare",
+          "type": "number"
+        },
+        "spacing": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "$ref": "#/$defs/FastenerSpacing"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Least spacings and end/edge distances by fastener (bolt, dowel, nailPredrilled, nail); None: not covered (not checked).",
+          "title": "Spacing"
+        }
+      },
+      "required": [
+        "gammaM",
+        "embedment",
+        "nailEmbedment",
+        "k90",
+        "yieldMoment",
+        "modeFactors",
+        "ropeShare",
+        "groupFactor",
+        "slip",
+        "thinPlateShare",
+        "steelFactor",
+        "ultimateShare"
+      ],
+      "title": "TimberDowelJoints",
+      "type": "object"
+    },
+    "TimberDowels": {
+      "additionalProperties": false,
+      "description": "Dowel-type fasteners (yield limit equations): dowel bearing strengths Fe = parallel × G\n(D >= ``smallDiameter``), perpendicular × G^perpendicularExponent / √D (D in in.), small\ndowels small × G^smallExponent; Fyb by fastener; the reduction terms Rd; steel side plates\nFe = steelShare × Fu; group action γ; the geometry factor by end distance.",
+      "properties": {
+        "smallDiameter": {
+          "description": "[mm]",
+          "exclusiveMinimum": 0,
+          "title": "Smalldiameter",
+          "type": "number"
+        },
+        "parallel": {
+          "exclusiveMinimum": 0,
+          "title": "Parallel",
+          "type": "number"
+        },
+        "perpendicular": {
+          "exclusiveMinimum": 0,
+          "title": "Perpendicular",
+          "type": "number"
+        },
+        "perpendicularExponent": {
+          "exclusiveMinimum": 0,
+          "title": "Perpendicularexponent",
+          "type": "number"
+        },
+        "small": {
+          "exclusiveMinimum": 0,
+          "title": "Small",
+          "type": "number"
+        },
+        "smallExponent": {
+          "exclusiveMinimum": 0,
+          "title": "Smallexponent",
+          "type": "number"
+        },
+        "boltFyb": {
+          "description": "In the table's units.",
+          "exclusiveMinimum": 0,
+          "title": "Boltfyb",
+          "type": "number"
+        },
+        "nailFyb": {
+          "description": "[[diameter up to (mm), Fyb], ...].",
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Nailfyb",
+          "type": "array"
+        },
+        "rdLarge": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "description": "Rd / Kθ of D >= smallDiameter by mode group: I, II, III (III and IV).",
+          "title": "Rdlarge",
+          "type": "object"
+        },
+        "kTheta": {
+          "description": "Kθ = 1 + this × θ/90°.",
+          "exclusiveMinimum": 0,
+          "title": "Ktheta",
+          "type": "number"
+        },
+        "rdSmall": {
+          "description": "KD of small dowels: [up to (mm), KD there, a] with KD = a D (in.) + 0.5 above.",
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Rdsmall",
+          "type": "array"
+        },
+        "groupGamma": {
+          "description": "Load/slip modulus γ = this × D^1.5 (lb/in, in.).",
+          "exclusiveMinimum": 0,
+          "title": "Groupgamma",
+          "type": "number"
+        },
+        "endFull": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "description": "End distance for CΔ = 1, in diameters: tensionSoftwood, tensionHardwood, compression.",
+          "title": "Endfull",
+          "type": "object"
+        },
+        "endMin": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "description": "End distance for CΔ = 0.5 (the least).",
+          "title": "Endmin",
+          "type": "object"
+        },
+        "spacingFull": {
+          "description": "Spacing in a row for CΔ = 1, in diameters.",
+          "exclusiveMinimum": 0,
+          "title": "Spacingfull",
+          "type": "number"
+        },
+        "spacingMin": {
+          "description": "Least spacing in a row, in diameters.",
+          "exclusiveMinimum": 0,
+          "title": "Spacingmin",
+          "type": "number"
+        },
+        "wetService": {
+          "description": "CM of the lateral values in wet service.",
+          "exclusiveMinimum": 0,
+          "title": "Wetservice",
+          "type": "number"
+        },
+        "steelShare": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Steel side plates: Fe = this × Fu of the steel; none: not covered.",
+          "title": "Steelshare"
+        },
+        "groupGammaSteel": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Steel side plates: load/slip modulus γ = this × D^1.5 (lb/in, in.).",
+          "title": "Groupgammasteel"
+        },
+        "screwFyb": {
+          "anyOf": [
+            {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Wood screws: [[root diameter up to (mm), Fyb], ...]; none: screws not covered.",
+          "title": "Screwfyb"
+        },
+        "screwRootShare": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Wood screws: root diameter = this × D when not given.",
+          "title": "Screwrootshare"
+        },
+        "screwMinPenetration": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Wood screws: least penetration p, in diameters D.",
+          "title": "Screwminpenetration"
+        }
+      },
+      "required": [
+        "smallDiameter",
+        "parallel",
+        "perpendicular",
+        "perpendicularExponent",
+        "small",
+        "smallExponent",
+        "boltFyb",
+        "nailFyb",
+        "rdLarge",
+        "kTheta",
+        "rdSmall",
+        "groupGamma",
+        "endFull",
+        "endMin",
+        "spacingFull",
+        "spacingMin",
+        "wetService"
+      ],
+      "title": "TimberDowels",
+      "type": "object"
+    },
+    "TimberDuration": {
+      "additionalProperties": false,
+      "properties": {
+        "continuous": {
+          "exclusiveMinimum": 0,
+          "title": "Continuous",
+          "type": "number"
+        },
+        "twoMonths": {
+          "exclusiveMinimum": 0,
+          "title": "Twomonths",
+          "type": "number"
+        },
+        "sevenDays": {
+          "exclusiveMinimum": 0,
+          "title": "Sevendays",
+          "type": "number"
+        },
+        "windEarthquake": {
+          "exclusiveMinimum": 0,
+          "title": "Windearthquake",
+          "type": "number"
+        },
+        "impact": {
+          "exclusiveMinimum": 0,
+          "title": "Impact",
+          "type": "number"
+        }
+      },
+      "required": [
+        "continuous",
+        "twoMonths",
+        "sevenDays",
+        "windEarthquake",
+        "impact"
+      ],
+      "title": "TimberDuration",
+      "type": "object"
+    },
+    "TimberFlatUseRow": {
+      "additionalProperties": false,
+      "description": "Cfu of dimension lumber on its wide face up to a width [mm], by thickness.",
+      "properties": {
+        "widthMax": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "[mm]; null: any wider.",
+          "title": "Widthmax"
+        },
+        "factor": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Factor",
+          "type": "array"
+        }
+      },
+      "required": [
+        "widthMax",
+        "factor"
+      ],
+      "title": "TimberFlatUseRow",
+      "type": "object"
+    },
+    "TimberFlexure": {
+      "additionalProperties": false,
+      "properties": {
+        "minWidth": {
+          "description": "[mm]",
+          "exclusiveMinimum": 0,
+          "title": "Minwidth",
+          "type": "number"
+        },
+        "widthSpanRatio": {
+          "description": "Width at least span / this.",
+          "exclusiveMinimum": 0,
+          "title": "Widthspanratio",
+          "type": "number"
+        },
+        "depthWidthRatio": {
+          "description": "Deeper than this × width: restrain.",
+          "exclusiveMinimum": 0,
+          "title": "Depthwidthratio",
+          "type": "number"
+        },
+        "spanWidthRatio": {
+          "description": "Longer than this × width: restrain.",
+          "exclusiveMinimum": 0,
+          "title": "Spanwidthratio",
+          "type": "number"
+        },
+        "restraintWidthRatio": {
+          "description": "Restraints at most this × width apart.",
+          "exclusiveMinimum": 0,
+          "title": "Restraintwidthratio",
+          "type": "number"
+        },
+        "notchDepthShare": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Notchdepthshare",
+          "type": "number"
+        },
+        "notchSpanShare": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Notchspanshare",
+          "type": "number"
+        },
+        "notchSectionShare": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Notchsectionshare",
+          "type": "number"
+        },
+        "minBearing": {
+          "description": "[mm]",
+          "exclusiveMinimum": 0,
+          "title": "Minbearing",
+          "type": "number"
+        }
+      },
+      "required": [
+        "minWidth",
+        "widthSpanRatio",
+        "depthWidthRatio",
+        "spanWidthRatio",
+        "restraintWidthRatio",
+        "notchDepthShare",
+        "notchSpanShare",
+        "notchSectionShare",
+        "minBearing"
+      ],
+      "title": "TimberFlexure",
+      "type": "object"
+    },
+    "TimberFormFactors": {
+      "additionalProperties": false,
+      "properties": {
+        "boxBase": {
+          "description": "K4 = boxBase + boxFactor y (K3/factor - 1).",
+          "exclusiveMinimum": 0,
+          "title": "Boxbase",
+          "type": "number"
+        },
+        "boxFactor": {
+          "exclusiveMinimum": 0,
+          "title": "Boxfactor",
+          "type": "number"
+        },
+        "circle": {
+          "description": "K5 of solid circular sections.",
+          "exclusiveMinimum": 0,
+          "title": "Circle",
+          "type": "number"
+        },
+        "squareDiagonal": {
+          "description": "K6 of squares loaded on the diagonal.",
+          "exclusiveMinimum": 0,
+          "title": "Squarediagonal",
+          "type": "number"
+        }
+      },
+      "required": [
+        "boxBase",
+        "boxFactor",
+        "circle",
+        "squareDiagonal"
+      ],
+      "title": "TimberFormFactors",
+      "type": "object"
+    },
+    "TimberGroup": {
+      "additionalProperties": false,
+      "description": "Permissible stresses of a strength group [MPa], by location of use where they differ.",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "E": {
+          "description": "Modulus of elasticity [MPa].",
+          "exclusiveMinimum": 0,
+          "title": "E",
+          "type": "number"
+        },
+        "bending": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "inside",
+              "outside",
+              "wet"
+            ]
+          },
+          "title": "Bending",
+          "type": "object"
+        },
+        "tension": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "inside",
+              "outside",
+              "wet"
+            ]
+          },
+          "title": "Tension",
+          "type": "object"
+        },
+        "shearHorizontal": {
+          "exclusiveMinimum": 0,
+          "title": "Shearhorizontal",
+          "type": "number"
+        },
+        "shearAlong": {
+          "exclusiveMinimum": 0,
+          "title": "Shearalong",
+          "type": "number"
+        },
+        "compressionParallel": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "inside",
+              "outside",
+              "wet"
+            ]
+          },
+          "title": "Compressionparallel",
+          "type": "object"
+        },
+        "compressionPerpendicular": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "inside",
+              "outside",
+              "wet"
+            ]
+          },
+          "title": "Compressionperpendicular",
+          "type": "object"
+        }
+      },
+      "required": [
+        "label",
+        "E",
+        "bending",
+        "tension",
+        "shearHorizontal",
+        "shearAlong",
+        "compressionParallel",
+        "compressionPerpendicular"
+      ],
+      "title": "TimberGroup",
+      "type": "object"
+    },
+    "TimberK7": {
+      "additionalProperties": false,
+      "properties": {
+        "length": {
+          "description": "Bearing length [mm].",
+          "exclusiveMinimum": 0,
+          "title": "Length",
+          "type": "number"
+        },
+        "factor": {
+          "exclusiveMinimum": 0,
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "length",
+        "factor"
+      ],
+      "title": "TimberK7",
+      "type": "object"
+    },
+    "TimberLimitState": {
+      "additionalProperties": false,
+      "description": "Alpha 9 C6, ``timber.method = \"partialFactors\"``: limit state design of timber members\nby the strength classes, kmod by service class and load duration, γM, kdef and the member\nchecks (bending, shear, axial, combined, buckling, lateral-torsional stability).",
+      "properties": {
+        "classes": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TimberStrengthClass"
+          },
+          "minProperties": 1,
+          "title": "Classes",
+          "type": "object"
+        },
+        "gammaM": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "description": "γM by kind (solid, glulam).",
+          "title": "Gammam",
+          "type": "object"
+        },
+        "kmod": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "description": "kmod by kind -> service class (1, 2, 3) and load duration -> value: keys '<service class>.<duration>'.",
+          "title": "Kmod",
+          "type": "object"
+        },
+        "kdef": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "description": "kdef by kind -> service class.",
+          "title": "Kdef",
+          "type": "object"
+        },
+        "durations": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Analysis case code -> load-duration class (permanent, long, medium, short, instantaneous); a case not listed: permanent (the conservative class).",
+          "title": "Durations",
+          "type": "object"
+        },
+        "durationOrder": {
+          "description": "Load-duration classes from the longest to the shortest.",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Durationorder",
+          "type": "array"
+        },
+        "defaultClass": {
+          "description": "Strength class when the material names none.",
+          "title": "Defaultclass",
+          "type": "string"
+        },
+        "defaultServiceClass": {
+          "default": "1",
+          "enum": [
+            "1",
+            "2",
+            "3"
+          ],
+          "title": "Defaultserviceclass",
+          "type": "string"
+        },
+        "kcr": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "maximum": 1,
+            "type": "number"
+          },
+          "description": "kcr of the shear width by kind.",
+          "title": "Kcr",
+          "type": "object"
+        },
+        "depthFactor": {
+          "additionalProperties": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "description": "kh = min((reference / h)^exponent, max) by kind: [reference, exponent, max].",
+          "title": "Depthfactor",
+          "type": "object"
+        },
+        "km": {
+          "description": "km of rectangular sections (biaxial bending).",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Km",
+          "type": "number"
+        },
+        "betaC": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "maximum": 1,
+            "type": "number"
+          },
+          "description": "βc of the straightness by kind.",
+          "title": "Betac",
+          "type": "object"
+        },
+        "relativeSlenderness": {
+          "description": "λrel,m <= this: kcrit = 1 ...",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Relativeslenderness",
+          "type": "number"
+        },
+        "lateralTorsional": {
+          "description": "kcrit = a - b λrel,m up to c, then 1 / λrel,m².",
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Lateraltorsional",
+          "type": "array"
+        },
+        "columnPlateau": {
+          "description": "λrel <= this: no buckling reduction.",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Columnplateau",
+          "type": "number"
+        },
+        "criticalBending": {
+          "description": "σm,crit = this b² E0,05 / (h lef) (rectangular softwood).",
+          "exclusiveMinimum": 0,
+          "title": "Criticalbending",
+          "type": "number"
+        },
+        "joints": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimberDowelJoints"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Batch Y: dowel-type fasteners (bolts, dowels, nails, screws) by the yield limit (Johansen) equations, the effective number in a row and the slip moduli."
+        },
+        "serviceability": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimberServiceability"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Batch Y: the instantaneous and final deflections with kdef and the vibration of residential floors."
+        },
+        "screws": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimberLimitStateScrews"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Screwed joints (timber or steel side plates): the screw-only values, with the joints group; None: not covered."
+        },
+        "clauses": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Clauses",
+          "type": "object"
+        }
+      },
+      "required": [
+        "classes",
+        "gammaM",
+        "kmod",
+        "kdef",
+        "durations",
+        "durationOrder",
+        "defaultClass",
+        "kcr",
+        "depthFactor",
+        "km",
+        "betaC",
+        "relativeSlenderness",
+        "lateralTorsional",
+        "columnPlateau",
+        "criticalBending"
+      ],
+      "title": "TimberLimitState",
+      "type": "object"
+    },
+    "TimberLimitStateScrews": {
+      "additionalProperties": false,
+      "description": "Screws in single shear through a timber or steel side plate by the limit state method\n(EN 1995-1-1 8.7 type): the screw-only values. The embedment strength, the yield moment,\nthe yield modes, the rope share and γM are the joints group's (:class:`TimberDowelJoints`,\nfastener ``screw``); here the effective diameter, the withdrawal resistance, the effective\nnumber in a row and the spacings.",
+      "properties": {
+        "smallDiameter": {
+          "description": "Screws up to this effective diameter [mm] follow the nail rules, larger the bolt rules.",
+          "exclusiveMinimum": 0,
+          "title": "Smalldiameter",
+          "type": "number"
+        },
+        "effectiveDiameter": {
+          "description": "def = this × the root diameter d1.",
+          "exclusiveMinimum": 0,
+          "title": "Effectivediameter",
+          "type": "number"
+        },
+        "rootShare": {
+          "description": "d1 = this × d when the joint gives no root diameter.",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Rootshare",
+          "type": "number"
+        },
+        "screwFu": {
+          "description": "fu,k of the screw wire [MPa] when the joint gives none.",
+          "exclusiveMinimum": 0,
+          "title": "Screwfu",
+          "type": "number"
+        },
+        "withdrawal": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "fax,k = coefficient d^diameterExp lef^lengthExp ρk^densityExp; kd = min(d / kdDiameter, 1); Fax,Rk = kd fax,k d lef / (cosFactor cos²α + sin²α); lef >= minLength d.",
+          "title": "Withdrawal",
+          "type": "object"
+        },
+        "nefSmall": {
+          "description": "Nail rules, not pre-drilled: kef by a1 / d ([[a1/d, kef], ...] ascending, interpolated), n_ef = n^kef.",
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Nefsmall",
+          "type": "array"
+        },
+        "nefAxial": {
+          "description": "Axially loaded screws: n_ef = n^this.",
+          "exclusiveMinimum": 0,
+          "title": "Nefaxial",
+          "type": "number"
+        },
+        "steelSpacing": {
+          "description": "Steel-to-timber, nail rules: a1 and a2 times this.",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Steelspacing",
+          "type": "number"
+        },
+        "spacing": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "object"
+          },
+          "description": "Least spacings by table (smallUnder5, small, smallPredrilledUnder5, smallPredrilled, bolt) -> a1, a2, a3t, a3c, a4t, a4c -> [c0, c|cos α|, c|sin α|, least mm]: (c0 + ...) d, at least the mm.",
+          "title": "Spacing",
+          "type": "object"
+        }
+      },
+      "required": [
+        "smallDiameter",
+        "effectiveDiameter",
+        "rootShare",
+        "screwFu",
+        "withdrawal",
+        "nefSmall",
+        "nefAxial",
+        "steelSpacing",
+        "spacing"
+      ],
+      "title": "TimberLimitStateScrews",
+      "type": "object"
+    },
+    "TimberLowDurability": {
+      "additionalProperties": false,
+      "properties": {
+        "factor": {
+          "exclusiveMinimum": 0,
+          "title": "Factor",
+          "type": "number"
+        },
+        "classes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Classes",
+          "type": "array"
+        },
+        "locations": {
+          "items": {
+            "enum": [
+              "inside",
+              "outside",
+              "wet"
+            ],
+            "type": "string"
+          },
+          "title": "Locations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "factor",
+        "classes",
+        "locations"
+      ],
+      "title": "TimberLowDurability",
+      "type": "object"
+    },
+    "TimberLrfd": {
+      "additionalProperties": false,
+      "description": "The LRFD format: KF and φ by value; connections KF, φz; the time effect factor λ.",
+      "properties": {
+        "KF": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "Fb",
+              "Ft",
+              "Fv",
+              "Fcp",
+              "Fc",
+              "E",
+              "Emin"
+            ]
+          },
+          "title": "Kf",
+          "type": "object"
+        },
+        "phi": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "Fb",
+              "Ft",
+              "Fv",
+              "Fcp",
+              "Fc",
+              "E",
+              "Emin"
+            ]
+          },
+          "title": "Phi",
+          "type": "object"
+        },
+        "connectionKF": {
+          "exclusiveMinimum": 0,
+          "title": "Connectionkf",
+          "type": "number"
+        },
+        "connectionPhi": {
+          "exclusiveMinimum": 0,
+          "title": "Connectionphi",
+          "type": "number"
+        },
+        "timeEffect": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "description": "λ: ``dead`` (dead load alone), ``roof`` (roof live, snow, rain governing), ``lateral`` (wind or earthquake), and per live load duration (continuous, twoMonths, sevenDays, impact) when the live load governs.",
+          "title": "Timeeffect",
+          "type": "object"
+        }
+      },
+      "required": [
+        "KF",
+        "phi",
+        "connectionKF",
+        "connectionPhi",
+        "timeEffect"
+      ],
+      "title": "TimberLrfd",
+      "type": "object"
+    },
+    "TimberNailSize": {
+      "additionalProperties": false,
+      "properties": {
+        "diameter": {
+          "description": "[mm]",
+          "exclusiveMinimum": 0,
+          "title": "Diameter",
+          "type": "number"
+        },
+        "lengths": {
+          "description": "[mm]",
+          "items": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "title": "Lengths",
+          "type": "array"
+        },
+        "strengths": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TimberNailStrength"
+          },
+          "description": "Species id -> strengths.",
+          "title": "Strengths",
+          "type": "object"
+        }
+      },
+      "required": [
+        "diameter",
+        "lengths",
+        "strengths"
+      ],
+      "title": "TimberNailSize",
+      "type": "object"
+    },
+    "TimberNailSpacing": {
+      "additionalProperties": false,
+      "properties": {
+        "endTension": {
+          "exclusiveMinimum": 0,
+          "title": "Endtension",
+          "type": "number"
+        },
+        "endCompression": {
+          "exclusiveMinimum": 0,
+          "title": "Endcompression",
+          "type": "number"
+        },
+        "alongTension": {
+          "exclusiveMinimum": 0,
+          "title": "Alongtension",
+          "type": "number"
+        },
+        "alongCompression": {
+          "exclusiveMinimum": 0,
+          "title": "Alongcompression",
+          "type": "number"
+        },
+        "edge": {
+          "exclusiveMinimum": 0,
+          "title": "Edge",
+          "type": "number"
+        },
+        "rows": {
+          "exclusiveMinimum": 0,
+          "title": "Rows",
+          "type": "number"
+        }
+      },
+      "required": [
+        "endTension",
+        "endCompression",
+        "alongTension",
+        "alongCompression",
+        "edge",
+        "rows"
+      ],
+      "title": "TimberNailSpacing",
+      "type": "object"
+    },
+    "TimberNailStrength": {
+      "additionalProperties": false,
+      "properties": {
+        "lengthening": {
+          "description": "Permanent, lengthening joints [N].",
+          "exclusiveMinimum": 0,
+          "title": "Lengthening",
+          "type": "number"
+        },
+        "node": {
+          "description": "Permanent, node joints [N].",
+          "exclusiveMinimum": 0,
+          "title": "Node",
+          "type": "number"
+        },
+        "temporary": {
+          "description": "Temporary structures [N].",
+          "exclusiveMinimum": 0,
+          "title": "Temporary",
+          "type": "number"
+        }
+      },
+      "required": [
+        "lengthening",
+        "node",
+        "temporary"
+      ],
+      "title": "TimberNailStrength",
+      "type": "object"
+    },
+    "TimberNails": {
+      "additionalProperties": false,
+      "properties": {
+        "minThickness": {
+          "description": "Main members, mono-chord [mm].",
+          "exclusiveMinimum": 0,
+          "title": "Minthickness",
+          "type": "number"
+        },
+        "diameterMin": {
+          "description": "Diameter at least the least thickness / this.",
+          "exclusiveMinimum": 0,
+          "title": "Diametermin",
+          "type": "number"
+        },
+        "diameterMax": {
+          "description": "Diameter at most the least thickness / this.",
+          "exclusiveMinimum": 0,
+          "title": "Diametermax",
+          "type": "number"
+        },
+        "penetration": {
+          "description": "Lap joints: × the thinner member.",
+          "exclusiveMinimum": 0,
+          "title": "Penetration",
+          "type": "number"
+        },
+        "minNode": {
+          "exclusiveMinimum": 0,
+          "title": "Minnode",
+          "type": "integer"
+        },
+        "minLengthening": {
+          "exclusiveMinimum": 0,
+          "title": "Minlengthening",
+          "type": "integer"
+        },
+        "clenched": {
+          "exclusiveMinimum": 0,
+          "title": "Clenched",
+          "type": "number"
+        },
+        "spacing": {
+          "$ref": "#/$defs/TimberNailSpacing"
+        },
+        "sizes": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TimberNailSize"
+          },
+          "minProperties": 1,
+          "title": "Sizes",
+          "type": "object"
+        }
+      },
+      "required": [
+        "minThickness",
+        "diameterMin",
+        "diameterMax",
+        "penetration",
+        "minNode",
+        "minLengthening",
+        "clenched",
+        "spacing",
+        "sizes"
+      ],
+      "title": "TimberNails",
+      "type": "object"
+    },
+    "TimberNearSupport": {
+      "additionalProperties": false,
+      "properties": {
+        "distance": {
+          "description": "Load to the support, in beam depths.",
+          "exclusiveMinimum": 0,
+          "title": "Distance",
+          "type": "number"
+        },
+        "reduction": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Reduction",
+          "type": "number"
+        }
+      },
+      "required": [
+        "distance",
+        "reduction"
+      ],
+      "title": "TimberNearSupport",
+      "type": "object"
+    },
+    "TimberPlank": {
+      "additionalProperties": false,
+      "properties": {
+        "t": {
+          "description": "Plank thickness [mm].",
+          "exclusiveMinimum": 0,
+          "title": "T",
+          "type": "number"
+        },
+        "U": {
+          "exclusiveMinimum": 0,
+          "title": "U",
+          "type": "number"
+        },
+        "q": {
+          "exclusiveMinimum": 0,
+          "title": "Q",
+          "type": "number"
+        }
+      },
+      "required": [
+        "t",
+        "U",
+        "q"
+      ],
+      "title": "TimberPlank",
+      "type": "object"
+    },
+    "TimberReference": {
+      "additionalProperties": false,
+      "description": "Reference design values and their adjustment factors (the ``referenceDesign`` method).",
+      "properties": {
+        "units": {
+          "description": "The unit of the stresses below, e.g. psi.",
+          "title": "Units",
+          "type": "string"
+        },
+        "toMPa": {
+          "description": "× this gives MPa.",
+          "exclusiveMinimum": 0,
+          "title": "Tompa",
+          "type": "number"
+        },
+        "format": {
+          "default": "ASD",
+          "description": "ASD (allowable stress combinations, CD) or LRFD (strength combinations, KF, φ, λ).",
+          "enum": [
+            "ASD",
+            "LRFD"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "defaultSpecies": {
+          "title": "Defaultspecies",
+          "type": "string"
+        },
+        "defaultGrade": {
+          "title": "Defaultgrade",
+          "type": "string"
+        },
+        "species": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TimberReferenceSpecies"
+          },
+          "minProperties": 1,
+          "title": "Species",
+          "type": "object"
+        },
+        "sizeClasses": {
+          "$ref": "#/$defs/TimberSizeClasses"
+        },
+        "sizeFactors": {
+          "additionalProperties": {
+            "items": {
+              "$ref": "#/$defs/TimberSizeFactorRow"
+            },
+            "type": "array"
+          },
+          "description": "CF of dimension lumber by grade group: ``default`` and the groups of ``sizeFactorGroups``.",
+          "title": "Sizefactors",
+          "type": "object"
+        },
+        "sizeFactorGroups": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Grade -> its CF group (else ``default``).",
+          "title": "Sizefactorgroups",
+          "type": "object"
+        },
+        "flatUse": {
+          "items": {
+            "$ref": "#/$defs/TimberFlatUseRow"
+          },
+          "title": "Flatuse",
+          "type": "array"
+        },
+        "volume": {
+          "$ref": "#/$defs/TimberVolumeFactor"
+        },
+        "wetService": {
+          "additionalProperties": {
+            "$ref": "#/$defs/TimberWetService"
+          },
+          "propertyNames": {
+            "enum": [
+              "dimension",
+              "beamsStringers",
+              "postsTimbers",
+              "glulam"
+            ]
+          },
+          "title": "Wetservice",
+          "type": "object"
+        },
+        "temperature": {
+          "items": {
+            "$ref": "#/$defs/TimberTemperatureRow"
+          },
+          "minItems": 1,
+          "title": "Temperature",
+          "type": "array"
+        },
+        "incising": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "Fb",
+              "Ft",
+              "Fv",
+              "Fcp",
+              "Fc",
+              "E",
+              "Emin"
+            ]
+          },
+          "title": "Incising",
+          "type": "object"
+        },
+        "repetitive": {
+          "exclusiveMinimum": 0,
+          "title": "Repetitive",
+          "type": "number"
+        },
+        "duration": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "description": "CD by load case (the longest prefix of the case's name): a number, or ``live`` (the material's live load duration, ``liveDuration``).",
+          "title": "Duration",
+          "type": "object"
+        },
+        "liveDuration": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "description": "CD of the live load by the material's live load duration.",
+          "title": "Liveduration",
+          "type": "object"
+        },
+        "lrfd": {
+          "$ref": "#/$defs/TimberLrfd"
+        },
+        "beamStability": {
+          "$ref": "#/$defs/TimberBeamStability"
+        },
+        "columnStability": {
+          "$ref": "#/$defs/TimberColumnStability"
+        },
+        "bearingArea": {
+          "description": "Cb = (lb + a) / lb for bearings shorter than b [mm]: [a, b].",
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Bearingarea",
+          "type": "array"
+        },
+        "dowels": {
+          "$ref": "#/$defs/TimberDowels"
+        }
+      },
+      "required": [
+        "units",
+        "toMPa",
+        "defaultSpecies",
+        "defaultGrade",
+        "species",
+        "sizeClasses",
+        "sizeFactors",
+        "flatUse",
+        "volume",
+        "wetService",
+        "temperature",
+        "incising",
+        "repetitive",
+        "duration",
+        "liveDuration",
+        "lrfd",
+        "beamStability",
+        "columnStability",
+        "bearingArea",
+        "dowels"
+      ],
+      "title": "TimberReference",
+      "type": "object"
+    },
+    "TimberReferenceSpecies": {
+      "additionalProperties": false,
+      "description": "A species combination (sawn lumber) or a glued laminated timber stress class.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "product": {
+          "default": "sawn",
+          "enum": [
+            "sawn",
+            "glulam"
+          ],
+          "title": "Product",
+          "type": "string"
+        },
+        "G": {
+          "description": "Specific gravity (connections).",
+          "exclusiveMinimum": 0,
+          "title": "G",
+          "type": "number"
+        },
+        "grades": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "$ref": "#/$defs/TimberReferenceValues"
+            },
+            "propertyNames": {
+              "enum": [
+                "dimension",
+                "beamsStringers",
+                "postsTimbers",
+                "glulam"
+              ]
+            },
+            "type": "object"
+          },
+          "minProperties": 1,
+          "title": "Grades",
+          "type": "object"
+        },
+        "source": {
+          "default": "",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "G",
+        "grades"
+      ],
+      "title": "TimberReferenceSpecies",
+      "type": "object"
+    },
+    "TimberReferenceValues": {
+      "additionalProperties": false,
+      "description": "Reference design values of one grade and size class, in the table's ``units``: Fb\nbending (glulam: tension zone stressed in tension), Ft tension and Fc compression parallel\nto the grain, Fv shear, Fcp compression perpendicular to the grain, E and Emin.",
+      "properties": {
+        "Fb": {
+          "exclusiveMinimum": 0,
+          "title": "Fb",
+          "type": "number"
+        },
+        "Ft": {
+          "exclusiveMinimum": 0,
+          "title": "Ft",
+          "type": "number"
+        },
+        "Fv": {
+          "exclusiveMinimum": 0,
+          "title": "Fv",
+          "type": "number"
+        },
+        "Fcp": {
+          "exclusiveMinimum": 0,
+          "title": "Fcp",
+          "type": "number"
+        },
+        "Fc": {
+          "exclusiveMinimum": 0,
+          "title": "Fc",
+          "type": "number"
+        },
+        "E": {
+          "exclusiveMinimum": 0,
+          "title": "E",
+          "type": "number"
+        },
+        "Emin": {
+          "exclusiveMinimum": 0,
+          "title": "Emin",
+          "type": "number"
+        },
+        "FbNegative": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Glulam: Fb with the compression zone stressed in tension.",
+          "title": "Fbnegative"
+        },
+        "Fby": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Bending about the weak axis.",
+          "title": "Fby"
+        }
+      },
+      "required": [
+        "Fb",
+        "Ft",
+        "Fv",
+        "Fcp",
+        "Fc",
+        "E",
+        "Emin"
+      ],
+      "title": "TimberReferenceValues",
+      "type": "object"
+    },
+    "TimberScrews": {
+      "additionalProperties": false,
+      "description": "Wood screws and steel side plates under the permissible stress method: the yield limit\nequations of dowel-type fasteners (``dowels``), the timber's specific gravity from its\ndensity, and the screws' spacing in diameters.",
+      "properties": {
+        "dowels": {
+          "$ref": "#/$defs/TimberDowels"
+        },
+        "units": {
+          "description": "Unit of the dowels' stresses, e.g. psi.",
+          "title": "Units",
+          "type": "string"
+        },
+        "toMPa": {
+          "description": "× this gives MPa.",
+          "exclusiveMinimum": 0,
+          "title": "Tompa",
+          "type": "number"
+        },
+        "specificGravityPerDensity": {
+          "description": "G = this × the species' density [kg/m³].",
+          "exclusiveMinimum": 0,
+          "title": "Specificgravityperdensity",
+          "type": "number"
+        },
+        "groupDensity": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "description": "Density [kg/m³] by strength group, for a member without a species.",
+          "title": "Groupdensity",
+          "type": "object"
+        },
+        "endTension": {
+          "description": "End distance, member in tension, × D.",
+          "exclusiveMinimum": 0,
+          "title": "Endtension",
+          "type": "number"
+        },
+        "endCompression": {
+          "description": "End distance, member in compression, × D.",
+          "exclusiveMinimum": 0,
+          "title": "Endcompression",
+          "type": "number"
+        },
+        "spacing": {
+          "description": "Spacing along the grain × D.",
+          "exclusiveMinimum": 0,
+          "title": "Spacing",
+          "type": "number"
+        },
+        "edge": {
+          "description": "Edge distance × D.",
+          "exclusiveMinimum": 0,
+          "title": "Edge",
+          "type": "number"
+        },
+        "rows": {
+          "description": "Between rows across the grain × D.",
+          "exclusiveMinimum": 0,
+          "title": "Rows",
+          "type": "number"
+        }
+      },
+      "required": [
+        "dowels",
+        "units",
+        "toMPa",
+        "specificGravityPerDensity",
+        "groupDensity",
+        "endTension",
+        "endCompression",
+        "spacing",
+        "edge",
+        "rows"
+      ],
+      "title": "TimberScrews",
+      "type": "object"
+    },
+    "TimberServiceability": {
+      "additionalProperties": false,
+      "description": "Batch Y: deflections and floor vibration of timber members. w_fin = w_inst,G (1 + kdef) +\nw_inst,Q1 (1 + ψ2 kdef) against L / the limits; residential floors: f1 = π / (2 l²)\n√((EI)l / m) above ``frequencyMin``, the point load deflection w/F <= a and the unit impulse\nvelocity v = 4 (0.4 + 0.6 n40) / (m b l + 200) <= b^(f1 ζ - 1), n40 = (((40 / f1)² - 1)\n(b / l)^4 (EI)l / (EI)b)^0.25.",
+      "properties": {
+        "instantaneous": {
+          "description": "w_inst <= L / this (variable action).",
+          "exclusiveMinimum": 0,
+          "title": "Instantaneous",
+          "type": "number"
+        },
+        "netFinal": {
+          "description": "w_net,fin <= L / this.",
+          "exclusiveMinimum": 0,
+          "title": "Netfinal",
+          "type": "number"
+        },
+        "final": {
+          "description": "w_fin <= L / this.",
+          "exclusiveMinimum": 0,
+          "title": "Final",
+          "type": "number"
+        },
+        "frequencyMin": {
+          "description": "Floors below this f1 [Hz] need a special study.",
+          "exclusiveMinimum": 0,
+          "title": "Frequencymin",
+          "type": "number"
+        },
+        "pointDeflection": {
+          "description": "a: w under 1 kN <= this [mm/kN].",
+          "exclusiveMinimum": 0,
+          "title": "Pointdeflection",
+          "type": "number"
+        },
+        "impulseBase": {
+          "description": "b of the impulse velocity limit (paired with a).",
+          "exclusiveMinimum": 0,
+          "title": "Impulsebase",
+          "type": "number"
+        },
+        "damping": {
+          "description": "Modal damping ratio ζ.",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Damping",
+          "type": "number"
+        }
+      },
+      "required": [
+        "instantaneous",
+        "netFinal",
+        "final",
+        "frequencyMin",
+        "pointDeflection",
+        "impulseBase",
+        "damping"
+      ],
+      "title": "TimberServiceability",
+      "type": "object"
+    },
+    "TimberSizeClasses": {
+      "additionalProperties": false,
+      "description": "How a sawn section's size class is found [mm]: thickness up to ``dimensionMax`` is\ndimension lumber; thicker, beams and stringers when the depth exceeds the thickness by more\nthan ``beamsExcess``, else posts and timbers.",
+      "properties": {
+        "dimensionMax": {
+          "exclusiveMinimum": 0,
+          "title": "Dimensionmax",
+          "type": "number"
+        },
+        "beamsExcess": {
+          "exclusiveMinimum": 0,
+          "title": "Beamsexcess",
+          "type": "number"
+        },
+        "thinMax": {
+          "description": "Dimension lumber up to this thick: the first CF of Fb.",
+          "exclusiveMinimum": 0,
+          "title": "Thinmax",
+          "type": "number"
+        },
+        "timberDepth": {
+          "description": "Timbers deeper than this: CF = (this/d)^(1/x).",
+          "exclusiveMinimum": 0,
+          "title": "Timberdepth",
+          "type": "number"
+        },
+        "timberExponent": {
+          "description": "x of the timbers' CF.",
+          "exclusiveMinimum": 0,
+          "title": "Timberexponent",
+          "type": "number"
+        }
+      },
+      "required": [
+        "dimensionMax",
+        "beamsExcess",
+        "thinMax",
+        "timberDepth",
+        "timberExponent"
+      ],
+      "title": "TimberSizeClasses",
+      "type": "object"
+    },
+    "TimberSizeFactorRow": {
+      "additionalProperties": false,
+      "description": "CF of dimension lumber up to a depth (wide face) [mm]: Fb by thickness (up to\n``thinMax``, above), Ft, Fc.",
+      "properties": {
+        "depthMax": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "[mm]; null: any deeper.",
+          "title": "Depthmax"
+        },
+        "Fb": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Fb",
+          "type": "array"
+        },
+        "Ft": {
+          "exclusiveMinimum": 0,
+          "title": "Ft",
+          "type": "number"
+        },
+        "Fc": {
+          "exclusiveMinimum": 0,
+          "title": "Fc",
+          "type": "number"
+        }
+      },
+      "required": [
+        "depthMax",
+        "Fb",
+        "Ft",
+        "Fc"
+      ],
+      "title": "TimberSizeFactorRow",
+      "type": "object"
+    },
+    "TimberSlope": {
+      "additionalProperties": false,
+      "properties": {
+        "slope": {
+          "description": "Slope of grain 1 in `slope`.",
+          "exclusiveMinimum": 0,
+          "title": "Slope",
+          "type": "number"
+        },
+        "beams": {
+          "description": "K1 of beams, joists and ties.",
+          "exclusiveMinimum": 0,
+          "title": "Beams",
+          "type": "number"
+        },
+        "columns": {
+          "description": "K1 of posts and columns.",
+          "exclusiveMinimum": 0,
+          "title": "Columns",
+          "type": "number"
+        }
+      },
+      "required": [
+        "slope",
+        "beams",
+        "columns"
+      ],
+      "title": "TimberSlope",
+      "type": "object"
+    },
+    "TimberSpacedColumn": {
+      "additionalProperties": false,
+      "properties": {
+        "restraint": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "description": "End-connector position -> factor.",
+          "title": "Restraint",
+          "type": "object"
+        },
+        "k10": {
+          "description": "K10 = k10 √(factor E/fcp).",
+          "exclusiveMinimum": 0,
+          "title": "K10",
+          "type": "number"
+        },
+        "maxSlenderness": {
+          "description": "Largest S/d of each member.",
+          "exclusiveMinimum": 0,
+          "title": "Maxslenderness",
+          "type": "number"
+        }
+      },
+      "required": [
+        "restraint",
+        "k10",
+        "maxSlenderness"
+      ],
+      "title": "TimberSpacedColumn",
+      "type": "object"
+    },
+    "TimberSpecies": {
+      "additionalProperties": false,
+      "description": "A species of the code's table: its characters and, where the table gives them, its own\npermissible stresses [MPa] (else the member is designed with its strength group).",
+      "properties": {
+        "botanical": {
+          "title": "Botanical",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Trade name.",
+          "title": "Name"
+        },
+        "density": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "At 12% moisture [kg/m³].",
+          "title": "Density"
+        },
+        "durability": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Durability class (I, II, III).",
+          "title": "Durability"
+        },
+        "treatability": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Treatability"
+        },
+        "seasoning": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seasoning"
+        },
+        "E": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "[MPa]",
+          "title": "E"
+        },
+        "bending": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "propertyNames": {
+                "enum": [
+                  "inside",
+                  "outside",
+                  "wet"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bending"
+        },
+        "shearHorizontal": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shearhorizontal"
+        },
+        "shearAlong": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shearalong"
+        },
+        "compressionParallel": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "propertyNames": {
+                "enum": [
+                  "inside",
+                  "outside",
+                  "wet"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compressionparallel"
+        },
+        "compressionPerpendicular": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              "propertyNames": {
+                "enum": [
+                  "inside",
+                  "outside",
+                  "wet"
+                ]
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Compressionperpendicular"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        }
+      },
+      "required": [
+        "botanical"
+      ],
+      "title": "TimberSpecies",
+      "type": "object"
+    },
+    "TimberStrengthClass": {
+      "additionalProperties": false,
+      "description": "Characteristic values of a strength class [MPa; E and G in GPa; kg/m³].",
+      "properties": {
+        "fmk": {
+          "exclusiveMinimum": 0,
+          "title": "Fmk",
+          "type": "number"
+        },
+        "ft0k": {
+          "exclusiveMinimum": 0,
+          "title": "Ft0K",
+          "type": "number"
+        },
+        "ft90k": {
+          "exclusiveMinimum": 0,
+          "title": "Ft90K",
+          "type": "number"
+        },
+        "fc0k": {
+          "exclusiveMinimum": 0,
+          "title": "Fc0K",
+          "type": "number"
+        },
+        "fc90k": {
+          "exclusiveMinimum": 0,
+          "title": "Fc90K",
+          "type": "number"
+        },
+        "fvk": {
+          "exclusiveMinimum": 0,
+          "title": "Fvk",
+          "type": "number"
+        },
+        "E0mean": {
+          "exclusiveMinimum": 0,
+          "title": "E0Mean",
+          "type": "number"
+        },
+        "E005": {
+          "exclusiveMinimum": 0,
+          "title": "E005",
+          "type": "number"
+        },
+        "Gmean": {
+          "exclusiveMinimum": 0,
+          "title": "Gmean",
+          "type": "number"
+        },
+        "rhok": {
+          "exclusiveMinimum": 0,
+          "title": "Rhok",
+          "type": "number"
+        },
+        "kind": {
+          "enum": [
+            "solid",
+            "glulam"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fmk",
+        "ft0k",
+        "ft90k",
+        "fc0k",
+        "fc90k",
+        "fvk",
+        "E0mean",
+        "E005",
+        "Gmean",
+        "rhok",
+        "kind"
+      ],
+      "title": "TimberStrengthClass",
+      "type": "object"
+    },
+    "TimberTemperatureRow": {
+      "additionalProperties": false,
+      "description": "Ct up to a service temperature [°C], dry and wet, by value.",
+      "properties": {
+        "tMax": {
+          "exclusiveMinimum": 0,
+          "title": "Tmax",
+          "type": "number"
+        },
+        "dry": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "Fb",
+              "Ft",
+              "Fv",
+              "Fcp",
+              "Fc",
+              "E",
+              "Emin"
+            ]
+          },
+          "title": "Dry",
+          "type": "object"
+        },
+        "wet": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "Fb",
+              "Ft",
+              "Fv",
+              "Fcp",
+              "Fc",
+              "E",
+              "Emin"
+            ]
+          },
+          "title": "Wet",
+          "type": "object"
+        }
+      },
+      "required": [
+        "tMax",
+        "dry",
+        "wet"
+      ],
+      "title": "TimberTemperatureRow",
+      "type": "object"
+    },
+    "TimberVolumeFactor": {
+      "additionalProperties": false,
+      "description": "Glulam CV = (length/L)^(1/x) (depth/d)^(1/x) (width/b)^(1/x) <= 1 [mm].",
+      "properties": {
+        "length": {
+          "exclusiveMinimum": 0,
+          "title": "Length",
+          "type": "number"
+        },
+        "depth": {
+          "exclusiveMinimum": 0,
+          "title": "Depth",
+          "type": "number"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        },
+        "exponent": {
+          "exclusiveMinimum": 0,
+          "title": "Exponent",
+          "type": "number"
+        }
+      },
+      "required": [
+        "length",
+        "depth",
+        "width",
+        "exponent"
+      ],
+      "title": "TimberVolumeFactor",
+      "type": "object"
+    },
+    "TimberWetService": {
+      "additionalProperties": false,
+      "description": "CM of one size class by value, and the thresholds below which CM of Fb and Fc is 1\n(dimension lumber: Fb CF and Fc CF in the table's units).",
+      "properties": {
+        "factors": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "propertyNames": {
+            "enum": [
+              "Fb",
+              "Ft",
+              "Fv",
+              "Fcp",
+              "Fc",
+              "E",
+              "Emin"
+            ]
+          },
+          "title": "Factors",
+          "type": "object"
+        },
+        "fbExempt": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fbexempt"
+        },
+        "fcExempt": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fcexempt"
+        }
+      },
+      "required": [
+        "factors"
+      ],
+      "title": "TimberWetService",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Permissible stress design of structural timber: stresses by strength group, species and\nlocation, grade, durability, slope-of-grain and duration factors, form factors, the column\nformulas (solid, box, spaced), flexural member rules, bearing, deflection, and the nailed,\nbolted, split-ring and disc-dowel joints. ``clauses``: the clause of each check (after the\npack's name in results).",
+  "properties": {
+    "source": {
+      "default": "",
+      "description": "Clause (and page) the table comes from.",
+      "title": "Source",
+      "type": "string"
+    },
+    "sources": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Clause references of single entries: {key: clause}.",
+      "title": "Sources",
+      "type": "object"
+    },
+    "clauses": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Clauses",
+      "type": "object"
+    },
+    "groups": {
+      "additionalProperties": {
+        "$ref": "#/$defs/TimberGroup"
+      },
+      "minProperties": 1,
+      "title": "Groups",
+      "type": "object"
+    },
+    "species": {
+      "additionalProperties": {
+        "$ref": "#/$defs/TimberSpecies"
+      },
+      "title": "Species",
+      "type": "object"
+    },
+    "grades": {
+      "additionalProperties": {
+        "exclusiveMinimum": 0,
+        "type": "number"
+      },
+      "description": "Grade -> factor on the stresses.",
+      "title": "Grades",
+      "type": "object"
+    },
+    "lowDurability": {
+      "$ref": "#/$defs/TimberLowDurability"
+    },
+    "slopeOfGrain": {
+      "items": {
+        "$ref": "#/$defs/TimberSlope"
+      },
+      "minItems": 1,
+      "title": "Slopeofgrain",
+      "type": "array"
+    },
+    "duration": {
+      "$ref": "#/$defs/TimberDuration"
+    },
+    "column": {
+      "$ref": "#/$defs/TimberColumn"
+    },
+    "boxColumn": {
+      "$ref": "#/$defs/TimberBoxColumn"
+    },
+    "spacedColumn": {
+      "$ref": "#/$defs/TimberSpacedColumn"
+    },
+    "depthFactor": {
+      "$ref": "#/$defs/TimberDepthFactor"
+    },
+    "formFactors": {
+      "$ref": "#/$defs/TimberFormFactors"
+    },
+    "flexure": {
+      "$ref": "#/$defs/TimberFlexure"
+    },
+    "bearing": {
+      "$ref": "#/$defs/TimberBearing"
+    },
+    "concentratedNearSupport": {
+      "items": {
+        "$ref": "#/$defs/TimberNearSupport"
+      },
+      "minItems": 1,
+      "title": "Concentratednearsupport",
+      "type": "array"
+    },
+    "deflection": {
+      "$ref": "#/$defs/TimberDeflection"
+    },
+    "nails": {
+      "$ref": "#/$defs/TimberNails"
+    },
+    "bolts": {
+      "$ref": "#/$defs/TimberBolts"
+    },
+    "connectors": {
+      "$ref": "#/$defs/TimberConnectors"
+    },
+    "screws": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TimberScrews"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "method": {
+      "default": "permissibleStress",
+      "description": "Timber members by ``permissibleStress`` (the stresses above, K factors), ``referenceDesign`` (the ``reference`` values times their adjustment factors) or ``partialFactors`` (strength classes, kmod and γM, the ``limitState`` data).",
+      "enum": [
+        "permissibleStress",
+        "referenceDesign",
+        "partialFactors"
+      ],
+      "title": "Method",
+      "type": "string"
+    },
+    "reference": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TimberReference"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "limitState": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TimberLimitState"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "groups",
+    "grades",
+    "lowDurability",
+    "slopeOfGrain",
+    "duration",
+    "column",
+    "boxColumn",
+    "spacedColumn",
+    "depthFactor",
+    "formFactors",
+    "flexure",
+    "bearing",
+    "concentratedNearSupport",
+    "deflection",
+    "nails",
+    "bolts",
+    "connectors"
+  ],
+  "title": "TimberTable",
+  "type": "object",
+  "$id": "saengine.codePack.timber/1"
+}

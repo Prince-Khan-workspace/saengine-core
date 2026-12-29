@@ -1,0 +1,1104 @@
+{
+  "$defs": {
+    "AluminiumAlloy": {
+      "additionalProperties": false,
+      "description": "One alloy and temper: strengths and buckling class (partialFactors or lrfdBuckling).",
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "thicknessMax": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Up to this thickness [mm].",
+          "title": "Thicknessmax"
+        },
+        "f0": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "0.2 % proof strength [MPa].",
+          "title": "F0"
+        },
+        "fu": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ultimate tensile strength [MPa].",
+          "title": "Fu"
+        },
+        "rhoHazProof": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ρo,haz = fo,haz / fo.",
+          "title": "Rhohazproof"
+        },
+        "rhoHazUltimate": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ρu,haz = fu,haz / fu.",
+          "title": "Rhohazultimate"
+        },
+        "bucklingClass": {
+          "anyOf": [
+            {
+              "enum": [
+                "A",
+                "B"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bucklingclass"
+        },
+        "Ftu": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Minimum tensile ultimate strength [MPa].",
+          "title": "Ftu"
+        },
+        "Fty": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Minimum tensile yield strength [MPa].",
+          "title": "Fty"
+        },
+        "Fcy": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Minimum compressive yield strength [MPa].",
+          "title": "Fcy"
+        },
+        "Fsu": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Minimum shear ultimate strength [MPa].",
+          "title": "Fsu"
+        },
+        "Ftuw": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Welded tensile ultimate strength [MPa].",
+          "title": "Ftuw"
+        },
+        "Ftyw": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Welded tensile yield strength [MPa].",
+          "title": "Ftyw"
+        },
+        "Fcyw": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Welded compressive yield strength [MPa].",
+          "title": "Fcyw"
+        },
+        "Fsuw": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Welded shear ultimate strength [MPa].",
+          "title": "Fsuw"
+        },
+        "temperClass": {
+          "anyOf": [
+            {
+              "enum": [
+                "artificiallyAged",
+                "other"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Buckling-constant temper class.",
+          "title": "Temperclass"
+        },
+        "kt": {
+          "default": 1.0,
+          "description": "Tension coefficient kt (rupture Ftu / kt).",
+          "exclusiveMinimum": 0,
+          "title": "Kt",
+          "type": "number"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "AluminiumAlloy",
+      "type": "object"
+    },
+    "AluminiumBolt": {
+      "additionalProperties": false,
+      "description": "A bolt material of aluminium joints.",
+      "properties": {
+        "fub": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ultimate strength of the bolt [MPa].",
+          "title": "Fub"
+        },
+        "alphaV": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Fv,Rd = αv fub A / γM2 (A the stress area).",
+          "title": "Alphav"
+        },
+        "fsu": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Shear ultimate strength of the bolt [MPa].",
+          "title": "Fsu"
+        },
+        "stressArea": {
+          "default": 0.78,
+          "description": "The threaded part's stress area As = this × π d² / 4.",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Stressarea",
+          "type": "number"
+        }
+      },
+      "title": "AluminiumBolt",
+      "type": "object"
+    },
+    "AluminiumBuckling": {
+      "additionalProperties": false,
+      "description": "α and λ̄0 of flexural buckling by buckling class; of lateral-torsional buckling by the\nsection class.",
+      "properties": {
+        "flexural": {
+          "additionalProperties": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Flexural",
+          "type": "object"
+        },
+        "lateralTorsional": {
+          "additionalProperties": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Lateraltorsional",
+          "type": "object"
+        },
+        "interaction": {
+          "description": "Exponents ξ of the combined checks: [axial (major), axial (minor), bending] (the conservative values).",
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "title": "Interaction",
+          "type": "array"
+        }
+      },
+      "required": [
+        "flexural",
+        "lateralTorsional",
+        "interaction"
+      ],
+      "title": "AluminiumBuckling",
+      "type": "object"
+    },
+    "AluminiumBucklingFormula": {
+      "additionalProperties": false,
+      "description": "Formula coefficients for buckling constants B, D and intercept C in SI [MPa].",
+      "properties": {
+        "multiplier": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "title": "Multiplier",
+          "type": "number"
+        },
+        "exponent": {
+          "exclusiveMinimum": 0,
+          "title": "Exponent",
+          "type": "number"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference"
+        },
+        "divisor": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Divisor"
+        },
+        "dDivisor": {
+          "exclusiveMinimum": 0,
+          "title": "Ddivisor",
+          "type": "number"
+        },
+        "dFactor": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "title": "Dfactor",
+          "type": "number"
+        },
+        "dExponent": {
+          "default": 0.5,
+          "exclusiveMinimum": 0,
+          "title": "Dexponent",
+          "type": "number"
+        },
+        "cFactor": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cfactor"
+        }
+      },
+      "required": [
+        "exponent",
+        "dDivisor"
+      ],
+      "title": "AluminiumBucklingFormula",
+      "type": "object"
+    },
+    "AluminiumClassLimits": {
+      "additionalProperties": false,
+      "description": "β/ε limits [class 1, class 2, class 3] by element and buckling class (ε = √(ref/f0)).",
+      "properties": {
+        "epsilonReference": {
+          "exclusiveMinimum": 0,
+          "title": "Epsilonreference",
+          "type": "number"
+        },
+        "internal": {
+          "additionalProperties": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Internal",
+          "type": "object"
+        },
+        "outstand": {
+          "additionalProperties": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Outstand",
+          "type": "object"
+        }
+      },
+      "required": [
+        "epsilonReference",
+        "internal",
+        "outstand"
+      ],
+      "title": "AluminiumClassLimits",
+      "type": "object"
+    },
+    "AluminiumElementFactors": {
+      "additionalProperties": false,
+      "description": "Element slenderness multipliers, shape caps and round-tube divisors.",
+      "properties": {
+        "oneEdgeCompression": {
+          "exclusiveMinimum": 0,
+          "title": "Oneedgecompression",
+          "type": "number"
+        },
+        "bothEdgesCompression": {
+          "exclusiveMinimum": 0,
+          "title": "Bothedgescompression",
+          "type": "number"
+        },
+        "bothEdgesFlexure": {
+          "exclusiveMinimum": 0,
+          "title": "Bothedgesflexure",
+          "type": "number"
+        },
+        "oneEdgeFlexure": {
+          "exclusiveMinimum": 0,
+          "title": "Oneedgeflexure",
+          "type": "number"
+        },
+        "shearWeb": {
+          "exclusiveMinimum": 0,
+          "title": "Shearweb",
+          "type": "number"
+        },
+        "flexureShapeCap": {
+          "default": 1.5,
+          "exclusiveMinimum": 0,
+          "title": "Flexureshapecap",
+          "type": "number"
+        },
+        "flexureWebK1": {
+          "default": 0.5,
+          "exclusiveMinimum": 0,
+          "title": "Flexurewebk1",
+          "type": "number"
+        },
+        "flexureWebK2": {
+          "default": 2.04,
+          "exclusiveMinimum": 0,
+          "title": "Flexurewebk2",
+          "type": "number"
+        },
+        "roundElasticDivisor": {
+          "default": 16.0,
+          "exclusiveMinimum": 0,
+          "title": "Roundelasticdivisor",
+          "type": "number"
+        },
+        "roundImperfectionDivisor": {
+          "default": 35.0,
+          "exclusiveMinimum": 0,
+          "title": "Roundimperfectiondivisor",
+          "type": "number"
+        },
+        "shearYieldFactor": {
+          "default": 0.6,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shearyieldfactor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "oneEdgeCompression",
+        "bothEdgesCompression",
+        "bothEdgesFlexure",
+        "oneEdgeFlexure",
+        "shearWeb"
+      ],
+      "title": "AluminiumElementFactors",
+      "type": "object"
+    },
+    "AluminiumJoints": {
+      "additionalProperties": false,
+      "description": "Alpha 9 L7: bolted and welded joints of aluminium members.",
+      "properties": {
+        "gammaM2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "γM2 of bolts and the members' bearing.",
+          "title": "Gammam2"
+        },
+        "gammaMw": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "γMw of welds and the heat-affected zone.",
+          "title": "Gammamw"
+        },
+        "bolts": {
+          "additionalProperties": {
+            "$ref": "#/$defs/AluminiumBolt"
+          },
+          "minProperties": 1,
+          "title": "Bolts",
+          "type": "object"
+        },
+        "bearingK1Max": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "k1 = min(2.8 e2/d0 - 1.7, this).",
+          "title": "Bearingk1Max"
+        },
+        "holeClearance": {
+          "description": "d0 = d + this [mm].",
+          "minimum": 0,
+          "title": "Holeclearance",
+          "type": "number"
+        },
+        "weldStrength": {
+          "additionalProperties": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "description": "fw or Fsw [MPa] of the weld metal by '<alloy key>|<filler>' or '<filler>'.",
+          "title": "Weldstrength",
+          "type": "object"
+        },
+        "weldCriterion": {
+          "default": 3.0,
+          "description": "Fillet welds: √(σ⊥² + this (τ⊥² + τ∥²)) ≤ fw / γMw.",
+          "exclusiveMinimum": 0,
+          "title": "Weldcriterion",
+          "type": "number"
+        },
+        "phiBolt": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "LRFD resistance factor for bolt shear.",
+          "title": "Phibolt"
+        },
+        "phiBearing": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "LRFD resistance factor for bearing.",
+          "title": "Phibearing"
+        },
+        "phiWeld": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "LRFD resistance factor for fillet welds and HAZ.",
+          "title": "Phiweld"
+        },
+        "bearingEdgeFactor": {
+          "default": 1.0,
+          "description": "Bearing edge distance multiplier.",
+          "exclusiveMinimum": 0,
+          "title": "Bearingedgefactor",
+          "type": "number"
+        },
+        "bearingMaxFactor": {
+          "default": 2.0,
+          "description": "Maximum bearing length factor on d.",
+          "exclusiveMinimum": 0,
+          "title": "Bearingmaxfactor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "bolts",
+        "holeClearance",
+        "weldStrength"
+      ],
+      "title": "AluminiumJoints",
+      "type": "object"
+    },
+    "AluminiumLocalBuckling": {
+      "additionalProperties": false,
+      "description": "ρc = C1 / (β/ε) - C2 / (β/ε)² of class 4 elements by element and buckling class.",
+      "properties": {
+        "internal": {
+          "additionalProperties": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Internal",
+          "type": "object"
+        },
+        "outstand": {
+          "additionalProperties": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              },
+              {
+                "exclusiveMinimum": 0,
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Outstand",
+          "type": "object"
+        }
+      },
+      "required": [
+        "internal",
+        "outstand"
+      ],
+      "title": "AluminiumLocalBuckling",
+      "type": "object"
+    },
+    "AluminiumLrfdBuckling": {
+      "additionalProperties": false,
+      "description": "LRFD buckling method parameters for aluminium members.",
+      "properties": {
+        "phi": {
+          "$ref": "#/$defs/AluminiumLrfdPhi"
+        },
+        "bucklingConstants": {
+          "additionalProperties": {
+            "$ref": "#/$defs/AluminiumTemperBuckling"
+          },
+          "propertyNames": {
+            "enum": [
+              "artificiallyAged",
+              "other"
+            ]
+          },
+          "title": "Bucklingconstants",
+          "type": "object"
+        },
+        "weldedBucklingClass": {
+          "default": "other",
+          "enum": [
+            "artificiallyAged",
+            "other"
+          ],
+          "title": "Weldedbucklingclass",
+          "type": "string"
+        },
+        "elements": {
+          "$ref": "#/$defs/AluminiumElementFactors"
+        },
+        "netTension": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Nettension",
+          "type": "number"
+        }
+      },
+      "required": [
+        "phi",
+        "bucklingConstants",
+        "elements"
+      ],
+      "title": "AluminiumLrfdBuckling",
+      "type": "object"
+    },
+    "AluminiumLrfdPhi": {
+      "additionalProperties": false,
+      "description": "LRFD resistance factors φ for aluminium members.",
+      "properties": {
+        "tensionYield": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Tensionyield",
+          "type": "number"
+        },
+        "tensionRupture": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Tensionrupture",
+          "type": "number"
+        },
+        "compression": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Compression",
+          "type": "number"
+        },
+        "flexure": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Flexure",
+          "type": "number"
+        },
+        "shear": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shear",
+          "type": "number"
+        }
+      },
+      "required": [
+        "tensionYield",
+        "tensionRupture",
+        "compression",
+        "flexure",
+        "shear"
+      ],
+      "title": "AluminiumLrfdPhi",
+      "type": "object"
+    },
+    "AluminiumTemperBuckling": {
+      "additionalProperties": false,
+      "description": "Buckling constant formulas and postbuckling coefficients of one temper class.",
+      "properties": {
+        "column": {
+          "$ref": "#/$defs/AluminiumBucklingFormula"
+        },
+        "flatCompression": {
+          "$ref": "#/$defs/AluminiumBucklingFormula"
+        },
+        "flatFlexure": {
+          "$ref": "#/$defs/AluminiumBucklingFormula"
+        },
+        "shear": {
+          "$ref": "#/$defs/AluminiumBucklingFormula"
+        },
+        "roundCompression": {
+          "$ref": "#/$defs/AluminiumBucklingFormula"
+        },
+        "roundFlexure": {
+          "$ref": "#/$defs/AluminiumBucklingFormula"
+        },
+        "k1": {
+          "exclusiveMinimum": 0,
+          "title": "K1",
+          "type": "number"
+        },
+        "k2": {
+          "exclusiveMinimum": 0,
+          "title": "K2",
+          "type": "number"
+        }
+      },
+      "required": [
+        "column",
+        "flatCompression",
+        "flatFlexure",
+        "shear",
+        "roundCompression",
+        "roundFlexure",
+        "k1",
+        "k2"
+      ],
+      "title": "AluminiumTemperBuckling",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Aluminium members and joints (partialFactors or lrfdBuckling).",
+  "properties": {
+    "source": {
+      "default": "",
+      "description": "Clause (and page) the table comes from.",
+      "title": "Source",
+      "type": "string"
+    },
+    "sources": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "description": "Clause references of single entries: {key: clause}.",
+      "title": "Sources",
+      "type": "object"
+    },
+    "clauses": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Clauses",
+      "type": "object"
+    },
+    "method": {
+      "default": "partialFactors",
+      "enum": [
+        "partialFactors",
+        "lrfdBuckling"
+      ],
+      "title": "Method",
+      "type": "string"
+    },
+    "gammaM1": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gammam1"
+    },
+    "gammaM2": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gammam2"
+    },
+    "modulus": {
+      "description": "E [MPa].",
+      "exclusiveMinimum": 0,
+      "title": "Modulus",
+      "type": "number"
+    },
+    "shearModulus": {
+      "description": "G [MPa].",
+      "exclusiveMinimum": 0,
+      "title": "Shearmodulus",
+      "type": "number"
+    },
+    "density": {
+      "description": "[kg/m³].",
+      "exclusiveMinimum": 0,
+      "title": "Density",
+      "type": "number"
+    },
+    "alloys": {
+      "additionalProperties": {
+        "$ref": "#/$defs/AluminiumAlloy"
+      },
+      "minProperties": 1,
+      "title": "Alloys",
+      "type": "object"
+    },
+    "classes": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AluminiumClassLimits"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "localBuckling": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AluminiumLocalBuckling"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "buckling": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AluminiumBuckling"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "netTension": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Nu,Rd = this Anet fu / γM2.",
+      "title": "Nettension"
+    },
+    "shearSlenderness": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "hw/tw <= this ε: no shear buckling.",
+      "title": "Shearslenderness"
+    },
+    "lrfdBuckling": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AluminiumLrfdBuckling"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "joints": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AluminiumJoints"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "modulus",
+    "shearModulus",
+    "density",
+    "alloys"
+  ],
+  "title": "AluminiumTable",
+  "type": "object",
+  "$id": "saengine.codePack.aluminium/1"
+}

@@ -1,0 +1,870 @@
+[
+ {
+  "id": "A1",
+  "title": "Cantilever beam: tip deflection and fixed-end moment",
+  "category": "analysis",
+  "description": "A horizontal reinforced-concrete cantilever under its own weight and a point load at its tip.",
+  "fast": true
+ },
+ {
+  "id": "A2",
+  "title": "Simply supported beam under a uniform load",
+  "category": "analysis",
+  "description": "Midspan deflection and moment of a simply supported beam under its own weight.",
+  "fast": true
+ },
+ {
+  "id": "A3",
+  "title": "Portal frame sway",
+  "category": "analysis",
+  "description": "Lateral sway and base moments of a fixed-base single-bay portal frame under a horizontal load at beam level.",
+  "fast": true
+ },
+ {
+  "id": "A4",
+  "title": "Cantilever natural frequency",
+  "category": "analysis",
+  "description": "First natural frequency of a uniform cantilever with distributed mass.",
+  "fast": true
+ },
+ {
+  "id": "A5",
+  "title": "Response spectrum: one-mass oscillator",
+  "category": "analysis",
+  "description": "Peak displacement of a one-degree-of-freedom oscillator under SAEngine's BNBC 2020 design spectrum.",
+  "fast": true
+ },
+ {
+  "id": "A6",
+  "title": "Time history: one-mass oscillator",
+  "category": "analysis",
+  "description": "Peak displacement of the same oscillator under a sine ground motion, against an independent Newmark-β integration.",
+  "fast": true
+ },
+ {
+  "id": "A7",
+  "title": "Pushover of a steel cantilever: plastic moment and hardening",
+  "category": "analysis",
+  "description": "The derived pushover model (force-based fiber elements) of a steel cantilever column against the exact inelastic response of the same cantilever: past its plastic moment and along the hardening branch, at 1, 2 and 3 % drift.",
+  "fast": true
+ },
+ {
+  "id": "A8",
+  "title": "Simply supported square plate (shells)",
+  "category": "analysis",
+  "description": "Central deflection and moment of a simply supported square plate under a uniform load, with SAEngine's shell meshing.",
+  "fast": true
+ },
+ {
+  "id": "A9",
+  "title": "Solid cantilever (blocks)",
+  "category": "analysis",
+  "description": "Tip deflection of a cantilever modelled as a solid block of tetrahedra under its own weight.",
+  "fast": true
+ },
+ {
+  "id": "A10",
+  "title": "Construction sequence: column shortening",
+  "category": "analysis",
+  "description": "Shortening of a column stack under its own weight when it is built storey by storey (Project Settings: Construction sequence), and when the same load is applied at once.",
+  "fast": true
+ },
+ {
+  "id": "AX1",
+  "title": "Linear buckling: pin-ended column and sway portal",
+  "category": "analysis",
+  "description": "Critical loads of SAEngine's linear (eigen) buckling analysis against Euler's column and the exact sway buckling of a fixed-base portal, and the effective length factor the buckling analysis reports.",
+  "fast": true
+ },
+ {
+  "id": "AX2",
+  "title": "Cable under its own weight: elastic catenary",
+  "category": "analysis",
+  "description": "H, sag and tensions of a cable hanging under its own weight, from SAEngine's elastic catenary and its finite element cable (OpenSees), against Irvine's closed form.",
+  "fast": true
+ },
+ {
+  "id": "AX3",
+  "title": "Lead-rubber isolators: equivalent linear design displacement",
+  "category": "analysis",
+  "description": "The isolation system's effective stiffness and damping and its design displacement, period and damping by the code's equivalent linear iteration, against a hand iteration of the same equations.",
+  "fast": true
+ },
+ {
+  "id": "AX4",
+  "title": "Viscous dampers: added damping ratio",
+  "category": "analysis",
+  "description": "The added effective damping of a linear and of a nonlinear (α = 0.5) viscous damper brace against the single-degree-of-freedom damping ratio and the energy per cycle.",
+  "fast": true
+ },
+ {
+  "id": "AX5",
+  "title": "Moving loads: influence lines and the HL-93 truck on a simple span",
+  "category": "analysis",
+  "description": "Influence ordinates and the moving load envelope of SAEngine's bridge module against influence lines by hand, the truck placed by hand and Barré's absolute maximum.",
+  "fast": true
+ },
+ {
+  "id": "AX6",
+  "title": "Time history of a two-mass cantilever against modal superposition",
+  "category": "analysis",
+  "description": "Peak displacements of the two levels of a column carrying two masses under a ground motion that excites both modes, against modal superposition worked by hand.",
+  "fast": true
+ },
+ {
+  "id": "AP1",
+  "title": "Seismic weight lumped at the story levels",
+  "category": "analysis",
+  "description": "The seismic weight W of a two-storey bay per level, and what goes to the base.",
+  "fast": true
+ },
+ {
+  "id": "AP2",
+  "title": "Eccentric static earthquake case",
+  "category": "analysis",
+  "description": "The torsion the case EXP adds to EX at each floor: 5 % of the width across the force.",
+  "fast": true
+ },
+ {
+  "id": "AP3",
+  "title": "Rigid end zones: forces at the support face",
+  "category": "analysis",
+  "description": "A fixed-ended beam with rigid end zones (factor 0.5) under 10 kN/m: the moment and shear at the column face.",
+  "fast": true
+ },
+ {
+  "id": "AP4",
+  "title": "Wall line load on a simply supported beam",
+  "category": "analysis",
+  "description": "A 125 mm brick wall 2.7 m high (loads.json) on a beam with pinned ends: the reactions and the mid-span moment.",
+  "fast": true
+ },
+ {
+  "id": "AT1",
+  "title": "Temperature: beam held at both ends",
+  "category": "analysis",
+  "description": "Axial force and bending moment of a fixed-end beam warmed uniformly and with its top hotter than its bottom (the temperature case T).",
+  "fast": true
+ },
+ {
+  "id": "AT2",
+  "title": "Temperature: portal frame whose roof beam expands",
+  "category": "analysis",
+  "description": "Column bending and beam compression of a fixed-base portal frame when its roof beam warms, against the slope-deflection method.",
+  "fast": true
+ },
+ {
+  "id": "AT3",
+  "title": "Temperature: simply supported slab with its top hotter",
+  "category": "analysis",
+  "description": "Centre rise and moments of a simply supported square slab whose top face is hotter than its bottom, against the plate theory of thermal bending.",
+  "fast": true
+ },
+ {
+  "id": "AS1",
+  "title": "Soil-structure interaction: oscillator on a rocking footing",
+  "category": "analysis",
+  "description": "Period of a one-mass column on the horizontal and rocking springs of its footing (Project Settings → Analysis: soil springs), against the column's flexure in series with the springs.",
+  "fast": true
+ },
+ {
+  "id": "D1",
+  "title": "RC beam flexure (singly reinforced)",
+  "category": "design",
+  "description": "Design moment φMn of a singly reinforced rectangular beam section.",
+  "fast": true
+ },
+ {
+  "id": "D2",
+  "title": "RC beam shear, with and without stirrups",
+  "category": "design",
+  "description": "φVn of the D1 beam by ACI 318-19 Table 22.5.5.1 expression (a) with stirrups and expression (c) (size effect) without.",
+  "fast": true
+ },
+ {
+  "id": "D3",
+  "title": "Tied column: φPn,max and the balanced point",
+  "category": "design",
+  "description": "Axial capacity limit and the balanced point of the interaction diagram of a tied square column.",
+  "fast": true
+ },
+ {
+  "id": "D4",
+  "title": "Slab layer φMn per metre",
+  "category": "design",
+  "description": "Effective depths of the two bottom layers and their design moments per metre width.",
+  "fast": true
+ },
+ {
+  "id": "D5",
+  "title": "Isolated footing: bearing, punching, one-way shear and flexure",
+  "category": "design",
+  "description": "Checks of an isolated square footing under an eccentric column load: service bearing with eccentricity, punching with moment transfer, and one-way shear and flexure at the column face in both directions, each with the effective depth of its own bar layer.",
+  "fast": true
+ },
+ {
+  "id": "DR1",
+  "title": "Design mode: beam tension steel and the bars proposed",
+  "category": "design",
+  "description": "The tension steel a rectangular beam needs for a sagging moment, As,min, and the bars the proposal picks for it, checked by hand.",
+  "fast": true
+ },
+ {
+  "id": "DR2",
+  "title": "Design mode: beam compression steel",
+  "category": "design",
+  "description": "A beam whose moment exceeds the tension-controlled capacity: compression bars and the extra tension bars.",
+  "fast": true
+ },
+ {
+  "id": "DR3",
+  "title": "Design mode: stirrups",
+  "category": "design",
+  "description": "The stirrups a beam needs for a shear force: Av/s, the largest spacing and the spacing proposed.",
+  "fast": true
+ },
+ {
+  "id": "DR4",
+  "title": "Design mode: slab strip As per metre and the mesh",
+  "category": "design",
+  "description": "The bars per metre a slab strip needs for its Wood-Armer moment, and the bar and spacing proposed (25 mm steps).",
+  "fast": true
+ },
+ {
+  "id": "DR5",
+  "title": "Design mode: column steel under axial load",
+  "category": "design",
+  "description": "The longitudinal steel a tied column needs for an axial load, found on the interaction surface.",
+  "fast": false
+ },
+ {
+  "id": "DL1",
+  "title": "Slenderness: effective length from the alignment charts",
+  "category": "design",
+  "description": "k of sway and nonsway columns from the end restraints ψ, the equations of the Jackson and Moreland alignment charts solved.",
+  "fast": true
+ },
+ {
+  "id": "DL2",
+  "title": "Slenderness: braced column, nonsway moment magnification",
+  "category": "design",
+  "description": "A column in a nonsway storey with end moments in single curvature, magnified by δns.",
+  "fast": true
+ },
+ {
+  "id": "DL3",
+  "title": "Slenderness: sway storey, stability index and δs",
+  "category": "design",
+  "description": "A storey whose stability index Q exceeds 0.05: sway k from the chart, the sway moments magnified by δs = 1 / (1 - Q).",
+  "fast": true
+ },
+ {
+  "id": "DT1",
+  "title": "Steel: rolled H column in compression",
+  "category": "design",
+  "description": "Flexural buckling of a doubly symmetric H column, inelastic range (Eq 6.10.17).",
+  "fast": true
+ },
+ {
+  "id": "DT2",
+  "title": "Steel: lateral-torsional buckling of a beam",
+  "category": "design",
+  "description": "Lp, Lr and Mn of a compact I-beam between Lp and Lr, with Cb of a uniform load.",
+  "fast": true
+ },
+ {
+  "id": "DT3",
+  "title": "Steel: SHS brace in tension and compression",
+  "category": "design",
+  "description": "Elastic flexural buckling of a square hollow brace and tensile rupture with the shear lag of a single concentric gusset.",
+  "fast": true
+ },
+ {
+  "id": "DT4",
+  "title": "Steel: beam-column interaction (H1) with B1",
+  "category": "design",
+  "description": "Axial compression with major-axis moment, the moment amplified by B1.",
+  "fast": true
+ },
+ {
+  "id": "DQ1",
+  "title": "Response spectrum design: scaling, member forces and drift",
+  "category": "design",
+  "description": "The response spectrum of a one-mass column scaled to 85 % of the equivalent static base shear (BNBC 2020 Part 6 Sec 2.5.9.4), its base shear and moment from the modal-force run, and the design drift Cd·δ/I from the unscaled response.",
+  "fast": true
+ },
+ {
+  "id": "DZ1",
+  "title": "Seismic detailing: special moment frame column confinement",
+  "category": "design",
+  "description": "Hoops of a special moment frame column: Ash of Eq. 6.8.7 and 6.8.8, hx, so, the largest spacing in lo and lo (BNBC Sec 8.3.5.4).",
+  "fast": true
+ },
+ {
+  "id": "DZ2",
+  "title": "Seismic detailing: beam-column joint shear",
+  "category": "design",
+  "description": "Shear of an interior joint of a special moment frame from the beam bars at 1.25 fy against φ γ √f'c Aj (BNBC Sec 8.3.7).",
+  "fast": true
+ },
+ {
+  "id": "DV1",
+  "title": "Walls: special structural wall shear strength",
+  "category": "design",
+  "description": "Vn of a special wall with αc by hw/lw: squat, in the linear transition, slender.",
+  "fast": true
+ },
+ {
+  "id": "DV2",
+  "title": "Walls: ordinary wall in-plane shear",
+  "category": "design",
+  "description": "Vc by the detailed Eq. 6.6.68 / 6.6.69, Vs of the horizontal bars and the 0.83 √f'c h d limit.",
+  "fast": true
+ },
+ {
+  "id": "DV3",
+  "title": "Walls: a P-M point of a wall section",
+  "category": "design",
+  "description": "Pn and Mn of a wall with distributed bars at a given neutral-axis depth, and back.",
+  "fast": true
+ },
+ {
+  "id": "DV4",
+  "title": "Walls: boundary elements of special walls",
+  "category": "design",
+  "description": "The displacement and stress triggers, the boundary element length and its hoops.",
+  "fast": true
+ },
+ {
+  "id": "DV5",
+  "title": "Walls: diagonally reinforced coupling beam",
+  "category": "design",
+  "description": "Vn = 2 Avd fy sin α of a short, heavily loaded coupling beam.",
+  "fast": true
+ },
+ {
+  "id": "AN1",
+  "title": "Slab load on a beam: the 45° triangle",
+  "category": "analysis",
+  "description": "The load a square two-way panel hands to a beam (a triangle) applied member by member as the analysis model applies it; fixed-end and midspan moments against the closed form (the uniform load of the same total understated them by 20-25 %).",
+  "fast": true
+ },
+ {
+  "id": "DN1",
+  "title": "Two-way slab: BNBC coefficient method",
+  "category": "design",
+  "description": "Negative and positive moments of a two-way panel by Tables 6.6.8-6.6.10, and the linear interpolation between tabulated ratios.",
+  "fast": true
+ },
+ {
+  "id": "AN2",
+  "title": "Live load arrangement on a three-span beam",
+  "category": "analysis",
+  "description": "The arrangements of BNBC 6.1.12.2 (adjacent and alternate spans) from the column grid, enveloped with the full live load: the end-span and support moments the full load alone understates.",
+  "fast": true
+ },
+ {
+  "id": "DN2",
+  "title": "Beam torsion: threshold, steel and section limit",
+  "category": "design",
+  "description": "Threshold torsion, closed stirrups At/s, longitudinal Al and the combined shear and torsion section limit of a rectangular beam.",
+  "fast": true
+ },
+ {
+  "id": "DN3",
+  "title": "Deflection with the effective moment of inertia",
+  "category": "design",
+  "description": "Cracked moment of inertia, cracking moment, Ie (Eq. 6.6.1) and the immediate deflection of a simply supported beam.",
+  "fast": true
+ },
+ {
+  "id": "AN3",
+  "title": "Wind: the torsional case WTX",
+  "category": "analysis",
+  "description": "The torsional wind case of Figure 6.2.9 as the analysis model applies it: at each level the moment F · 0.15 B and no net force.",
+  "fast": true
+ },
+ {
+  "id": "AG1",
+  "title": "P-Delta: cantilever column under axial and lateral load",
+  "category": "analysis",
+  "description": "Second order P-Delta analysis (Project Settings → Analysis model → Second order): the tip sway, its amplification and the base moment against the closed-form beam-column.",
+  "fast": true
+ },
+ {
+  "id": "AG2",
+  "title": "Three-storey shear building: periods, modal mass and CQC response spectrum",
+  "category": "analysis",
+  "description": "Modal analysis and the X response spectrum case (CQC) of a uniform three-storey shear building: periods, effective modal mass ratios, roof displacement and base shear.",
+  "fast": true
+ },
+ {
+  "id": "AG3",
+  "title": "Rigid diaphragm: eccentric stiffness, centre of rigidity and twist",
+  "category": "analysis",
+  "description": "A one-storey rigid diaphragm over four cantilever columns of unequal stiffness under a lateral force at the plan centre: the twist, the translation at the centre of rigidity, the displacements at the centre and the stiff column's shear, by hand.",
+  "fast": true
+ },
+ {
+  "id": "AG4",
+  "title": "Wall shell: cantilever wall, pier P, V and M",
+  "category": "analysis",
+  "description": "Pier forces of a two-storey cantilever wall of shells (saengine.design.wall_forces) against statics: axial force, in-plane shear and moment at the base and at level 1.",
+  "fast": true
+ },
+ {
+  "id": "DG5",
+  "title": "Strong column / weak beam and the beam's capacity shear at one joint",
+  "category": "design",
+  "description": "Sec 8.3.5.2 ΣMnc ≥ 1.2 ΣMnb and Sec 8.3.8.1(a) Ve of a special moment frame (saengine.design.ductile_joints), the ratio and 1.25 fy from the code pack, against strain compatibility by hand.",
+  "fast": true
+ },
+ {
+  "id": "DG6",
+  "title": "Cantilever retaining wall: stability and stem design",
+  "category": "design",
+  "description": "Rankine active thrust, the factors of safety against overturning and sliding, the base pressures and the stem's design moment, shear and φMn at its base, by the textbook procedure.",
+  "fast": true
+ },
+ {
+  "id": "AG7",
+  "title": "e2k round trip of a verified frame with identical results",
+  "category": "analysis",
+  "description": "The one-bay portal of A3, drawn in the floor plan, exported to ETABS e2k and read back: both models run under the same lateral load and give the same sway and base moments, which match the slope-deflection solution.",
+  "fast": true
+ },
+ {
+  "id": "AG8",
+  "title": "Fixed beam with a support settlement",
+  "category": "analysis",
+  "description": "The support settlement case ST (saengine.structural.settlement) on a fixed-ended beam: the end moment 6EIΔ/L² and the shear 12EIΔ/L³.",
+  "fast": true
+ },
+ {
+  "id": "AG9",
+  "title": "Semi-rigid diaphragm: a slab spanning as a deep beam between two walls",
+  "category": "analysis",
+  "description": "A slab of shells loaded in its plane between two walls: the in-plane midspan deflection against plane stress elasticity (bending and shear) and the in-plane moment against statics.",
+  "fast": true
+ },
+ {
+  "id": "DG10",
+  "title": "One-bay bill of quantities and a beam's bar schedule",
+  "category": "design",
+  "description": "The bill of quantities of a one-bay frame (concrete, formwork, bars by size) against a hand take-off, and beam B1's detailing and bar schedule (links, cutting lengths, hooks, mass) against hand detailing.",
+  "fast": true
+ },
+ {
+  "id": "DX1",
+  "title": "Punching: headed shear studs at an interior column",
+  "category": "design",
+  "description": "vc, vs and the utilisation of a flat slab's critical section with a given stud layout.",
+  "fast": true
+ },
+ {
+  "id": "DX2",
+  "title": "Walls: a P-M point of a flanged (T) wall",
+  "category": "design",
+  "description": "Pn and Mn of a T section by strain compatibility at a neutral-axis depth in the web.",
+  "fast": true
+ },
+ {
+  "id": "DX3",
+  "title": "Lintel over a door in a brick wall",
+  "category": "design",
+  "description": "The 45° arching load, the factored moment and shear, and φMn of the bars chosen.",
+  "fast": true
+ },
+ {
+  "id": "DX4",
+  "title": "Building generator: gravity load at the base",
+  "category": "design",
+  "description": "The service loads the generator sizes the columns for add up to the building's weight and area loads.",
+  "fast": true
+ },
+ {
+  "id": "DY1",
+  "title": "Masonry: a plain brick wall by allowable stresses",
+  "category": "design",
+  "description": "Fa, the combined axial and bending ratio, the flexural tension and Ft, and Fv of a plain clay brick wall without special inspection (50 % stresses).",
+  "fast": true
+ },
+ {
+  "id": "DY2",
+  "title": "Masonry: a reinforced section by working stresses",
+  "category": "design",
+  "description": "The neutral axis, the masonry and steel stresses of a reinforced masonry strip in bending on the cracked transformed section.",
+  "fast": true
+ },
+ {
+  "id": "D6",
+  "title": "Site class from an SPT profile",
+  "category": "design",
+  "description": "BNBC 2020 site class of a 30 m borehole from the harmonic mean of its field N values.",
+  "fast": true
+ },
+ {
+  "id": "D7",
+  "title": "Allowable bearing pressure against shear failure",
+  "category": "design",
+  "description": "Net allowable pressure of a square footing on sand (drained, φ' = 30°) and of a rectangular footing on saturated clay (undrained, cu = 50 kPa), FS = 3.",
+  "fast": true
+ },
+ {
+  "id": "D8",
+  "title": "Schmertmann settlement of a footing on sand",
+  "category": "design",
+  "description": "Immediate settlement of a square footing on sand by the strain influence factor method (Schmertmann et al. 1978).",
+  "fast": true
+ },
+ {
+  "id": "D9",
+  "title": "Liquefaction factor of safety at one SPT test",
+  "category": "design",
+  "description": "Idriss & Boulanger (2014) SPT triggering: CSR, (N1)60cs with the fines correction, CRR with MSF and Kσ, and FS at one depth.",
+  "fast": true
+ },
+ {
+  "id": "D10",
+  "title": "SPT corrections of the Bangladesh consultant practice",
+  "category": "design",
+  "description": "CN of Peck, Hanson & Thornburn with each row's own σ'v, N60 with Skempton's rod factors, (N1)60 and the dilatancy-corrected N' for three SPT rows.",
+  "fast": true
+ },
+ {
+  "id": "D11",
+  "title": "Meyerhof-Bowles bearing pressure with the zone-averaged N'",
+  "category": "design",
+  "description": "Settlement-controlled net allowable pressure (25 mm) of a square footing with Bowles' SI form and N' averaged every 0.5 m over max(0, Df - B/2) to Df + 2B.",
+  "fast": true
+ },
+ {
+  "id": "D12",
+  "title": "Liquefaction factor of safety by BNBC 2020 Sec 3.9.5",
+  "category": "design",
+  "description": "FL = CRR/CSR with the code's CSR (Eq 6.3.8, rd = 1 - 0.015 z) and the CRR of Youd et al. (2001) at one depth; amax = (2/3) Z S, the design PGA from the zoning map and the site factor.",
+  "fast": true
+ },
+ {
+  "id": "D13",
+  "title": "Exploration depth and soil corrosivity score",
+  "category": "design",
+  "description": "Depth of boring below a long footing (2B to 4B by L/B, linear between) and the soil corrosivity score and rating of one sample, by the code pack (BNBC 2020).",
+  "fast": true
+ },
+ {
+  "id": "DS1",
+  "title": "Strip footing under a wall, per metre",
+  "category": "design",
+  "description": "Flexure and one-way shear across a strip footing at the face of a concrete wall, and its net bearing pressure, per metre of wall.",
+  "fast": true
+ },
+ {
+  "id": "DS2",
+  "title": "Combined footing statics",
+  "category": "design",
+  "description": "Uniform pressure under two columns whose resultant is at the centroid, the hogging moment between them where the shear is zero, and the sagging at the outer column face.",
+  "fast": true
+ },
+ {
+  "id": "DS3",
+  "title": "Tie beam: strut-tie force, size and settlement",
+  "category": "design",
+  "description": "The BNBC 2020 tie force between footings (10 % of the larger footing or column load), the least size of a grade beam and the moment and shear of a differential settlement.",
+  "fast": true
+ },
+ {
+  "id": "DP1",
+  "title": "Single bored pile capacity by the soil report's unit values",
+  "category": "design",
+  "description": "Skin friction integrated over the shaft (α in clay without the top 1.5 m, β in sand), end bearing, allowable compression with the overall and partial factors of safety, and uplift (BNBC 2020 Part 6 Eqs 6.3.11-6.3.13, Sec 3.10.1.18).",
+  "fast": true
+ },
+ {
+  "id": "DP2",
+  "title": "Bored pile capacity by BNBC 2020's SPT relations",
+  "category": "design",
+  "description": "Skin friction by Eqs 6.3.29 (clay) and 6.3.31 (sand), end bearing by Eq 6.3.33 with its caps, factor of safety 3.5.",
+  "fast": true
+ },
+ {
+  "id": "DP3",
+  "title": "Four-pile cap: pile loads, flexure and punching",
+  "category": "design",
+  "description": "Rigid-cap pile reactions under an axial load and biaxial moments, the moment at the column face and punching at the column with the ACI 13.4.2.5 share of the piles.",
+  "fast": true
+ },
+ {
+  "id": "DP5",
+  "title": "Driven pile capacity by the static method (α in clay, β and Nq in sand)",
+  "category": "design",
+  "description": "α of Eq 6.3.16 in clay, β of Eq 6.3.23 and Nq of Eq 6.3.24 / Fig 6.3.2 in sand with σ'v held at the critical depth (Sec 3.10.1.15).",
+  "fast": true
+ },
+ {
+  "id": "DP6",
+  "title": "Settlement of a single pile and of a pile group (short term)",
+  "category": "design",
+  "description": "Eqs 6.3.35a-c and 6.3.36 (Cp of Table 6.3.13) for one pile, Eqs 6.3.37-6.3.38 for the group (the larger).",
+  "fast": true
+ },
+ {
+  "id": "DP4",
+  "title": "Raft on Winkler springs: uniform and point loads",
+  "category": "design",
+  "description": "OpenSees plate on springs: settlement q/ks under a uniform load, and the deflection under a point load against Westergaard's infinite plate.",
+  "fast": true
+ },
+ {
+  "id": "DM1",
+  "title": "Equipment on a shell slab: consistent nodal loads",
+  "category": "design",
+  "description": "A pump's weight on one support inside a four-node shell goes to the element's nodes by its shape functions (dead load), and its impact allowance to the live load.",
+  "fast": true
+ },
+ {
+  "id": "DM2",
+  "title": "Sleeve through a beam: net-section shear",
+  "category": "design",
+  "description": "Design shear strength of a beam at a sleeve with the effective depth reduced by the sleeve's diameter.",
+  "fast": true
+ },
+ {
+  "id": "DM3",
+  "title": "Slab opening near a column: punching perimeter",
+  "category": "design",
+  "description": "The part of the punching critical section an opening near a column makes ineffective and the shear strength on what is left.",
+  "fast": true
+ },
+ {
+  "id": "AM1",
+  "title": "Forces at a beam opening from the analysis",
+  "category": "analysis",
+  "description": "The shear and moment the opening checks read at an opening of a simply supported beam.",
+  "fast": true
+ },
+ {
+  "id": "DB1",
+  "title": "Plumbing: daily demand and water storage",
+  "category": "design",
+  "description": "Population, daily demand, peak hourly demand, overhead tank and underground reservoir volumes and their drain pipes for a six-storey residential building.",
+  "fast": true
+ },
+ {
+  "id": "DB2",
+  "title": "Plumbing: a cold water riser from fixture units",
+  "category": "design",
+  "description": "Water supply fixture units of the flats a down-feed riser serves, the Hunter flow of Table 8.5.5 and the riser's diameter by the velocity of Sec 5.10.1(c)(ii).",
+  "fast": true
+ },
+ {
+  "id": "DB3",
+  "title": "Plumbing: a soil stack",
+  "category": "design",
+  "description": "Drainage fixture units of a soil stack through five storeys and its diameter from Table 8.6.14 and the water closets' outlet of Table 8.6.2.",
+  "fast": true
+ },
+ {
+  "id": "DB4",
+  "title": "Plumbing: a roof drain leader",
+  "category": "design",
+  "description": "The roof catchment of a drain (the roof split by the nearest drain) and its vertical leader from Table 8.7.2 at 88 mm/h.",
+  "fast": true
+ },
+ {
+  "id": "DB5",
+  "title": "Plumbing: a septic tank",
+  "category": "design",
+  "description": "The volume of a septic tank by Appendix S and its proportions by Sec 6.9.12.",
+  "fast": true
+ },
+ {
+  "id": "DW1",
+  "title": "Down-feed riser: residual heads at a floor",
+  "category": "design",
+  "description": "The residual head at the take-off and at the fixture of a floor fed from a roof tank through a riser, by Hazen-Williams with the fittings as equivalent lengths.",
+  "fast": true
+ },
+ {
+  "id": "DW2",
+  "title": "Transfer pump: total dynamic head and power",
+  "category": "design",
+  "description": "The pump from the underground reservoir to the roof tank: flow, friction in the pump main, total dynamic head and shaft power.",
+  "fast": true
+ },
+ {
+  "id": "DW3",
+  "title": "Tall building: static heads and the zone break",
+  "category": "design",
+  "description": "The static heads with the roof tank full against the 35 m of BNBC Sec 5.10.4.2, and the proposed source of the second pressure zone checked by building it into the model.",
+  "fast": true
+ },
+ {
+  "id": "AK1",
+  "title": "Tank wall under water: the shell model against a cantilever",
+  "category": "analysis",
+  "description": "Base moment and shear of a long tank wall fixed at its base and free at its top under a hydrostatic pressure, from the shell model of the tank design.",
+  "fast": true
+ },
+ {
+  "id": "DK1",
+  "title": "Flotation of an empty underground tank",
+  "category": "design",
+  "description": "Uplift on the base under the water table at the ground against the concrete and the soil on the toe.",
+  "fast": true
+ },
+ {
+  "id": "DK2",
+  "title": "Crack width of a tank wall",
+  "category": "design",
+  "description": "EN 1992-1-1 7.3.4 crack width of a wall in bending from its elastic cracked section.",
+  "fast": true
+ },
+ {
+  "id": "DK3",
+  "title": "Overhead tank: weight on the roof",
+  "category": "design",
+  "description": "Empty and full weight of an overhead tank, the load it puts on the roof structure.",
+  "fast": true
+ },
+ {
+  "id": "DE1",
+  "title": "Electrical: maximum demand and transformer",
+  "category": "design",
+  "description": "Connected load from the minimum load densities of Table 8.1.17 and the motors, the maximum demand with the 80 % load factor and the transformer and substation area.",
+  "fast": true
+ },
+ {
+  "id": "DE2",
+  "title": "Electrical: standby generator and fuel",
+  "category": "design",
+  "description": "The essential load, the generator set and its fuel for eight hours, and the room area of Table 8.1.24.",
+  "fast": true
+ },
+ {
+  "id": "DE3",
+  "title": "Electrical: riser and cable tray openings",
+  "category": "design",
+  "description": "The current of a busbar riser and its slab openings, and the beam web openings a cable tray needs where it crosses the beams of the floor above.",
+  "fast": true
+ },
+ {
+  "id": "DE4",
+  "title": "Electrical: lightning protection",
+  "category": "design",
+  "description": "The risk index of Table 8.1.27, the number of down conductors from the perimeter, the air spikes and the clearance of Eq 8.1.1.",
+  "fast": true
+ },
+ {
+  "id": "DF1",
+  "title": "Fire: systems a high-rise office needs",
+  "category": "design",
+  "description": "Whether the building is high-rise, and the systems Part 4 Chapter 5 asks of its offices and its basement shops.",
+  "fast": true
+ },
+ {
+  "id": "DF2",
+  "title": "Fire: fire water and reservoir",
+  "category": "design",
+  "description": "The standpipe and sprinkler flows of a combined system and the reservoir for the duration of the building's height.",
+  "fast": true
+ },
+ {
+  "id": "DF3",
+  "title": "Fire: sprinkler demand",
+  "category": "design",
+  "description": "The design area's demand by hand (density x area + hose) and by the hydraulic calculation with the heads as emitters.",
+  "fast": true
+ },
+ {
+  "id": "DF4",
+  "title": "Fire: standpipe friction",
+  "category": "design",
+  "description": "EPANET's head loss in a 30 m standpipe against Hazen-Williams by hand.",
+  "fast": true
+ },
+ {
+  "id": "DA1",
+  "title": "HVAC: supply air and the main duct",
+  "category": "design",
+  "description": "Supply airflow of a zone from its sensible load, its outdoor air by BNBC Table 8.2.3 and the main supply duct by equal friction as the shallowest rectangle of aspect 4.",
+  "fast": true
+ },
+ {
+  "id": "DA2",
+  "title": "HVAC: chillers and cooling tower heat rejection",
+  "category": "design",
+  "description": "Chillers for a 2000 kW plant and the heat their cooling towers reject with the minimum COP of BNBC Table 8.2.11.",
+  "fast": true
+ },
+ {
+  "id": "DA3",
+  "title": "HVAC: a duct through a beam web, and one routed below",
+  "category": "design",
+  "description": "The web opening a duct crossing a beam needs (position and size), and the clear height and floor raise when a deeper duct has to pass below the beam.",
+  "fast": true
+ },
+ {
+  "id": "DH1",
+  "title": "HVAC: outdoor air load of an office floor",
+  "category": "design",
+  "description": "Outdoor air of BNBC 2020 Table 8.2.3 for an office floor and its sensible and latent cooling at the Dhaka design condition of Table 8.2.2.",
+  "fast": true
+ },
+ {
+  "id": "DH2",
+  "title": "HVAC: the cooling load estimate of a box",
+  "category": "design",
+  "description": "The estimate SAEngine gives when EnergyPlus is not available, component by component, against the hand arithmetic.",
+  "fast": true
+ },
+ {
+  "id": "AH1",
+  "title": "HVAC: EnergyPlus conduction and ventilation in the steady state",
+  "category": "analysis",
+  "description": "EnergyPlus version 26.2.0's cooling load of a box with only wall conduction and outdoor air, made steady, against U A dT and the air-load formulas.",
+  "fast": false
+ },
+ {
+  "id": "DI1",
+  "title": "IFC export validated; a third-party IFC adopted",
+  "category": "design",
+  "description": "SAEngine's IFC4 and IFC2X3 exports of a two-bay frame with a stair pass IfcOpenShell's schema validation; buildingSMART's Building-Architecture sample validates and its walls and spaces come in through the architect-IFC import with their own lengths and widths.",
+  "fast": true
+ },
+ {
+  "id": "DI2",
+  "title": "Drawing sheets through DWG and back",
+  "category": "design",
+  "description": "Every sheet of the two-bay frame's drawing set is written as DWG with LibreDWG's dxf2dwg, read back with dwg2dxf and its entities counted per layer and type against the sheet's DXF; without LibreDWG only the copy SAEngine hands dxf2dwg is checked.",
+  "fast": true
+ },
+ {
+  "id": "DI3",
+  "title": "Clash benchmark and BCF round trip",
+  "category": "design",
+  "description": "A pipe through a beam (known overlap) and a duct riser beside a beam (known gap) against the frame's IFC, with a 100 mm clearance test; the clashes go out as BCF 3.0 and come back into a fresh coordination.",
+  "fast": true
+ },
+ {
+  "id": "DI4",
+  "title": "Hand take-off of a two-bay frame",
+  "category": "design",
+  "description": "Concrete, formwork and excavation of a two-bay frame on isolated footings by hand, against the bill of quantities.",
+  "fast": true
+ },
+ {
+  "id": "DI5",
+  "title": "Bill split by phase",
+  "category": "design",
+  "description": "The two-bay frame's bay A-B existing (its slab demolished), bay B-C new: the concrete kept, built and demolished by hand against the bill split by phase.",
+  "fast": true
+ },
+ {
+  "id": "DI6",
+  "title": "One room's cooling load against a published example",
+  "category": "design",
+  "description": "The fallback cooling estimate of one room on the inputs of NPTEL's worked example (Lesson 35, Q 10): the components computed alike are compared; the others are reported.",
+  "fast": true
+ }
+]

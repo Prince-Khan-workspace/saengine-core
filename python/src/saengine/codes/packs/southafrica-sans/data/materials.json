@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../schemas/materials.schema.json",
+  "$sources": [
+    "SANS 10100-1 (verify)"
+  ],
+  "structuralFcMin": 12.0,
+  "rebarFyMax": 600.0,
+  "sources": {
+    "structuralFcMin": "Not checked (verify): SANS 10100-1:2000 is paywalled; secondary sources give 20 MPa (cube) as the lowest grade of Table 2 and 25 MPa as usual RC practice. The parent's EN 1992-1-1 value kept until checked",
+    "rebarFyMax": "Not checked (verify): secondary sources give fy 450 MPa for high-yield bars (485 MPa hard-drawn wire) in SANS 10100-1 Table 3. The parent's EN 1992-1-1 value (600 MPa) kept until checked"
+  }
+}

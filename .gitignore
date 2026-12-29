@@ -1,19 +1,31 @@
-# Python
+# Virtual environments
+.venv/
+venv/
+/env/
+
+# Pytest
+.pytest_cache/
+
+# Python cache
 __pycache__/
 *.py[cod]
-.venv/
+
+# Coverage
+.coverage
+htmlcov/
+
+# Copilot simulation cache databases are LFS-backed test data, not source files.
+/workbench/extensions/copilot/test/simulation/cache/
+
+# Python packaging
 *.egg-info/
-.pytest_cache/
-.ruff_cache/
 
-# Node
-node_modules/
-out/
-dist/
+# Installer build output (scripts/build-installer.ps1)
+/VSCode-win32-x64/
+/dist/
 
-# Secrets and local files
-.env
-*.pem
-*.pfx
-Thumbs.db
-.DS_Store
+# Verification pack output when run without --out
+/python/verification/
+
+# The opt-in real-model smoke test (scripts/ai/smoke_build.py): transcripts stay local
+ai-smoke-*/

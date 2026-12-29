@@ -1,0 +1,12 @@
+"""SAEngine Python backend.
+
+The modelling core, OpenSees runner and result services come from the headless
+part of opensees-studio (``third_party/opensees-studio``). This package only adds
+what the SAEngine workbench needs on top: a JSON-RPC server and the glue that turns
+opensees-studio objects into JSON for the workbench.
+"""
+
+# The version of the shared core. In the single app always workbench/package.json's "version" (bumped
+# together; tests/test_version.py checks it). Archives (.civil) record it and are compared by it; a
+# program with a version of its own gives that separately (project/archive.py, "program").
+__version__ = "0.0.54"

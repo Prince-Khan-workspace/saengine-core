@@ -1,0 +1,25 @@
+{
+  "$schema": "../../../schemas/locations.schema.json",
+  "$replace": true,
+  "$sources": [
+    "E.030 2018 Anexo II (the seismic zone of each capital district, checked: VERIFY.md P1); E.020 12.3 and Anexo 2 (the least design wind speed 75 km/h: VERIFY.md P2)"
+  ],
+  "source": "E.030 2018: the seismic zone of each town's capital district (Anexo II, VERIFY.md P1); the wind speed is E.020's least design speed 75 km/h (20.8 m/s, 50 years, Art. 12.3) for every town, used with the base pack's ASCE 7 method and the pack's 1.25W combinations: Anexo 2's map may give more (VERIFY.md P2). Elsewhere a custom location: enter Z and V.",
+  "default": "lima",
+  "locations": {
+    "lima": { "name": "Lima", "zone": 4, "windSpeed": 20.8 },
+    "callao": { "name": "Callao", "zone": 4, "windSpeed": 20.8 },
+    "arequipa": { "name": "Arequipa", "zone": 3, "windSpeed": 20.8 },
+    "trujillo": { "name": "Trujillo", "zone": 4, "windSpeed": 20.8 },
+    "chiclayo": { "name": "Chiclayo", "zone": 4, "windSpeed": 20.8 },
+    "piura": { "name": "Piura", "zone": 4, "windSpeed": 20.8 },
+    "ica": { "name": "Ica", "zone": 4, "windSpeed": 20.8 },
+    "tacna": { "name": "Tacna", "zone": 4, "windSpeed": 20.8 },
+    "huancayo": { "name": "Huancayo", "zone": 3, "windSpeed": 20.8 },
+    "cajamarca": { "name": "Cajamarca", "zone": 3, "windSpeed": 20.8 },
+    "puno": { "name": "Puno", "zone": 3, "windSpeed": 20.8 },
+    "cusco": { "name": "Cusco", "zone": 2, "windSpeed": 20.8 },
+    "pucallpa": { "name": "Pucallpa", "zone": 2, "windSpeed": 20.8 },
+    "iquitos": { "name": "Iquitos", "zone": 1, "windSpeed": 20.8 }
+  }
+}

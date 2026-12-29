@@ -1,0 +1,12 @@
+{
+  "$schema": "../../../schemas/materials.schema.json",
+  "$sources": [
+    "ECP 203 (verify)"
+  ],
+  "structuralFcMin": 25.0,
+  "rebarFyMax": 500.0,
+  "sources": {
+    "structuralFcMin": "Not checked (verify): ECP 203-2020 is not openly published; secondary sources give fcu 20 MPa in general and 25 MPa with 500 MPa bars. The parent's BS 8110-1 value (fcu 25 MPa) kept until checked",
+    "rebarFyMax": "Not checked (verify): secondary sources give B500DWR (500 MPa) in ECP 203-2020 and 420 MPa in the 2017-2018 edition. The parent's BS 8110-1:1997 Table 3.1 value (500 MPa) kept until checked"
+  }
+}

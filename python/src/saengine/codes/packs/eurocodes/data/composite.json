@@ -1,0 +1,164 @@
+{
+  "$schema": "../../../schemas/composite.schema.json",
+  "$sources": [
+    "EN 1994-1-1:2004 (+AC:2009) Sections 2-6 (composite beams and columns, recommended values)"
+  ],
+  "source": "EN 1994-1-1 (method partialFactors: design strengths, headed studs PRd, the least degree of shear connection, columns by χ and the second-order moments); the detailing rules the pack does not give are SAEngine practice (see VERIFY.md)",
+  "materials": {
+    "concreteMin": 20,
+    "concreteMaxNormal": 60,
+    "steelFyMax": 460,
+    "note": "EN 1994-1-1 3.1(2): C20/25 to C60/75; 3.3(2): structural steel up to S460"
+  },
+  "stressBlock": {"concrete": 0.85},
+  "column": {
+    "encased": {"c1Base": 0.6, "c1Slope": 0.0001, "c1Max": 0.6, "barStiffnessShare": 1.0},
+    "filled": {"c2Rectangular": 1.0, "c2Circular": 1.0, "c3Base": 0.6, "c3Slope": 0.0001, "c3Max": 0.6}
+  },
+  "beam": {
+    "webCompact": 2.78,
+    "deck": {"ribHeightMax": 85.0, "studDiameterMax": 20.0, "studAboveDeck": 40.0, "slabAboveDeck": 50.0},
+    "longitudinalShear": {"method": "flangeStrut", "cotTheta": [1.0, 2.0], "nu": [0.6, 250], "aroundStuds": true},
+    "camber": {"share": 0.8, "minimum": 20, "step": 5}
+  },
+  "partialFactors": {
+    "method": "partialFactors",
+    "gammaA": 1.0,
+    "gammaC": 1.5,
+    "gammaS": 1.15,
+    "gammaV": 1.25,
+    "studSteel": 0.8,
+    "studConcrete": 0.29,
+    "studAspect": [3, 4],
+    "studFuMax": 500,
+    "transverseRibs": [0.7, 0.7],
+    "transverseMax": [0.85, 0.7],
+    "parallelRibs": 0.6,
+    "modulus": [22000, 10, 0.3],
+    "fcmIncrement": 8,
+    "minimumConnection": [355, 0.75, 0.03, 0.4],
+    "columnCurves": {"encasedMajor": "b", "encasedMinor": "c", "filled": "a"},
+    "imperfection": {"encasedMajor": 200, "encasedMinor": 150, "filled": 300},
+    "secondOrderStiffness": [0.9, 0.5],
+    "beta": [0.66, 0.44, 0.44],
+    "alphaM": [[355, 0.9], [460, 0.8]]
+  },
+  "compositeFire": {
+    "$replace": true,
+    "loadRatio": 0.65,
+    "phiFire": 1.0,
+    "concreteBlock": 0.85,
+    "beam": {
+      "method": "perPart",
+      "topFlangeFactor": 0.85
+    },
+    "filledColumn": {
+      "method": "tabulated",
+      "ratingsMin": [30, 60, 90, 120, 180],
+      "bands": [
+        {
+          "loadLevelMax": 0.28,
+          "minDim": [160, 200, 220, 260, 400],
+          "minRebarRatio": [0.0, 0.015, 0.03, 0.06, 0.06],
+          "minAxis": [0, 30, 40, 50, 60]
+        },
+        {
+          "loadLevelMax": 0.47,
+          "minDim": [260, 260, 400, 450, 500],
+          "minRebarRatio": [0.0, 0.03, 0.06, 0.06, 0.06],
+          "minAxis": [0, 30, 40, 50, 60]
+        },
+        {
+          "loadLevelMax": 0.66,
+          "minDim": [260, 450, 550, null, null],
+          "minRebarRatio": [0.03, 0.06, 0.06, null, null],
+          "minAxis": [30, 40, 50, null, null]
+        }
+      ]
+    },
+    "encasedColumn": {
+      "method": "tabulated",
+      "ratingsMin": [30, 60, 90, 120, 180, 240],
+      "minDim": [150, 180, 220, 300, 350, 400],
+      "minCover": [40, 50, 50, 75, 75, 75],
+      "minAxis": [20, 30, 40, 50, 60, 65]
+    },
+    "slab": {
+      "method": "effectiveThickness",
+      "ratingsMin": [30, 60, 90, 120, 180, 240],
+      "minThickness": [60, 80, 100, 120, 150, 175],
+      "lightweightFactor": 0.9,
+      "unreinforcedMaxHours": 0.5,
+      "barAxisMm": [20, 30, 40, 50, 60],
+      "barTempByRating": {
+        "30": [380, 260, 175, 120, 85],
+        "60": [580, 460, 360, 280, 215],
+        "90": [700, 580, 480, 395, 320],
+        "120": [790, 675, 575, 485, 405],
+        "180": [900, 800, 710, 620, 540]
+      }
+    },
+    "clauses": {
+      "code": "EN 1994-1-2",
+      "beam": "EN 1994-1-2 Sec 4.3.4.2 (per-part heating, plastic moment in fire)",
+      "filledColumn": "EN 1994-1-2 Table 4.7",
+      "encasedColumn": "EN 1994-1-2 Table 4.4",
+      "slabInsulation": "EN 1994-1-2 Sec 4.3.2, Annex D Table D.6, Eq D.4",
+      "slabLoadBearing": "EN 1994-1-2 Sec 4.3.2 / Annex D (deck lost, rib bars at temperature; R30 unreinforced: SAEngine practice)"
+    }
+  },
+  "sources": {
+    "method": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "materials": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "modulus": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "stressBlock": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "shearConnectors": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "encasedScope": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "encasedShear": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "encasedTransfer": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "encasedBars": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "encasedTies": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "encasedConnectors": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "encasedStud": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "coreFyMaxTied": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "filledScope": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "filledWall": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "filledShear": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "filledTransfer": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "filledConnectors": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "deflection": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "shrinkage": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "effectiveWidth": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "beamShear": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "construction": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "negativeFlexure": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "deckPerpendicular": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "deckParallel": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "positiveTransfer": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "negativeTransfer": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "stud": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "channel": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "studCount": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "studSpacing": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "slabReinforcement": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "encasedFlexure": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "connections": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "seismicReduction": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "faceBearingPlates": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "panelZone": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "compositeCompression": "SAEngine practice: the value of the pack this one extends, kept where the Eurocodes give no value or the pack does not enter one yet (see VERIFY.md)",
+    "partialFactors": "EN 1994-1-1 2.4.1.2 (γC 1.5, γS 1.15, γa = γM0 1.0, γV 1.25)",
+    "positiveFlexure": "EN 1994-1-1 6.2.1.2 (plastic resistance, 0.85 fcd), 6.2.1.3 (partial connection)",
+    "minimumConnection": "EN 1994-1-1 6.6.1.2(1), Eq 6.12 (equal flanges, Le <= 25 m)",
+    "studs": "EN 1994-1-1 6.6.3.1, Eqs 6.18-6.21; 6.6.4.1 (kl), 6.6.4.2 Table 6.2 (kt,max)",
+    "encasedCompression": "EN 1994-1-1 6.7.3.2(1), 6.7.3.3 (Ncr with (EI)eff, Ke 0.6), Table 6.5 (curves)",
+    "filledCompression": "EN 1994-1-1 6.7.3.2(1) (1.0 fcd of filled sections), 6.7.3.3, Table 6.5",
+    "encasedTension": "EN 1994-1-1 6.7.3.2",
+    "filledTension": "EN 1994-1-1 6.7.3.2",
+    "interaction": "EN 1994-1-1 6.7.3.4 ((EI)eff,II, k = β / (1 - NEd/Ncr,eff), e0 of Table 6.5), 6.7.3.6-6.7.3.7 (αM, μd)",
+    "longitudinalShear": "EN 1994-1-1 6.6.6.1-6.6.6.4 (shear planes a-a and b-b; EN 1992-1-1 6.2.4(4): Asf fyd / sf >= vEd hf / cot θf, vEd <= ν fcd sin θf cos θf, 1.0 <= cot θf <= 2.0 for a compression flange, ν of 6.2.2(6))",
+    "camber": "SAEngine practice: 80 % of the steel beam's deflection under the wet concrete, in 5 mm steps, none below 20 mm (EN 1994-1-1 gives no camber rule)",
+    "deck": "EN 1994-1-1 6.6.4.1(1) and 6.6.4.2 (hp <= 85 mm, d <= 20 mm through the deck), 6.6.5.8(1) (studs at least 2d = 40 mm above the deck for d = 20), 9.2.1(2) (hc >= 50 mm of composite slabs acting with a beam)",
+    "compositeFire": "EN 1994-1-2:2005 (+AC:2008) Sec 4.2 (Tables 4.4 and 4.7), Sec 4.3.2 / Annex D (Table D.6, Eq D.4), Sec 4.3.4.2 (composite beam plastic moment in fire with γM,fi = 1.0); ηfi = 0.65 (EN 1994-1-2 2.4.2)"
+  }
+}
