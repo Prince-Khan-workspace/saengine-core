@@ -1147,7 +1147,7 @@ def _restore_parts(
         if moved:
             raise Conflict(f"{', '.join(moved)} was changed while restoring.", moved)
         if changes:
-            save_parts(root, changes, bases, note)
+            save_parts(root, changes, bases, note, whole=True)
     except Conflict as error:
         raise VersionsError(f"{error} Restore again.", "conflict") from error
     except StoreError as error:

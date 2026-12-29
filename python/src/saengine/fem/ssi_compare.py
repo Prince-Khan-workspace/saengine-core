@@ -73,8 +73,8 @@ def _read(path: Path) -> str:
 
 def derive_fixed(project_root: str | Path) -> dict[str, Any]:
     """The fixed-base analysis model of the project (the derivation's result, see
-    :func:`saengine.rpc.handlers.derive_fem`): the same inputs with the supports fixed."""
-    from saengine.rpc.handlers import derive_fem
+    :func:`saengine.fem.derive_project.derive_fem`): the same inputs with the supports fixed."""
+    from saengine.fem.derive_project import derive_fem
 
     root = Path(project_root)
     settings = json.loads(_read(root / "02 Project Settings/project-settings.json"))

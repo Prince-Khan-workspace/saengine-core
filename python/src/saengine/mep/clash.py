@@ -24,10 +24,8 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import ifcopenshell
-import ifcopenshell.geom
 import numpy as np
 from shapely.geometry import MultiPoint, Point, Polygon
 
@@ -36,6 +34,10 @@ from saengine.library.mep import MepModel, Opening
 from saengine.library.objects import ObjectLibrary
 from saengine.mep.ifc_import import element_class, mep_elements, systems_of
 from saengine.services.geometry import bounded_id
+
+if TYPE_CHECKING:
+    import ifcopenshell
+
 
 TREE_BACKEND = "opencascade.trianglebvh"
 #: IfcOpenShell's clash types.
@@ -58,6 +60,8 @@ SLEEVE_STEP = 25.0
 
 
 def _settings() -> Any:
+    import ifcopenshell.geom
+
     settings = ifcopenshell.geom.settings()
     settings.set("use-world-coords", True)
     return settings
@@ -75,6 +79,8 @@ class ServiceShape:
 
 
 def service_shape(element: Any, ifc_class: str = "") -> ServiceShape | None:
+    import ifcopenshell.geom
+
     try:
         shape = ifcopenshell.geom.create_shape(_settings(), element)
     except Exception:  # noqa: BLE001 - elements without a body
@@ -282,6 +288,9 @@ def find_clashes(
     (mm across the service where it crosses), "opening" (the 07 MEP opening or shaft it passes
     through), "sleeve" (the proposed opening, in mep.json's format, or None), "note"}``.
     """
+
+    import ifcopenshell.geom
+
     notes: list[str] = []
     tree = ifcopenshell.geom.tree(backend=TREE_BACKEND)
     settings = ifcopenshell.geom.settings()
@@ -484,6 +493,9 @@ def open_models(
     project_root: str | Path, mep: MepModel
 ) -> tuple[list[tuple[str, str, ifcopenshell.file]], list[str]]:
     """The MEP IFC models of ``mep`` that can be read, and notes on those that cannot."""
+
+    import ifcopenshell
+
     root = Path(project_root)
     models, notes = [], []
     for model in mep.ifcModels:

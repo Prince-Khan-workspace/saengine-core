@@ -4,7 +4,7 @@ SDNF, CIS/2, the web viewer) write, each in its own format.
 Alpha 9 L12. The e2k exporter (:mod:`saengine.exporters.etabs`) writes the *building* (stories,
 objects, area loads) because its target rebuilds the analysis model from them. The formats here are
 written from SAEngine's own *analysis model* instead (``08 FEM/model.osmodel``, derived exactly as
-Run All's Derive step derives it, :func:`saengine.rpc.handlers.derive_fem`): joints, members,
+Run All's Derive step derives it, :func:`saengine.fem.derive_project.derive_fem`): joints, members,
 plates, sections, materials, supports, the load cases with their loads and the combinations of 02
 Project Settings. So the other program analyses the same model SAEngine analyses, loads and all.
 
@@ -1018,11 +1018,11 @@ def project_model(
 
     from pydantic import ValidationError
 
+    from saengine.fem.derive_project import derive_fem
     from saengine.library.materials import MaterialLibrary
     from saengine.library.objects import ObjectLibrary
     from saengine.library.settings import ProjectSettings
     from saengine.project.folder import ProjectError, open_project
-    from saengine.rpc.handlers import derive_fem
 
     try:
         p = open_project(project)

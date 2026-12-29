@@ -20,12 +20,11 @@ import hashlib
 import json
 import math
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import ifcopenshell
-import ifcopenshell.util.element
-import ifcopenshell.util.placement
-import ifcopenshell.util.unit
+if TYPE_CHECKING:
+    import ifcopenshell
+
 
 _COLOURS = {
     "added": {"colour": "green", "hex": "#22c55e", "ansi": "\033[32m"},
@@ -36,6 +35,8 @@ _ANSI_RESET = "\033[0m"
 
 
 def _open_ifc(source: str | Path | bytes | ifcopenshell.file) -> ifcopenshell.file:
+    import ifcopenshell
+
     if isinstance(source, ifcopenshell.file):
         return source
     if isinstance(source, bytes):
@@ -78,6 +79,10 @@ def _canonical_entity(value: Any, depth: int = 0) -> Any:
 
 def _shape_hash(element: Any) -> str:
     """SHA-256 hash of an element's representation geometry and voids (independent of STEP ids)."""
+
+    import ifcopenshell
+    import ifcopenshell.util.unit
+
     reps = []
     rep = getattr(element, "Representation", None)
     if rep is not None:
@@ -109,6 +114,9 @@ def _shape_hash(element: Any) -> str:
 
 
 def _placement_matrix(element: Any, scale_to_m: float) -> list[list[float]] | None:
+    import ifcopenshell
+    import ifcopenshell.util.placement
+
     placement = getattr(element, "ObjectPlacement", None)
     if placement is None:
         return None
@@ -132,6 +140,9 @@ def _placement_matrix(element: Any, scale_to_m: float) -> list[list[float]] | No
 
 
 def _material_name(element: Any) -> str | None:
+    import ifcopenshell
+    import ifcopenshell.util.element
+
     try:
         mat = ifcopenshell.util.element.get_material(element)
     except Exception:  # noqa: BLE001
@@ -142,6 +153,9 @@ def _material_name(element: Any) -> str | None:
 
 
 def _key_properties(element: Any) -> dict[str, Any]:
+    import ifcopenshell
+    import ifcopenshell.util.element
+
     try:
         psets = ifcopenshell.util.element.get_psets(element)
     except Exception:  # noqa: BLE001
@@ -157,6 +171,9 @@ def _key_properties(element: Any) -> dict[str, Any]:
 
 
 def _snapshot(ifc: ifcopenshell.file) -> dict[str, dict[str, Any]]:
+    import ifcopenshell
+    import ifcopenshell.util.unit
+
     scale = ifcopenshell.util.unit.calculate_unit_scale(ifc)
     elements: list[Any] = list(ifc.by_type("IfcElement")) + list(ifc.by_type("IfcBuildingStorey"))
     snap: dict[str, dict[str, Any]] = {}

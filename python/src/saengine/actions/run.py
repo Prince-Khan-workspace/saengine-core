@@ -35,6 +35,7 @@ from saengine.actions.registry import UnknownAction, get
 from saengine.actions.result import ActionResult, BatchResult, Problem
 from saengine.actions.validate import check_changes
 from saengine.actions.view import ProjectView
+from saengine.project import ownership
 from saengine.project.saving import StoreError, save_parts
 
 
@@ -193,6 +194,11 @@ def _one(
             return result
         changed = [p for p, d in view.changes().items() if before.get(p, object()) != d]
         if changed:
+            try:
+                texts = view.change_texts()
+                ownership.check(view.root, {path: texts.get(path) for path in changed})
+            except ownership.NotOwned as error:
+                return _not_saved(name, error)
             errors, warnings = check_changes(view, before, changed)
             if errors:
                 return ActionResult(

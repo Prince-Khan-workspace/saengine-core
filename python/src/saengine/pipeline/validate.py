@@ -242,7 +242,7 @@ def validate_part(project: Project, part: str) -> PartValidation:
         except ValidationError as exc:
             problems = _pydantic(exc)
     elif part == "fem":
-        from saengine.rpc.handlers import validate_project
+        from saengine.rpc.common import validate_project
 
         outcome = validate_project(str(path))
         problems = [_problem(str(e)) for e in outcome.get("errors") or []]

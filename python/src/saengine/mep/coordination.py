@@ -28,11 +28,8 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import ifcopenshell
-import ifcopenshell.geom
-import ifcopenshell.util.element
 import numpy as np
 
 from saengine.library.mep import (
@@ -44,6 +41,10 @@ from saengine.library.mep import (
 )
 from saengine.mep import clash
 from saengine.mep.ifc_import import element_class, mep_elements
+
+if TYPE_CHECKING:
+    import ifcopenshell
+
 
 ARCHITECTURE_PSET = "SAEngine_Architecture"
 MEP_SETS = ("mechanical", "plumbing", "fire", "electrical")
@@ -114,6 +115,10 @@ def _physical(model: ifcopenshell.file) -> list[Any]:
 def element_sets(project_root: str | Path, mep: MepModel, wanted: set[str]) -> ElementSets:
     """The element sets the tests need (``wanted``): only the files those sets come from are
     exported or opened."""
+
+    import ifcopenshell
+    import ifcopenshell.util.element
+
     root = Path(project_root)
     result = ElementSets()
 
@@ -306,6 +311,9 @@ def run_tests(
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
     """Runs the enabled tests (or those of ``test_ids``) of the coordination of ``mep``.
     Returns (clashes, per test ``{"test", "name", "found", "coordinated"}``, notes)."""
+
+    import ifcopenshell.geom
+
     coordination = coordination_of(mep)
     tests = [
         t for t in coordination.tests if (t.id in test_ids if test_ids is not None else t.enabled)

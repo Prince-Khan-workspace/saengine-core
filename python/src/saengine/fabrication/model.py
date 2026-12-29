@@ -47,7 +47,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from saengine.drawings.sheets.steel import natural_key
+from saengine.design.steel_members import joist_label, natural_key
 
 Point = tuple[float, float]
 Point3 = tuple[float, float, float]
@@ -516,7 +516,7 @@ def _paint(s: Any) -> float:
 
 
 def _members(bim: Any, objects: Any, materials: Any) -> list[_Member]:
-    from saengine.drawings.sheets.steel import steel_members
+    from saengine.design.steel_members import steel_members
     from saengine.library.steel_sections import section_of_profile
 
     types = {o.id: o for o in objects.objects}
@@ -546,16 +546,6 @@ def _members(bim: Any, objects: Any, materials: Any) -> list[_Member]:
             )
         )
     return out
-
-
-def joist_label(joist: Any) -> str:
-    """How the drawings and the bills name an open-web joist: as the bill of quantities names
-    it (:mod:`saengine.boq.quantities`), its designation, else its depth."""
-    if getattr(joist, "designation", None):
-        return str(joist.designation)
-    if getattr(joist, "kind", "joist") == "joistGirder":
-        return f"joist girder {float(joist.depth):g} mm deep"
-    return f"open-web joist {float(joist.depth):g} mm deep"
 
 
 def opening_centres(openings: Any, length: float) -> tuple[list[float], float, float]:
@@ -1284,8 +1274,7 @@ class _Builder:
 
     def _gusset(self, me: _Member, piece: _Piece, which: str, sup: _Support | None, c: Any) -> None:
         from saengine.design.steel_connections import whitmore_width
-        from saengine.drawings.sheets.model import SteelConnectionDetail
-        from saengine.drawings.sheets.steel import GussetGeometry
+        from saengine.design.steel_members import GussetGeometry, SteelConnectionDetail
 
         s = me.s
         shape = s.shape if s is not None else me.m.shape

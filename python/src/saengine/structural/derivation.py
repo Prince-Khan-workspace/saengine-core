@@ -31,3 +31,24 @@ def kept_derivation(root: Path, model: dict[str, Any]) -> Any:
     if not isinstance(data, dict) or data.get("key") != _derivation_key(description):
         return None
     return SimpleNamespace(notes=data.get("notes") or [], summary=data.get("summary") or {})
+
+
+def keep_derivation(model_dir: str | Path, derivation: Any) -> None:
+    """Keeps the notes and code values of ``derivation`` (:class:`saengine.fem.derive.
+    Derivation`) beside the model in ``model_dir`` (``08 FEM``), for the report; a failure is
+    ignored (the report then derives the model again)."""
+    try:
+        description = derivation.project.get("meta", {}).get("description")
+        text = json.dumps(
+            {
+                "key": _derivation_key(description),
+                "notes": list(derivation.notes),
+                "summary": derivation.summary,
+            },
+            ensure_ascii=False,
+            allow_nan=False,
+            default=str,
+        )
+        (Path(model_dir) / Path(DERIVATION_FILE).name).write_text(text, encoding="utf-8")
+    except (OSError, ValueError, TypeError, AttributeError):
+        pass

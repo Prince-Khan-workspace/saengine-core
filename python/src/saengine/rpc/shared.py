@@ -49,6 +49,12 @@
   ``share/unlock`` ``{projectRoot, part, user?, note?|force?}``, ``share/heartbeat``
   ``{projectRoot, user?, part?, leaving?}``: the office copy of the versions
   (``saengine.project.share``), in the versions threads.
+- ``actions/list`` ``{kind?}`` -> the actions' catalogue (each with ``kind`` and ``writes``);
+  ``actions/run`` ``{projectRoot, steps, overrides?, write?, stopOnError?}`` -> a batch's
+  ``{ok, results, changes, failed_step, written, cancelled, version}``; ``actions/cancel``
+  ``{}`` -> ``{cancelled}`` stops the batches in progress before their next step (a Run All at
+  its next step boundary); they answer what was done (``saengine.actions``); a
+  separate program has those that change its own parts
 - ``features/list``, ``features/run``, ``features/context``, ``features/locate``: the ribbon's buttons,
   their inputs and runs (:mod:`saengine.features`)
 
@@ -845,6 +851,35 @@ def codes_diff(pack_a: str, pack_b: str, *, project_root: str | None = None) -> 
         }
 
 
+def actions_list(kind: str | None = None) -> list[dict[str, Any]]:
+    """The catalogue of shared editing actions (``saengine.actions.list_actions``): each with
+    ``name, summary, kind, writes, parts, params_schema, example``."""
+    from saengine.actions import list_actions
+
+    return [a.model_dump(mode="json") for a in list_actions(kind)]
+
+
+def actions_run(
+    project_root: str,
+    steps: list[dict[str, Any]],
+    overrides: dict[str, str] | None = None,
+    write: bool = False,
+    stop_on_error: bool = True,
+) -> dict[str, Any]:
+    """Runs a batch of actions on the project (``saengine.actions.run_actions``): ``{ok,
+    results, changes, failed_step, written, cancelled, version}``; all or nothing per segment
+    (the edits before a run step are written first and stay written: ``written``), ``changes``
+    the changed part files' texts by path. ``overrides``: the editors' unsaved texts by path.
+    A cancelled request (``actions/cancel``) stops before the next step and answers what was
+    done."""
+    from saengine.actions import run_actions
+
+    result = run_actions(
+        project_root, steps, overrides=overrides, write=write, stop_on_error=stop_on_error
+    )
+    return result.model_dump(mode="json")
+
+
 def register(server: Any) -> None:
     """Adds the shared methods to the server."""
     # Here and not above: rpc.handlers takes the functions above from this file, and a program
@@ -1168,7 +1203,32 @@ def register(server: Any) -> None:
 def _register_features(server: Any) -> None:
     """The ribbon buttons' features (saengine.features): their inputs and runs."""
     from saengine import features
-    from saengine.rpc.host import _in_worker, _plain
+    from saengine.rpc.host import _in_worker, _plain, _versions_worker
+
+    # The shared editing actions (saengine.actions): a batch runs under the project's versions
+    # lock, so it never interleaves with a save, a restore or another batch on the project.
+    @server.feature("actions/list")
+    def _actions_list(params: Any) -> list[dict[str, Any]]:
+        args = _plain(params) or {}
+        return actions_list(args.get("kind"))
+
+    # Stop for a batch in progress (the chat's Stop, the progress notification's Cancel): it
+    # stops before its next step, a Run All at its next step boundary, and answers what was done
+    # (``cancelled``). Answered at once on the server's thread.
+    @server.feature("actions/cancel")
+    def _actions_cancel(params: Any) -> dict[str, Any]:
+        return {"cancelled": jobs.cancel(["actions/run"])}
+
+    @server.feature("actions/run")
+    @_versions_worker
+    def _actions_run(args: dict[str, Any]) -> dict[str, Any]:
+        return actions_run(
+            args["projectRoot"],
+            args.get("steps") or [],
+            args.get("overrides"),
+            bool(args.get("write")),
+            args.get("stopOnError") is not False,
+        )
 
     @server.feature("features/list")
     def _features_list(params: Any) -> list[dict[str, Any]]:

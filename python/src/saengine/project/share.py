@@ -296,7 +296,7 @@ def _receive_parts(
     bases = {f: revision_of(v._blob(repo, before[f][0]) if f in before else None) for f in changes}
     try:
         if changes:
-            save_parts(root, changes, bases, "Shared project")
+            save_parts(root, changes, bases, "Shared project", whole=True)
     except Conflict as error:
         raise ShareError(f"{error} Sync again.", "conflict") from error
     except StoreError as error:

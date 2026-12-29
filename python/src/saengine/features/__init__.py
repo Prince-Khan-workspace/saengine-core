@@ -284,8 +284,50 @@ def _resolve_links(strict: bool = False) -> None:
         if owner is not None and item in _PENDING_LINKS:
             _PENDING_LINKS.remove(item)
             _register_link(item[0], item[1], item[2], owner, item[4])
+    if strict and _PENDING_LINKS and _alone():
+        for item in list(_PENDING_LINKS):
+            _PENDING_LINKS.remove(item)
+            _register_elsewhere(*item)
     if strict and _PENDING_LINKS:
         raise ValueError(f"links to features that are not registered: {_PENDING_LINKS}")
+
+
+# Start of a feature id -> the program of the suite that has the feature.
+_PROGRAMS = {
+    "architecture": "Floor Plan",
+    "bim": "3D BIM",
+    "boq": "BOQ",
+    "documents": "Drawings",
+    "exports": "Drawings",
+    "fem": "FEM",
+    "foundations": "Substructure",
+    "materials": "Libraries",
+    "memberData": "Floor Plan",
+    "mepPlumbing": "Plumbing",
+    "obj": "Libraries",
+    "plan": "Floor Plan",
+    "settings": "Codes",
+    "studiesEnvironment": "HVAC",
+}
+
+
+def _alone() -> bool:
+    """Whether this is the engine of one program of the suite, without the other programs."""
+    from importlib.util import find_spec
+
+    return find_spec("saengine.rpc.programs.rest") is None
+
+
+def _register_elsewhere(feature_id: str, title: str, part: str, to: str, module: str) -> None:
+    """Registers a link to a feature of another program: running it says where the tool is."""
+    program = next((p for start, p in _PROGRAMS.items() if to.startswith(start)), None)
+    where = f"SAEngine {program}" if program else "another SAEngine program"
+
+    def run_elsewhere(ctx: FeatureContext, values: dict[str, Any]) -> FeatureResult:
+        return result(problems=[f"{title} is a tool of {where}. Open the project there to run it."])
+
+    run_elsewhere.__module__ = module
+    feature(feature_id, title, part=part, help=f"A tool of {where}.")(run_elsewhere)
 
 
 def _register_link(feature_id: str, title: str, part: str, owner: Feature, module: str) -> None:
@@ -394,7 +436,7 @@ def _load_one(feature_id: str) -> Feature | None:
         module = _index().get(feature_id)
         if module:
             importlib.import_module(module)
-            _resolve_links()
+            _resolve_links(strict=_alone())
         if feature_id not in REGISTRY:
             load_all()
     return REGISTRY.get(feature_id)

@@ -252,13 +252,13 @@ def create_building(
     if soil_text is not None:
         path = root / "01 Soil Report" / "soil-report.json"
         path.parent.mkdir(exist_ok=True)
-        save_part(path, like_file(path, soil_text))
+        save_part(path, like_file(path, soil_text), whole=True)
         files.append(path)
     for folder, main in OTHER_PARTS.items():
         (root / folder).mkdir(exist_ok=True)
         if main is not None and not (root / folder / main[0]).exists():
             path = root / folder / main[0]
-            save_part(path, like_file(path, starting_file(main[1])))
+            save_part(path, like_file(path, starting_file(main[1])), whole=True)
             files.append(path)
     return {
         "root": str(root),

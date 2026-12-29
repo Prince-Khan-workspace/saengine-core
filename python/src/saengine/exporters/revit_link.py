@@ -35,6 +35,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from saengine.project import ownership
 from saengine.project.saving import StoreError, like_file, save_part
 
 SCHEMA_ID = "saengine.structuralExchange/1"
@@ -239,7 +240,7 @@ def _elements(building: Any) -> list[dict[str, Any]]:
 
 def _rebar(root: Path, building: Any, objects: Any, notes: list[str]) -> list[dict[str, Any]]:
     """The designed bars of the beams and columns, as the 3D cages draw them."""
-    from saengine.pipeline.drawings import rebar_cages
+    from saengine.pipeline.detailing_inputs import rebar_cages
 
     try:
         cages = rebar_cages(root, check=False)
@@ -1221,6 +1222,10 @@ def apply_import(project: str | Path, path: str | Path, change_ids: list[str]) -
     from saengine.project.folder import base_of, read_text
 
     p = _project(project)
+    try:
+        ownership.require("floorPlan", "05 Floor Plan/floor-plan.json")
+    except ownership.NotOwned as error:
+        raise RevitLinkError(str(error)) from error
     preview = preview_import(p.root, path)
     wanted = set(change_ids)
     picked = [c for c in preview["changes"] if c["id"] in wanted]

@@ -48,6 +48,7 @@ import types
 import zipfile
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
@@ -197,8 +198,7 @@ def _files(folder: str) -> Iterator[tuple[tuple[str, ...], os.DirEntry]]:
 
 def _signature(pack_dir: Path) -> tuple:
     """(relative path, mtime, size) of the pack's files: changes when any file changes. The
-    files are in the order of ``sorted(pack_dir.rglob("*"))`` (the value is part of
-    :attr:`CodePack.fingerprint`, kept in the stamps of results)."""
+    files are in the order of ``sorted(pack_dir.rglob("*"))``."""
     entries = []
     for parts, entry in _files(str(pack_dir)):
         try:
@@ -208,6 +208,21 @@ def _signature(pack_dir: Path) -> tuple:
         entries.append((parts, st.st_mtime_ns, st.st_size))
     entries.sort(key=lambda e: [os.path.normcase(part) for part in e[0]])
     return tuple(("/".join(parts), mtime, size) for parts, mtime, size in entries)
+
+
+@lru_cache(maxsize=256)
+def _content(pack_dir: Path, signature: tuple) -> str:
+    """A hash of the files of ``signature`` (:func:`_signature`), whatever their times and line
+    ends: every program of the suite has its own copy of the packs."""
+    h = hashlib.sha1()
+    for name, mtime, size in signature:
+        try:
+            data = (pack_dir / name).read_bytes().replace(b"\r\n", b"\n")
+        except OSError:
+            data = repr((mtime, size)).encode()
+        h.update(f"{name}|{len(data)}|".encode())
+        h.update(data)
+    return h.hexdigest()
 
 
 def _folder_stamp(folder: Path) -> tuple | None:
@@ -761,15 +776,17 @@ class CodePack:
     @property
     def fingerprint(self) -> str:
         """A hash of what the pack's values come from: the packs of its chain (id, version,
-        scope and the files' times and sizes) and the project's overrides. Changes whenever a
-        value read from this pack can change (for stamps of kept results)."""
+        scope and the files' contents) and the project's overrides. Changes whenever a value
+        read from this pack can change (for stamps of kept results), and is the same in every
+        program that has the same packs: Drawings uses the design FEM kept."""
         found = self.__dict__.get("_fingerprint")
         if found is not None:
             return found
         h = hashlib.sha1()
         for f in self._chain:
             version = f.manifest.version if f.manifest else None
-            h.update(repr((f.id, version, f.scope, f.signature)).encode())
+            content = _content(f.path, f.signature)
+            h.update(repr((f.id, version, f.scope, content)).encode())
         h.update(repr(self._fallback_from).encode())
         if self._overrides or self._override_problems:
             from saengine.codes import overrides as overrides_mod

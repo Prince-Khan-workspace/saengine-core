@@ -249,7 +249,7 @@ def _current_analysis(root: Path) -> tuple[dict[str, Any], Path, dict[str, Any] 
     """The project's analysed model, its results folder and faces when the model is derived
     from the project's files as they are and the results are its own (Run All's tests:
     ``derivation_state``, ``results_current``), else None."""
-    from saengine.pipeline.run_all import (
+    from saengine.pipeline.run_state import (
         DERIVATION_INPUTS,
         derivation_state,
         results_current,

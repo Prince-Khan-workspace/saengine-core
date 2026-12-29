@@ -128,7 +128,7 @@ class Letterhead(_Model):
         default=None,
         title="Logo",
         description="A PNG or JPEG file, its path relative to the project folder.",
-        pattern=r"(?i)^[^:*?\"<>|]+\.(png|jpe?g)$",
+        pattern=r'^[^:*?"<>|]+\.([pP][nN][gG]|[jJ][pP][eE]?[gG])$',
     )
 
 

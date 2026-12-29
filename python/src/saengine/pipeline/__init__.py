@@ -11,10 +11,7 @@ light submodules (e.g. :mod:`.drawings`, asked for the drawing list on every ope
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
-
-if TYPE_CHECKING:
-    from saengine.pipeline.run_all import STEP_IDS, RunAllResult, StepResult, run_all
+from typing import Any
 
 __all__ = ["STEP_IDS", "RunAllResult", "StepResult", "run_all"]
 

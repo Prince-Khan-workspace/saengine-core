@@ -621,7 +621,7 @@ class ImportedProject:
                     ],
                 }
             )
-        save_parts(root, {p: like_file(root / p, text) for p, text in texts.items()})
+        save_parts(root, {p: like_file(root / p, text) for p, text in texts.items()}, whole=True)
         return [root / p for p in texts]
 
 

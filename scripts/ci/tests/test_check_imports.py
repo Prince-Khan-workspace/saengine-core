@@ -21,10 +21,10 @@ spec.loader.exec_module(rule)
 def package(tmp_path, monkeypatch):
     """A small package, and a baseline of its own."""
     root = tmp_path / "saengine"
-    for name in ("", "library", "fem", "soil", "actions", "cli"):
+    for name in ("", "library", "report", "soil", "automation", "cli"):
         (root / name).mkdir(parents=True, exist_ok=True)
         (root / name / "__init__.py").write_text("", encoding="utf-8")
-    (root / "actions" / "jobs.py").write_text("", encoding="utf-8")
+    (root / "automation" / "jobs.py").write_text("", encoding="utf-8")
     monkeypatch.setattr(rule, "PACKAGE", root)
     monkeypatch.setattr(rule, "BASELINE", tmp_path / "baseline.json")
     monkeypatch.setattr(rule.wrong_way, "__defaults__", (root,))
@@ -46,21 +46,37 @@ def test_owner_takes_the_longest_prefix():
 
 
 def test_finds_every_form_of_import(package):
-    write(package, "soil/a.py", "def f():\n    from saengine.fem import x\n")
-    write(package, "soil/b.py", "from ..actions import jobs\n")
-    write(package, "soil/c.py", "import saengine.fem\nfrom saengine import library\n")
-    assert rule.wrong_way() == {"soil.a -> fem", "soil.b -> actions.jobs", "soil.c -> fem"}
+    write(package, "soil/a.py", "def f():\n    from saengine.report import x\n")
+    write(package, "soil/b.py", "from ..automation import jobs\n")
+    write(package, "soil/c.py", "import saengine.report\nfrom saengine import library\n")
+    write(package, "soil/d.py", 'import importlib\n\nimportlib.import_module("saengine.report")\n')
+    assert rule.wrong_way() == {
+        "soil.a -> report",
+        "soil.b -> automation.jobs",
+        "soil.c -> report",
+        "soil.d -> report",
+    }
 
 
 def test_shared_code_and_tools(package):
     write(package, "library/a.py", "from saengine.soil import x\n")
-    write(package, "cli/a.py", "from saengine.soil import x\nfrom saengine.fem import y\n")
-    write(package, "fem/a.py", "from saengine.library import x\nfrom . import b\n")
+    write(package, "cli/a.py", "from saengine.soil import x\nfrom saengine.report import y\n")
+    write(package, "report/a.py", "from saengine.library import x\nfrom . import b\n")
     assert rule.wrong_way() == {"library.a -> soil"}
 
 
+def test_a_parent_package_counts_too(package, monkeypatch):
+    """Importing soil.data.x runs soil/__init__.py: it is another program's all the same."""
+    monkeypatch.setitem(rule.OWNERS, "soil.data", "shared")
+    (package / "soil" / "data").mkdir()
+    write(package, "soil/data/__init__.py", "")
+    write(package, "soil/data/x.py", "")
+    write(package, "report/a.py", "import saengine.soil.data.x\n")
+    assert rule.wrong_way() == {"report.a -> soil"}
+
+
 def test_the_list_only_gets_shorter(package, capsys):
-    write(package, "soil/a.py", "import saengine.fem\n")
+    write(package, "soil/a.py", "import saengine.report\n")
     assert rule.main([]) == 1  # new
     assert rule.main(["--update"]) == 1  # --update does not let it in
     assert rule.main(["--accept-new"]) == 0

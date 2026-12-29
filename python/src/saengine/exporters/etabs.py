@@ -1925,7 +1925,7 @@ def export_e2k(
     if derive:
         import json
 
-        from saengine.rpc.handlers import derive_fem
+        from saengine.fem.derive_project import derive_fem
 
         result = derive_fem(
             texts["bim"],  # type: ignore[arg-type]

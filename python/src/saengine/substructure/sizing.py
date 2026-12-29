@@ -116,8 +116,8 @@ PLOT_TOLERANCE = 10.0
 
 
 def natural_key(text: str) -> tuple[Any, ...]:
-    """C2 before C10 (:func:`saengine.drawings.sheets.steel.natural_key`)."""
-    from saengine.drawings.sheets.steel import natural_key as key
+    """C2 before C10 (:func:`saengine.design.steel_members.natural_key`)."""
+    from saengine.design.steel_members import natural_key as key
 
     return key(text)
 

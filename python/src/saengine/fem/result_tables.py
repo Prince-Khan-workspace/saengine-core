@@ -731,7 +731,7 @@ def _studio_table(
     history, and the tables of a model SAEngine did not derive), in model units."""
     from opensees_studio.services.persistence import load_project
 
-    from saengine.rpc.handlers import _tables_for
+    from saengine.fem.studio_tables import tables_for
     from saengine.structural.results import _manifest, load_cached
 
     manifest = _manifest(out_dir)
@@ -741,7 +741,7 @@ def _studio_table(
     if entry is None:
         raise ValueError(f"unknown result {key}")
     project = load_project(str(project_path))
-    tables = _tables_for(load_cached(entry, out_dir), project)
+    tables = tables_for(load_cached(entry, out_dir), project)
     index = int(table.split(":")[1])
     if table.startswith("static:") and index == 3:
         index = len(tables) - 1  # the history follows the three tables

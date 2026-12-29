@@ -138,7 +138,7 @@ def results_data(project_root: Path, report: ExchangeReport) -> dict[str, Any]:
     model_file = project_root / "08 FEM" / "model.osmodel"
     if (results / "manifest.json").is_file() and model_file.is_file():
         try:
-            from saengine.rpc.handlers import story_response
+            from saengine.fem.story_response import story_response
 
             response = story_response(str(results), str(model_file))
             out["drifts"] = _drift_rows(response)
@@ -444,7 +444,7 @@ def export_web_viewer(
         )
     if ifc:
         try:
-            from saengine.pipeline.exports import ExportError, export_ifc
+            from saengine.pipeline.ifc_export import ExportError, export_ifc
 
             files += export_ifc(p, folder / f"{p.name}.ifc")
         except (ExportError, OSError) as error:  # the IFC is an extra of the viewer

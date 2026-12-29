@@ -50,38 +50,89 @@ OWNERS = {
     "api": TOOLS,
     "cli": TOOLS,
     "verification": TOOLS,
-    "actions": "hub",
+    "actions": SHARED,  # the editing actions; each engine has those of its own parts
+    "actions.catalogue.run": "hub",
+    "actions.catalogue.run_fem": "fem",
     "ai": "hub",
     "automation": "hub",
     "office": "hub",
-    "pipeline": "hub",
+    "pipeline": SHARED,  # the part statuses, the design run and what the drawings detail with
+    "pipeline.drawings": "drawings",
+    "pipeline.exports": "hub",
+    "pipeline.hub": "hub",
+    "pipeline.run_all": "hub",
     "rpc": SHARED,  # the server and the methods every program has
     "rpc.programs.soil": "soil",
-    # The other programs' methods, together until each has a file of its own in rpc/programs.
+    "rpc.programs.codes": "codes",
+    "rpc.programs.libraries": "libraries",
+    "rpc.programs.floorplan": "floorplan",
+    "rpc.programs.bim": "bim",
+    "rpc.programs.fem": "fem",
+    "rpc.programs.substructure": "substructure",
+    "rpc.programs.boq": "boq",
+    "rpc.programs.drawings": "drawings",
+    "rpc.programs.plumbing": "plumbing",
+    "rpc.programs.hvac": "hvac",
+    "rpc.programs.electrical": "electrical",
+    "rpc.programs.fire": "fire",
+    "rpc.programs.coordination": "coordination",
+    # What belongs to no one program (Run All, automation, new projects), and every function under
+    # its old name: only the single app has these.
     "rpc.programs.rest": "hub",
     "rpc.handlers": "hub",
     "rpc.office": "hub",
     "rpc.u3_handlers": "hub",
     "rpc.u6d_handlers": "hub",
     "rpc.u6e_handlers": "hub",
-    "gis": "soil",
     "soil": "soil",
-    "bim": "bim",
-    "importers": "bim",
-    "environment": "hvac",
-    "hvac": "hvac",
-    "plumbing": "plumbing",
-    "electrical": "electrical",
-    "fire": "fire",
-    "mep": "coordination",
-    "fem": "fem",
-    "special": "fem",
-    "substructure": "substructure",
-    "boq": "boq",
-    "drawings": "drawings",
-    "exporters": "drawings",
-    "fabrication": "drawings",
     "report": "drawings",
+    # Calculations that more than one program needs: shared where they are. The modules that only
+    # one program uses are named below their package.
+    "bim": SHARED,
+    "boq": SHARED,
+    "boq.construction_schedule": "boq",
+    "boq.phasing": "boq",
+    "boq.workbook": "boq",
+    "drawings": SHARED,  # the 3D reinforcement cages
+    "drawings.automation": "drawings",
+    "drawings.sheets": "drawings",
+    "electrical": SHARED,
+    "environment": SHARED,
+    "exporters": SHARED,
+    "exporters.cis2": "drawings",
+    "exporters.exchange": "drawings",
+    "exporters.f2k": "drawings",
+    "exporters.s2k": "drawings",
+    "exporters.sdnf": "drawings",
+    "exporters.std": "drawings",
+    "fabrication": SHARED,
+    "fabrication.bvbs": "drawings",
+    "fabrication.export": "drawings",
+    "fem": SHARED,
+    "fem.cost_optimisation": "fem",
+    "fem.cutting_patterns": "fem",
+    "fem.existing_masonry": "fem",
+    "fem.record_search": "fem",
+    "fem.shoring": "fem",
+    "fem.steel_sizing": "fem",
+    "fire": SHARED,
+    "fire.summary": "fire",
+    "gis": SHARED,
+    "hvac": SHARED,
+    "hvac.routing": "hvac",
+    "importers": SHARED,  # the neutral model; each program's reader is 3D BIM's
+    "importers.etabs": "bim",
+    "importers.project": "bim",
+    "importers.safe": "bim",
+    "importers.sap2000": "bim",
+    "importers.staad": "bim",
+    "mep": SHARED,
+    "mep.fabrication": "coordination",
+    "mep.ids": "coordination",
+    "plumbing": SHARED,
+    "special": SHARED,
+    "substructure": SHARED,
+    "substructure.footing": "substructure",
     # The ribbon's functions, by file name.
     "features": SHARED,
     "features._soil_": "soil",
@@ -93,14 +144,17 @@ OWNERS = {
     "features.export": SHARED,  # writes the registry itself
     "features.exports_": "drawings",
     "features.fem_": "fem",
-    "features.design_results": "fem",
+    "features.design_results": SHARED,  # reads the design run's checks
+    "features.fem_common": SHARED,
     "features.story_results": "fem",
     "features.table_results": "fem",
     "features.foundations_": "substructure",
     "features.materials_": "libraries",
     "features.objects_": "libraries",
     "features.mep_": "coordination",
+    "features.mep_containment_batch": "electrical",
     "features.mep_drainage_": "plumbing",
+    "features.mep_equipment": "hvac",
     "features.mep_fixtures": "plumbing",
     "features.mep_plumbing": "plumbing",
     "features.mep_plumbing_": "plumbing",
@@ -111,18 +165,23 @@ OWNERS = {
     "features.mep_electrical_": "electrical",
     "features.mep_lighting": "electrical",
     "features.mep_low_voltage_": "electrical",
+    "features.mep_power_fire": "electrical",
     "features.mep_power_systems_": "electrical",
+    "features.mep_remaining_a": "plumbing",
+    "features.mep_remaining_b": "plumbing",
     "features.mep_fire": "fire",
     "features.mep_fire_": "fire",
     "features.mep_smoke_": "fire",
     "features.mep_sprinkler": "fire",
     "features.overview_": "hub",
     "features.plan_": "floorplan",
+    "features.plan_common": SHARED,
     "features.settings_": "codes",
     "features.soil": "soil",
     "features.soil_": "soil",
     "features.studies_": "fem",
     "features.studies_common": SHARED,
+    "features.studies_environment": "hvac",
     "features.studies_site": "soil",
 }
 
@@ -183,7 +242,18 @@ def imports_of(path: Path, package: Path, modules: set[str]) -> set[str]:
                 # import mm" a name of the module units.
                 full = ".".join([*base, alias.name])
                 found.add(full if full in modules else ".".join(base))
+        elif isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant):
+            # import_module("saengine.a") and __import__("saengine.a").
+            called = getattr(node.func, "attr", None) or getattr(node.func, "id", None)
+            text = node.args[0].value
+            if called in ("import_module", "__import__") and str(text).startswith("saengine."):
+                found.add(text.removeprefix("saengine."))
     return found - {name}
+
+
+#: Allowed: the package gives Run All's names on first use, and only the single app, which has the
+#: module, asks for them.
+ONLY_ON_REQUEST = {"pipeline -> pipeline.run_all"}
 
 
 def wrong_way(package: Path = PACKAGE) -> set[str]:
@@ -195,9 +265,15 @@ def wrong_way(package: Path = PACKAGE) -> set[str]:
         source = module_name(file, package)
         source_owner = owner(source)
         for target in imports_of(file, package, modules):
-            if target in modules and not allowed(source_owner, owner(target)):
-                found.add(f"{source} -> {target}")
-    return found
+            if target not in modules:
+                continue
+            # Importing a.b runs a/__init__.py too.
+            parts = target.split(".")
+            for name in (target, *(".".join(parts[:n]) for n in range(1, len(parts)))):
+                if name in modules and not allowed(source_owner, owner(name)):
+                    found.add(f"{source} -> {name}")
+                    break
+    return found - ONLY_ON_REQUEST
 
 
 def summary(edges: set[str]) -> str:

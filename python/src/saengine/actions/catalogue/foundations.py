@@ -48,7 +48,7 @@ class GenerateParams(Params):
     example={},
 )
 def foundations_generate(view: ProjectView, p: GenerateParams) -> ActionResult:
-    from saengine.rpc.handlers import substructure_size
+    from saengine.rpc.common import substructure_size
 
     data = _substructure(view)
     answer = substructure_size(str(view.root), p.columns, json_text(data))

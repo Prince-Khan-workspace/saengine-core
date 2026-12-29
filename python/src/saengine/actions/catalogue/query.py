@@ -182,7 +182,7 @@ def members_list(view: ProjectView, p: MembersParams) -> ActionResult:
 
 
 def _results_folder(view: ProjectView) -> Any:
-    from saengine.pipeline.run_all import results_folder
+    from saengine.pipeline.run_state import results_folder
 
     return results_folder(view.root / "08 FEM" / "model.osmodel")
 

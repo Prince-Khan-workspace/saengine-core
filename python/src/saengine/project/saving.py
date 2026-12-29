@@ -9,6 +9,7 @@ from collections.abc import Mapping
 from contextvars import ContextVar
 from pathlib import Path
 
+from saengine.project import ownership
 from saengine.store import ABSENT, ANY, StoreError, revision_of, save
 from saengine.store.files import WATCHED, Base, is_part_file
 
@@ -70,7 +71,10 @@ def _save(
     texts: Mapping[str, str | bytes | None],
     bases: Mapping[str, Base],
     note: str,
+    whole: bool,
 ) -> None:
+    if not whole:
+        ownership.check(root, texts)
     save(root, texts, bases, note=note)
     if (saved := SAVED.get()) is not None:
         for path, text in texts.items():
@@ -88,17 +92,20 @@ def _root_of(path: Path) -> Path | None:
     return None
 
 
-def save_part(path: str | Path, text: str, base: Base = ANY, note: str = "") -> None:
+def save_part(
+    path: str | Path, text: str, base: Base = ANY, note: str = "", *, whole: bool = False
+) -> None:
     """Writes ``text`` as given to ``path``. For a part file ``base`` is the revision it was
     changed from (:func:`read_part`); :class:`~saengine.store.Conflict` when another program has
-    changed it since. ``ANY`` is only for content that does not come from the file."""
+    changed it since. ``ANY`` is only for content that does not come from the file.
+    ``whole`` as in :func:`save_parts`."""
     path = Path(os.path.abspath(path))
     root = _root_of(path)
     if root is None:
         write_atomic(path, text)
     else:
         name = path.relative_to(root).as_posix()
-        _save(root, {name: text}, {name: base}, note)
+        _save(root, {name: text}, {name: base}, note, whole)
 
 
 def save_parts(
@@ -106,7 +113,11 @@ def save_parts(
     texts: Mapping[str, str | bytes | None],
     bases: Mapping[str, Base] | None = None,
     note: str = "",
+    *,
+    whole: bool = False,
 ) -> None:
     """Writes the files of ``texts`` (paths in the project; None deletes) together or not at
-    all. A path missing from ``bases`` is replaced whatever it holds."""
-    _save(Path(root), texts, {path: (bases or {}).get(path, ANY) for path in texts}, note)
+    all. A path missing from ``bases`` is replaced whatever it holds.
+    ``whole``: a project is made, unpacked, restored or synchronised, which any program may do;
+    else a separate program is refused what it does not own (:mod:`.ownership`)."""
+    _save(Path(root), texts, {path: (bases or {}).get(path, ANY) for path in texts}, note, whole)

@@ -516,7 +516,7 @@ def _design_strengths(project_path: str | Path) -> dict[str, dict[str, float]] |
     shear checks' capacities, "columnAxial": its axial compression capacity}}``; None when no
     current design checks are kept."""
     from saengine.design.kept_checks import kept_report
-    from saengine.pipeline.run_all import results_folder
+    from saengine.pipeline.run_state import results_folder
 
     model = Path(project_path).parent / "model.osmodel"
     if not model.is_file():

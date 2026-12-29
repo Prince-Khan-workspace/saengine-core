@@ -22,6 +22,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, PrivateAttr
 
+from saengine.project import ownership
+
 Kind = Literal["edit", "run", "query"]
 KINDS: tuple[str, ...] = ("edit", "run", "query")
 
@@ -106,10 +108,23 @@ def _load() -> None:
     from saengine.actions import catalogue  # noqa: F401 - registers the actions
 
 
+def _here(info: ActionInfo) -> bool:
+    """Whether this program has the action: the single app has every one, a separate program the
+    queries, the edits that can stay in its own parts (a batch that changes another part is
+    refused, :mod:`saengine.actions.run`) and the runs that write only those."""
+    program = ownership.this_program()
+    if info.kind == "query" or program is None:
+        return True
+    if info.kind == "edit" and set(info.parts) & program.may_edit.keys():
+        return True
+    owned = [ownership.owns(part) for part in info.parts]
+    return bool(owned) and (all(owned) if info.writes else any(owned))
+
+
 def list_actions(kind: str | None = None) -> list[ActionInfo]:
-    """The actions (of ``kind``: edit, run or query), by name."""
+    """The actions this program has (of ``kind``: edit, run or query), by name."""
     _load()
-    return [a for name, a in sorted(_ACTIONS.items()) if kind is None or a.kind == kind]
+    return [a for _, a in sorted(_ACTIONS.items()) if (kind is None or a.kind == kind) and _here(a)]
 
 
 def get(name: str) -> ActionInfo:
@@ -120,4 +135,9 @@ def get(name: str) -> ActionInfo:
         close = [n for n in sorted(_ACTIONS) if n.split(".")[0] == name.split(".")[0]]
         hint = f" (did you mean {', '.join(close)}?)" if close else " (actions.help lists them)"
         raise UnknownAction(f"There is no action '{name}'{hint}.")
+    if not _here(found):
+        raise UnknownAction(
+            f"{ownership.this_program().name} does not have the action '{name}': it changes parts "
+            "of the project that this program only reads."
+        )
     return found

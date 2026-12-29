@@ -1265,7 +1265,7 @@ def _move_into(staging: Path, dest: Path) -> None:
     the part files first, together, through the project store."""
     parts = [p for p in staging.rglob("*") if p.is_file()]
     parts = [p for p in parts if is_part_file(p.relative_to(staging).as_posix())]
-    save_parts(dest, {p.relative_to(staging).as_posix(): p.read_bytes() for p in parts})
+    save_parts(dest, {p.relative_to(staging).as_posix(): p.read_bytes() for p in parts}, whole=True)
     for part in parts:
         # With the times they were archived with: results are ordered by them.
         stat = part.stat()

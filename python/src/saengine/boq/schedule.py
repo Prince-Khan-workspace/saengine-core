@@ -101,7 +101,7 @@ def schedule_of(
             options = {}
     inputs: dict[str, Any] = {}
     if project_root:
-        from saengine.pipeline.drawings import kept_detailing_inputs
+        from saengine.pipeline.detailing_inputs import kept_detailing_inputs
 
         try:
             inputs = kept_detailing_inputs(project_root)

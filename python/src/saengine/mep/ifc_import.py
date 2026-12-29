@@ -12,11 +12,11 @@ import filecmp
 import shutil
 from collections import Counter
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-import ifcopenshell
-import ifcopenshell.util.element
-import ifcopenshell.util.system
+if TYPE_CHECKING:
+    import ifcopenshell
+
 
 #: The IFC classes (IFC4 names; IFC2X3 files are read through their element types) that tell
 #: the discipline of an MEP model.
@@ -83,6 +83,10 @@ def mep_elements(model: ifcopenshell.file) -> list[Any]:
 def element_class(element: Any) -> str:
     """The element's class; for IFC2X3's generic classes (IfcFlowSegment, ...) the class of its
     type without 'Type' (IfcDuctSegmentType -> IfcDuctSegment)."""
+
+    import ifcopenshell
+    import ifcopenshell.util.element
+
     name = element.is_a()
     if name.startswith(("IfcFlow", "IfcDistributionFlowElement", "IfcEnergyConversionDevice")):
         element_type = ifcopenshell.util.element.get_type(element)
@@ -92,6 +96,9 @@ def element_class(element: Any) -> str:
 
 
 def systems_of(element: Any) -> list[str]:
+    import ifcopenshell
+    import ifcopenshell.util.system
+
     try:
         return [s.Name or "" for s in ifcopenshell.util.system.get_element_systems(element)]
     except Exception:  # noqa: BLE001 - systems are optional information
@@ -117,6 +124,9 @@ def guess_discipline(counts: Counter[str], systems: Counter[str]) -> tuple[str |
 def inspect_ifc(path: str | Path) -> dict[str, Any]:
     """What an MEP IFC file holds: ``{"schema", "elements", "counts", "systems", "storeys",
     "discipline", "scores", "notes"}``. Raises ``ValueError`` when the file cannot be read."""
+
+    import ifcopenshell
+
     try:
         model = ifcopenshell.open(str(path))
     except Exception as error:
