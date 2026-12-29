@@ -275,7 +275,7 @@ def checks_list(view: ProjectView, p: ChecksParams) -> ActionResult:
             {
                 "id": e.get("id") or e.get("element"),
                 "type": e.get("type") or e.get("objectType"),
-                "status": e.get("status"),
+                "status": e.get("status") or ("Fail" if failing or not _check_ok(e) else "Pass"),
                 "utilisation": e.get("utilisation", worst.get("utilisation") if worst else None),
                 "governing": e.get("governing") or (worst.get("name") if worst else None),
                 "failing": [c.get("name") for c in failing],

@@ -119,10 +119,10 @@ def base_of(path: Path, text: str | None) -> str:
     return revision_of(data if data.decode("utf-8", errors="replace") == text else text)
 
 
-def write_text(path: Path, text: str, base: Base = ANY) -> None:
+def write_text(path: Path, text: str, base: Base = ANY, *, whole: bool = False) -> None:
     """Writes ``text`` as UTF-8 exactly as given (no newline translation), as the workbench's
-    file service does: :func:`saengine.project.saving.save_part`."""
-    save_part(path, text, base)
+    file service does: :func:`saengine.project.saving.save_part` (``whole``: there)."""
+    save_part(path, text, base, whole=whole)
 
 
 def find_manifest(folder: Path) -> Path | None:

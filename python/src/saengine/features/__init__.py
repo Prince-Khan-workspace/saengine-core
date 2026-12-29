@@ -313,9 +313,9 @@ _PROGRAMS = {
 
 def _alone() -> bool:
     """Whether this is the engine of one program of the suite, without the other programs."""
-    from importlib.util import find_spec
+    from saengine.rpc import programs
 
-    return find_spec("saengine.rpc.programs.rest") is None
+    return "rest" not in {m.name for m in pkgutil.iter_modules(programs.__path__)}
 
 
 def _register_elsewhere(feature_id: str, title: str, part: str, to: str, module: str) -> None:

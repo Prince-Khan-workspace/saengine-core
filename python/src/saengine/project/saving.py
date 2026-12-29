@@ -118,6 +118,7 @@ def save_parts(
 ) -> None:
     """Writes the files of ``texts`` (paths in the project; None deletes) together or not at
     all. A path missing from ``bases`` is replaced whatever it holds.
-    ``whole``: a project is made, unpacked, restored or synchronised, which any program may do;
+    ``whole``: a project is made, unpacked, restored or synchronised, or a temporary copy is
+    changed, which any program may do;
     else a separate program is refused what it does not own (:mod:`.ownership`)."""
     _save(Path(root), texts, {path: (bases or {}).get(path, ANY) for path in texts}, note, whole)
